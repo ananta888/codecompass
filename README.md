@@ -66,4 +66,8 @@ pinned in `tests/support.py`.
 
 ## License
 
-AGPL-3.0-or-later. See `LICENSE`.
+AGPL-3.0-or-later, dual-licensed with separate commercial terms.
+
+- `LICENSE` — license notice (SPDX: `AGPL-3.0-or-later`)
+- `LICENSE.en.md` / `LICENSE.de.md` — licensing overviews (English/Deutsch)
+- `COMMERCIAL-LICENSE.en.md` / `COMMERCIAL-LICENSE.de.md` — commercial licensing terms
