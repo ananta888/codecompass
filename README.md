@@ -15,6 +15,7 @@ and consumable as a git submodule.
 | `codecompass_mcp/` | Pure stdio MCP adapter (JSON-RPC 2.0, protocol `2024-11-05`) exposing `codecompass.health/index/query/node/architecture`. |
 | `scripts/` | `run_tests.py` (stdlib unittest runner), `check_slice_boundaries.py` (boundary + kernel-parity gate), `sync_kernel_from_ananta.py` (transition sync tool). |
 | `skills/codecompass/` | Agent skill (SKILL.md) describing when/how to use the slice. |
+| `docs/` | `submodule-integration.md` (submodule + standalone modes, kernel parity) and `client-setup.md` (MCP client configuration, CLI, Ananta host mode). |
 | `reports/` | Gate artifacts: `slice-boundary-baseline.txt` (documented boundary exceptions) and task completion reports. |
 | `tests/` | Fully headless, stdlib-only test suite + deterministic fixture repository. |
 
@@ -38,6 +39,10 @@ python3 -m codecompass_slice neighborhood --repo tests/fixtures/sample_repo --in
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
     '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | python3 -m codecompass_mcp
 ```
+
+For connecting MCP clients (Claude Desktop / Cursor style `mcpServers`
+configuration), the CLI as a client surface and Ananta host mode, see
+`docs/client-setup.md`.
 
 ## Development
 
