@@ -1,0 +1,16 @@
+# CodeCompass slice-boundary baseline (LOK-44).
+#
+# Documented, reviewed exceptions for scripts/check_slice_boundaries.py.
+# Two entry kinds, one per line; a justification is required after " -- ":
+#
+#   layer:  <repo-relative path> <forbidden-root> -- <justification>
+#           Allows a top-level import of <forbidden-root> in that file.
+#   parity: <repo-relative path> -- <justification>
+#           Allows the vendored file to diverge from its Ananta original.
+#
+# Ratchet rule: the gate fails on stale entries. Every entry must still be
+# needed (the violation / the divergence is still present); as soon as it is
+# no longer needed, remove it in the same change.
+
+layer: ananta_codecompass/vector_engine.py worker -- L1 kernel vector engine binds to the Ananta worker retrieval facade (embedding provider, vector store contract); parity-frozen module that the slice read path never imports, so standalone operation is unaffected.
+parity: ananta_codecompass/graph_store.py -- vendored kernel diverges intentionally: the worker visual-metrics sidecar import is wrapped in try/except so standalone (git-submodule) operation degrades gracefully after a successful save instead of failing; inside the Ananta host the import succeeds and behavior is unchanged.

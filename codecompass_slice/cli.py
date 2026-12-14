@@ -1,0 +1,126 @@
+"""Command-line adapter for the CodeCompass vertical slice.
+
+The CLI is a thin presentation layer: it parses arguments, delegates to the
+slice services and emits deterministic JSON. Domain failures become bounded
+error envelopes with exit code 1; usage failures stay with argparse (exit 2).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Any, Sequence
+
+from .indexer import RepositoryIndexer
+from .query_service import VALID_NEIGHBORHOOD_DIRECTIONS, SliceQueryService
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="codecompass-slice", description="CodeCompass vertical slice CLI")
+    subcommands = parser.add_subparsers(dest="command", required=True)
+
+    index_parser = subcommands.add_parser("index", help="build the graph index for a repository")
+    _add_repository_arguments(index_parser)
+    index_parser.add_argument("--pretty", action="store_true", help="pretty-print the JSON result")
+
+    query_parser = subcommands.add_parser("query", help="rank repository files for a question")
+    _add_repository_arguments(query_parser)
+    query_parser.add_argument("--question", required=True, help="natural-language question")
+    query_parser.add_argument("--limit", type=int, default=10, help="maximum number of results (1..50)")
+    query_parser.add_argument("--pretty", action="store_true")
+
+    node_parser = subcommands.add_parser("node", help="show one graph node with its incident edges")
+    _add_repository_arguments(node_parser)
+    node_parser.add_argument("--node-id", required=True, help="graph node identifier")
+    node_parser.add_argument("--pretty", action="store_true")
+
+    neighborhood_parser = subcommands.add_parser("neighborhood", help="bounded BFS neighborhood around one node")
+    _add_repository_arguments(neighborhood_parser)
+    neighborhood_parser.add_argument("--node-id", required=True, help="graph node identifier")
+    neighborhood_parser.add_argument(
+        "--direction",
+        default="both",
+        choices=sorted(VALID_NEIGHBORHOOD_DIRECTIONS),
+        help="traversal direction (default: both)",
+    )
+    neighborhood_parser.add_argument("--depth", type=int, default=2, help="traversal depth bound (1..10)")
+    neighborhood_parser.add_argument("--max-nodes", type=int, default=50, help="node bound (1..500)")
+    neighborhood_parser.add_argument("--pretty", action="store_true")
+
+    architecture_parser = subcommands.add_parser("architecture", help="run a whitelisted architecture query")
+    _add_repository_arguments(architecture_parser)
+    architecture_parser.add_argument("--query-type", required=True, help="whitelisted kernel query type")
+    architecture_parser.add_argument("--seed", required=True, help="seed name, node id or path fragment")
+    architecture_parser.add_argument("--field", default=None, help="optional field name for field queries")
+    architecture_parser.add_argument("--depth", type=int, default=None, help="traversal depth bound")
+    architecture_parser.add_argument("--pretty", action="store_true")
+
+    subcommands.add_parser("serve-mcp", help="serve the CodeCompass MCP tools over stdio")
+    return parser
+
+
+def _add_repository_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--repo", required=True, help="repository root to index/query")
+    parser.add_argument("--index", required=True, help="graph index JSON artifact path")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    pretty = bool(getattr(args, "pretty", False))
+    try:
+        payload = _dispatch(args)
+    except (ValueError, OSError, RuntimeError) as exc:
+        _emit({"error": type(exc).__name__, "message": str(exc)}, pretty=pretty)
+        return 1
+    if payload is None:
+        return 0
+    _emit(payload, pretty=pretty)
+    return 0
+
+
+def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
+    if args.command == "index":
+        result = RepositoryIndexer(repo_root=args.repo, index_path=args.index).index()
+        return result.as_payload()
+    if args.command == "query":
+        service = SliceQueryService(repo_root=args.repo, index_path=args.index)
+        return service.query(args.question, limit=args.limit)
+    if args.command == "node":
+        service = SliceQueryService(repo_root=args.repo, index_path=args.index)
+        return service.node(args.node_id)
+    if args.command == "neighborhood":
+        service = SliceQueryService(repo_root=args.repo, index_path=args.index)
+        return service.neighborhood(
+            args.node_id,
+            direction=args.direction,
+            depth=args.depth,
+            max_nodes=args.max_nodes,
+        )
+    if args.command == "architecture":
+        service = SliceQueryService(repo_root=args.repo, index_path=args.index)
+        return service.architecture(args.query_type, args.seed, field=args.field, depth=args.depth)
+    if args.command == "serve-mcp":
+        from codecompass_mcp.server import serve_stdio
+
+        serve_stdio()
+        return None
+    raise ValueError(f"codecompass_slice_unknown_command:{args.command}")
+
+
+def _emit(payload: dict[str, Any], *, pretty: bool) -> None:
+    print(
+        json.dumps(
+            payload,
+            indent=2 if pretty else None,
+            sort_keys=True,
+            ensure_ascii=False,
+            default=str,
+        )
+    )
+    sys.stdout.flush()
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
