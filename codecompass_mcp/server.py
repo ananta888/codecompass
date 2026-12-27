@@ -34,6 +34,8 @@ INTERNAL_ERROR = -32603
 TOOL_NAMES = (
     "codecompass.health",
     "codecompass.index",
+    "codecompass.quality",
+    "codecompass.neighborhood",
     "codecompass.query",
     "codecompass.node",
     "codecompass.architecture",
@@ -60,9 +62,43 @@ _TOOL_SCHEMAS: tuple[dict[str, Any], ...] = (
             "properties": {
                 "repo_path": {"type": "string", "description": "Repository root to index."},
                 "index_path": {"type": "string", "description": "Graph index JSON artifact path."},
-                "manifest_path": {"type": "string", "description": "Optional manifest JSON path (default: <index>.manifest.json)."},
+                "incremental": {"type": "boolean", "default": True},
+                "manifest_path": {
+                    "type": "string",
+                    "description": "Optional manifest JSON path (default: <index>.manifest.json).",
+                },
             },
             "required": ["repo_path", "index_path"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "codecompass.quality",
+        "description": "Verify graph, file digests, and optional retrieval quality against a baseline.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                key: {"type": "string"} for key in ("repo_path", "index_path", "manifest_path", "cases", "baseline")
+            },
+            "required": ["repo_path", "index_path"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "codecompass.neighborhood",
+        "description": "Trace incoming or outgoing relations, including HTTP and declared cross-language contracts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo_path": {"type": "string"},
+                "index_path": {"type": "string"},
+                "node_id": {"type": "string"},
+                "direction": {"enum": ["incoming", "outgoing", "both"]},
+                "depth": {"type": "integer", "minimum": 1, "maximum": 10},
+                "max_nodes": {"type": "integer", "minimum": 1, "maximum": 500},
+                "edge_types": {"type": "array", "items": {"type": "string"}},
+            },
+            "required": ["repo_path", "index_path", "node_id"],
             "additionalProperties": False,
         },
     },
@@ -103,7 +139,10 @@ _TOOL_SCHEMAS: tuple[dict[str, Any], ...] = (
             "properties": {
                 "repo_path": {"type": "string", "description": "Repository root the index was built from."},
                 "index_path": {"type": "string", "description": "Graph index JSON artifact path."},
-                "query_type": {"type": "string", "description": "Whitelisted query type (see error payload for valid types)."},
+                "query_type": {
+                    "type": "string",
+                    "description": "Whitelisted query type (see error payload for valid types).",
+                },
                 "seed": {"type": "string", "description": "Seed name, node id or path fragment."},
                 "field": {"type": "string", "description": "Optional field name for field queries."},
                 "depth": {"type": "integer", "description": "Optional traversal depth bound."},
@@ -169,6 +208,29 @@ def _dispatch_tool(tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         return _tool_health(arguments)
     if tool_name == "codecompass.index":
         return _tool_index(arguments)
+    if tool_name == "codecompass.quality":
+        from codecompass_slice.quality import assess
+
+        return assess(
+            _required_str(arguments, "repo_path"),
+            _required_str(arguments, "index_path"),
+            manifest_path=_optional_str(arguments, "manifest_path"),
+            cases=_optional_str(arguments, "cases"),
+            baseline=_optional_str(arguments, "baseline"),
+        )
+    if tool_name == "codecompass.neighborhood":
+        filters = arguments.get("edge_types")
+        if filters is not None and (not isinstance(filters, list) or not all(isinstance(t, str) for t in filters)):
+            raise ValueError("invalid_edge_types")
+        if any(type(arguments.get(key, 1)) is not int for key in ("depth", "max_nodes")):
+            raise ValueError("invalid_traversal_limits")
+        return _build_service(arguments).neighborhood(
+            _required_str(arguments, "node_id"),
+            direction=arguments.get("direction", "both"),
+            depth=arguments.get("depth", 2),
+            max_nodes=arguments.get("max_nodes", 50),
+            edge_types=filters,
+        )
     if tool_name == "codecompass.query":
         return _tool_query(arguments)
     if tool_name == "codecompass.node":
@@ -198,11 +260,14 @@ def _tool_index(arguments: dict[str, Any]) -> dict[str, Any]:
     repo_path = _required_str(arguments, "repo_path")
     index_path = _required_str(arguments, "index_path")
     manifest_path = _optional_str(arguments, "manifest_path")
+    incremental = arguments.get("incremental", True)
+    if not isinstance(incremental, bool):
+        raise ValueError("invalid_incremental")
     result = RepositoryIndexer(
         repo_root=repo_path,
         index_path=index_path,
         manifest_path=manifest_path,
-    ).index()
+    ).index(incremental=incremental)
     return result.as_payload()
 
 
@@ -262,7 +327,9 @@ def _tool_result(payload: dict[str, Any]) -> dict[str, Any]:
 
 def _tool_error_result(message: str) -> dict[str, Any]:
     return {
-        "content": [{"type": "text", "text": json.dumps({"error": "tool_error", "message": message}, ensure_ascii=False)}],
+        "content": [
+            {"type": "text", "text": json.dumps({"error": "tool_error", "message": message}, ensure_ascii=False)}
+        ],
         "isError": True,
     }
 
