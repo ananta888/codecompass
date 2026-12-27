@@ -10,7 +10,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 @Component({selector:'cc-map',standalone:true,imports:[GraphViewerComponent,Surface,Chat],template:`
 <header><strong><i>⌘</i> CodeCompass</strong><span>{{atlas.raw.source_ref}} · {{atlas.raw.nodes.length}} Knoten · {{atlas.raw.edges.length}} Kanten</span>
 <button (click)="input.click()">JSON öffnen</button><input hidden type="file" #input (change)="read(input)" accept=".json">
-<button (click)="zeta=!zeta" [attr.aria-pressed]="zeta">ζ Zeta-Fläche</button>
+<button (click)="toggleZeta()" [attr.aria-pressed]="zeta">ζ Zeta-Fläche</button>
 @if(atlas.nodes.has(start)){<button (click)="go(start)">Zum Hauptsatz</button>}
 <button (click)="toggleChat()" [attr.aria-pressed]="chat">Agenten-Chat</button><button (click)="info.showModal()">Hilfe</button></header>
 <dialog #info><button (click)="info.close()">Schließen</button><h2>Projektkarte</h2>
@@ -71,7 +71,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 }
 </footer>}
 </article>
-@if(zeta){<zeta-layer/>}
+@if(zeta){<zeta-layer id="zeta" (closeLayer)="toggleZeta()"/>}
 </main>
 `})
 class MapApp{
@@ -107,7 +107,15 @@ class MapApp{
     if(panel&&el)panel.scrollTop+=el.getBoundingClientRect().top-panel.getBoundingClientRect().top-105;
   })
  }
- chat=false;zeta=false;error=signal('');matches:Node[]=[];
+ ngAfterViewInit(){if(this.zeta)this.locateZeta()}
+ locateZeta(){requestAnimationFrame(()=>document.getElementById('zeta')?.scrollIntoView({block:'start'}))}
+ toggleZeta(){
+  this.zeta=!this.zeta;
+  if(this.zeta)this.locateZeta();
+  else requestAnimationFrame(()=>document.querySelector('.gv-body')?.scrollIntoView({block:'center'}));
+  try{window.history.replaceState(null,'',location.pathname+location.search+(this.zeta?'#zeta':''))}catch{}
+ }
+ chat=false;zeta=location.hash==='#zeta';error=signal('');matches:Node[]=[];
  history:string[][]=[];current=['domains',''];
  count(){return this.atlas.raw.nodes.filter(n=>n.attributes['Karte']).length}
  find(q:string){

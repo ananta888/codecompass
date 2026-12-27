@@ -1,10 +1,10 @@
-import {Component,ElementRef,ViewChild,AfterViewInit,OnDestroy,signal} from '@angular/core';
+import {Output,EventEmitter,Component,ElementRef,ViewChild,AfterViewInit,OnDestroy,signal} from '@angular/core';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {magnitude,zeros} from './zeta';
 
 @Component({selector:'zeta-layer',standalone:true,template:`
-<div class="surface" #box></div>
+<div class="surface" #box><button class="back" (click)="closeLayer.emit()">← Zur Karte</button></div>
 <section>
 <b>ζ(σ + it) · Betrag</b> <button (click)="reset()">Ansicht zurücksetzen</button>
 <div style="background:linear-gradient(90deg,#263cbb,#b44991,#f2634c,#ffac33,#ffec84);height:9px;border-radius:6px;margin-top:8px"></div>
@@ -14,40 +14,83 @@ import {magnitude,zeros} from './zeta';
 <label>Reeller Teil σ <input type="range" min="0" max="1" step=".001" [value]="x" (input)="move(+$any($event.target).value,t)">{{x.toFixed(3)}}</label>
 <label>Imaginärteil t <input type="range" min="10" max="28" step=".001" [value]="t" (input)="move(x,+$any($event.target).value)">{{t.toFixed(5)}}</label>
 <output> |ζ| ≈ {{value().toPrecision(5)}} </output> · Näherung im Ausschnitt
-@if(failed()){<p>WebGL 2 fehlt. Die Zahlenwerte funktionieren weiterhin.</p>}
+@if(failed()){<p>3D mit Canvas · Zum Drehen ziehen, zum Messen tippen.</p>}
 </section>`,styles:[`
 :host{display:flex;flex-direction:column;min-width:0;flex:1;background:#0f172a;color:#ecfeff}
+.back{position:absolute;z-index:2;top:7px;left:8px;padding:8px 12px}
+@media(max-width:850px){:host{height:100dvh;flex:none;min-height:660px}section{font-size:16px!important}button{font-size:15px;min-height:39px}input{min-height:30px}}
 .surface{flex:1;min-height:210px;overflow:hidden;position:relative}
 section{padding:10px 16px;font:14px/1.45 system-ui;background:#17263d}p{margin:6px 0}
 label{display:flex;gap:8px;align-items:center;margin:5px 0}input{flex:1;width:90px;accent-color:#5eead4}
 button{color:white;background:#274460;border:1px solid #51718e;border-radius:6px;padding:5px;margin:2px;cursor:pointer}output{color:#5eead4}
 `]})
 export class Surface implements AfterViewInit,OnDestroy{
+ @Output() closeLayer=new EventEmitter<void>();
  @ViewChild('box') box!:ElementRef<HTMLElement>;
  zeros=zeros;x=.5;t=zeros[0];value=signal(magnitude(this.x,this.t));failed=signal(false);
  scene=new T.Scene();camera=new T.PerspectiveCamera(42,1,.1,120);
  renderer?:T.WebGLRenderer;control?:OrbitControls;observer?:ResizeObserver;
  cursor=new T.Mesh(new T.SphereGeometry(.115),new T.MeshBasicMaterial({color:0xff674b,depthTest:false}));
  point=(x:number,t:number)=>new T.Vector3((x-.5)*5,magnitude(x,t),(19-t)/2);
- draw=()=>this.renderer?.render(this.scene,this.camera);
+ paint?:()=>void;
+ draw=()=>{if(this.paint)this.paint();else this.renderer?.render(this.scene,this.camera)};
+ // Reuse the same camera, geometry and ray picking on devices without WebGL 2.
+ canvasView(el:HTMLCanvasElement,g:T.PlaneGeometry,cols:number,rows:number){
+  const c=el.getContext('2d')!,pos=g.getAttribute('position'),colors=g.getAttribute('color');
+  const points=Array.from({length:pos.count},(_,i)=>new T.Vector3().fromBufferAttribute(pos,i));
+  const cells=Array.from({length:cols*rows},(_,i)=>{
+   const a=i+Math.floor(i/cols),ids=[a,a+1,a+cols+2,a+cols+1],color=new T.Color(0);
+   for(const k of ids)color.add(new T.Color().fromBufferAttribute(colors,k));
+   return {ids,color:color.multiplyScalar(.25).getStyle(),depth:0}
+  });
+  this.paint=()=>{
+   const w=el.width,h=el.height;
+   this.camera.updateMatrixWorld();
+   const project=(v:T.Vector3)=>{const p=v.clone().project(this.camera);p.x=(p.x+1)*w/2;p.y=(1-p.y)*h/2;return p};
+   const pts=points.map(project);
+   c.clearRect(0,0,w,h);
+   for(const cell of cells)cell.depth=cell.ids.reduce((s,i)=>s+pts[i].z,0);
+   cells.sort((a,b)=>b.depth-a.depth);
+   c.lineWidth=.85;
+   for(const {ids,color} of cells){
+    c.fillStyle=c.strokeStyle=color;c.beginPath();
+    for(const i of ids)c.lineTo(pts[i].x,pts[i].y);
+    c.closePath();c.fill();c.stroke();
+   }
+   c.strokeStyle='white';c.lineWidth=2;c.beginPath();
+   for(let j=0;j<=rows;j++){const v=pts[j*(cols+1)+cols/2];c.lineTo(v.x,v.y)}
+   c.stroke();
+   for(const [i,v] of [...zeros.map(t=>this.point(.5,t)),this.cursor.position].entries()){
+    const p=project(v);c.beginPath();c.arc(p.x,p.y,i===zeros.length?5:8,0,Math.PI*2);
+    c.fillStyle=i===zeros.length?'#ff674b':'#ffff77';c.fill()
+   }
+   c.font='bold 14px system-ui';c.fillStyle='white';c.textAlign='center';
+   for(const [i,label] of ['σ = 0, t = 10','σ = 1','t = 28'].entries()){
+    const p=pts[[0,cols,rows*(cols+1)][i]];
+    c.fillText(label,Math.max(46,Math.min(w-46,p.x)),p.y+20)
+   }
+  }
+ }
  move(x:number,t:number){this.x=x;this.t=t;this.value.set(magnitude(x,t));this.cursor.position.copy(this.point(x,t));this.draw()}
- reset(){this.camera.position.set(9,8,9).multiplyScalar(Math.max(1,.79/this.camera.aspect));this.control?.target.set(0,1.3,0);this.control?.update();this.draw()}
+ reset(){this.camera.position.set(9,8,9).multiplyScalar(Math.max(1.09,1.08/this.camera.aspect));this.control?.target.set(0,1.3,0);this.control?.update();this.draw()}
  ngAfterViewInit(){
   const box=this.box.nativeElement;
-  try{this.renderer=new T.WebGLRenderer({antialias:true})}catch{this.failed.set(true);return}
-  const el=this.renderer.domElement;box.append(el);el.style.position='absolute';
-  this.renderer.setClearColor(0x0f172a);
+  try{this.renderer=new T.WebGLRenderer({antialias:true})}catch{this.failed.set(true)}
+  const el=this.renderer?.domElement??document.createElement('canvas');box.append(el);el.style.position='absolute';
+  this.renderer?.setClearColor(0x0f172a);
   this.control=new OrbitControls(this.camera,el);
   this.control.addEventListener('change',this.draw);
-  const g=new T.PlaneGeometry(1,1,50,360),pos=g.getAttribute('position'),colors=[];
+  const cols=this.renderer?50:24,rows=this.renderer?360:144;
+  const g=new T.PlaneGeometry(1,1,cols,rows),pos=g.getAttribute('position'),colors=[];
   for(let i=0;i<pos.count;i++){
-    const p=this.point(i%51/50,10+Math.floor(i/51)/20);
+    const p=this.point(i%(cols+1)/cols,10+18*Math.floor(i/(cols+1))/rows);
     pos.setXYZ(i,p.x,p.y,p.z);
     const stops=[0x263cbb,0xb44991,0xf2634c,0xffac33,0xffec84],v=Math.min(3.99999,p.y),j=Math.floor(v);
     const color=new T.Color(stops[j]).lerp(new T.Color(stops[j+1]),v-j);
     colors.push(color.r,color.g,color.b);
   }
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
+  if(!this.renderer)this.canvasView(el,g,cols,rows);
   const mesh=new T.Mesh(g,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true}));
   this.scene.add(mesh,new T.AmbientLight(0xffffff,1.6));
   const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(3,8,2);this.scene.add(sun);
@@ -63,9 +106,9 @@ export class Surface implements AfterViewInit,OnDestroy{
   for(const [i,p] of axes.entries()){
     if(i)this.scene.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(...axes[0]),new T.Vector3(...p)]),new T.LineBasicMaterial({color:0x9caec8})));
     const cv=document.createElement('canvas');cv.width=256;cv.height=64;
-    const c=cv.getContext('2d')!;c.fillStyle='#fff';c.font='bold 34px sans-serif';c.textAlign='center';c.fillText(['0, 10','σ = 1','t = 28','|ζ| = 4'][i],128,40);
+    const c=cv.getContext('2d')!;c.fillStyle='#fff';c.shadowColor='#0f172a';c.shadowBlur=6;c.font='bold 34px sans-serif';c.textAlign='center';c.fillText(['0, 10','σ = 1','t = 28','|ζ| = 4'][i],128,40);
     const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false}));
-    tag.scale.set(2,.5,1);tag.position.set(p[0],p[1]+(i===3?.25:-.3),p[2]);this.scene.add(tag);
+    tag.scale.set(i===2?4:3,i===2?1:.75,1);tag.position.set(p[0]+(i===3?.95:0),p[1]+(i===3?.25:-.3),p[2]);this.scene.add(tag);
   }
   let start=[0,0];
   el.onpointerdown=e=>{start=[e.clientX,e.clientY]};
@@ -78,7 +121,7 @@ export class Surface implements AfterViewInit,OnDestroy{
   };
   this.observer=new ResizeObserver(()=>{
     const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
-    this.renderer!.setSize(w,h);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.reset()
+    if(this.renderer)this.renderer.setSize(w,h);else{el.width=w;el.height=h}this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.reset()
   });this.observer.observe(box);
  }
  ngOnDestroy(){
