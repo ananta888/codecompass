@@ -49,10 +49,18 @@ def role_config(config=None):
         )
         if role == "creator":
             opts["retries"] = 1
+            opts["evidence_review"] = False
         changes = config.get(role, {})
+        if role == "creator" and isinstance(changes, dict) and "third_temperature" in changes:
+            value = changes["third_temperature"]
+            if type(value) not in (int, float) or not 0 <= value <= 2:
+                raise ValueError("Invalid third_temperature")
+            opts["third_temperature"] = value
         if not isinstance(changes, dict) or changes.keys() - opts.keys():
             raise ValueError(f"Unknown settings for {role}")
         opts.update(changes)
+        if type(opts.get("evidence_review", False)) is not bool:
+            raise ValueError("Invalid evidence_review")
         if type(opts.get("retries", 0)) is not int or not 0 <= opts.get("retries", 0) <= 3:
             raise ValueError("Invalid creator retries")
         t = opts["temperature"]
@@ -69,7 +77,22 @@ def role_config(config=None):
     return result
 
 
-def _check(text, bundle, stop):
+def effective_temperature(opts, stage, turn):
+    """External draft number three is revision two. Keep all other temperatures unchanged."""
+    if stage == "revision" and turn == 2:
+        return opts.get("third_temperature", opts["temperature"])
+    return opts["temperature"]
+
+
+def _grouped(text):
+    return re.sub(
+        r"\[([1-9]\d?(?:, *[1-9]\d?)+)\]", lambda m: "".join("[" + v.strip() + "]" for v in m[1].split(",")), text
+    )
+
+
+def _check(text, bundle, stop, grouped=False):
+    if grouped:
+        text = _grouped(text)
     stats = audit(text, bundle)
     if stop == "limit" or stats["words"] > 65 or len(text) > 800 or "<|" in text:
         return "format"
@@ -96,11 +119,13 @@ def _messages(role, messages):
 def _pipeline(reply, settings, slots, prepared):
     from .lean_role_context import role_context
     from .lean_role_memory import RoleMemory
-    from .lean_role_traces import TrainingTrace
+    from .lean_role_traces import TrainingTrace, fingerprint
 
+    enhanced = settings["creator"].get("evidence_review", False)
+    verdicts = []
     trace = TrainingTrace(reply)
     turn = 0
-    memory = RoleMemory(reply, settings)
+    memory = RoleMemory(reply, settings, routes=getattr(slots, "routes", None))
     decisions = {role: [] for role in settings}
     calls, contexts, artifacts = [], {}, {}
     question = reply["question"]
@@ -113,7 +138,7 @@ def _pipeline(reply, settings, slots, prepared):
             messages,
             choices,
             limit=min(limit, opts["limit"]),
-            temperature=opts["temperature"],
+            temperature=effective_temperature(opts, stage, turn),
             turn=turn,
             thinking=opts["thinking"] if stage != "retrieval" else 0,
         )
@@ -144,6 +169,31 @@ def _pipeline(reply, settings, slots, prepared):
         payload = json.dumps(dict(question=question, sources=b["context"], **data), ensure_ascii=False)
         return invoke(role, _chat(instruction, payload), choices, limit=settings[role]["limit"], stage=stage)
 
+    def judge(role, stage, prompt, key, text):
+        if enhanced:
+            prompt = (
+                "Prüfe nur den mathematischen Schluss und die angegebenen Belege. "
+                "0 = Widerspruch, 1 = vollständig belegt, 2 = unvollständig oder nicht entscheidbar. "
+                "Antworte nur mit einer Ziffer."
+            )
+        vote = perform(role, stage, prompt, list("012" if enhanced else "01"), **{key: text})
+        if not enhanced:
+            return vote == "1"
+        constraint = _check(text, contexts[role], "stop", True)
+        verdicts.append(
+            dict(
+                round=turn,
+                role=role,
+                stage=stage,
+                candidate=fingerprint(text),
+                vote=("contradicted", "supported", "insufficient")[int(vote)],
+                host_error=constraint,
+                source_digest=fingerprint(contexts[role]["context"]),
+                visited=contexts[role]["visited"],
+            )
+        )
+        return vote == "1" and not constraint
+
     plan = perform(
         "planner",
         "plan",
@@ -163,7 +213,7 @@ def _pipeline(reply, settings, slots, prepared):
     send("planner", "creator", "handoff", "plan")
     # Independent work is complete before any review or memory handoff.
     independent = perform("critic", "independent", _WRITE)
-    independent_error = _check(independent, contexts["critic"], calls[-1]["stop_type"])
+    independent_error = _check(independent, contexts["critic"], calls[-1]["stop_type"], enhanced)
     artifacts["critic"] = dict(text=independent, rejected=independent_error)
     selected = None
     history = []
@@ -185,8 +235,17 @@ def _pipeline(reply, settings, slots, prepared):
                 "Die Rückmeldung ist kein Beweis. Bei fehlender Grundlage sage das ausdrücklich."
             )
         )
+        if enhanced:
+            instruction = (
+                "Erkläre auf Deutsch in höchstens 50 Wörtern, welche Voraussetzung "
+                "mit welcher Regel zum Ziel führt. Erhalte Faktoren und Quantoren. "
+                "Zitiere die verwendeten Quellen mit ihren Nummern, etwa [1]. "
+                "Falls etwas fehlt, benenne die Lücke."
+            )
+            if turn:
+                instruction += " Prüfe die vorige Antwort neu und korrigiere den fehlerhaften Schritt."
         draft = perform("creator", "revision" if turn else "draft", instruction, **inputs)
-        error = _check(draft, contexts["creator"], calls[-1]["stop_type"])
+        error = _check(draft, contexts["creator"], calls[-1]["stop_type"], enhanced)
         attempt = dict(text=draft, rejected=error)
         history.append(attempt)
         if not turn:
@@ -203,15 +262,15 @@ def _pipeline(reply, settings, slots, prepared):
             send("critic", "verifier", "handoff", "independent")
         if not error:
             send("creator", "critic", "handoff", "revised" if turn else "draft")
-            if perform("critic", "review", REVIEW, list("01"), draft=draft) == "1":
+            if judge("critic", "review", REVIEW, "draft", draft):
                 candidates["creator"] = draft
                 send("critic", "verifier", "handoff", "approved")
             else:
                 attempt["rejected"] = "critic"
         approved = {}
         for role, text in candidates.items():
-            vote = perform("verifier", "verify_" + role, VERIFY, list("01"), candidate=text)
-            if vote == "1" and not _check(text, contexts["verifier"], "stop"):
+            accepted = judge("verifier", "verify_" + role, VERIFY, "candidate", text)
+            if accepted and (enhanced or not _check(text, contexts["verifier"], "stop")):
                 approved[role] = text
                 send("verifier", "finalizer", "handoff", "approved")
             else:
@@ -246,10 +305,24 @@ def _pipeline(reply, settings, slots, prepared):
                     draft=draft,
                 )
                 reason = ("unsupported", "premise", "direction", "factor", "inference", "unclear")[int(category)]
+        if enhanced and sender in ("critic", "verifier"):
+            match = next(
+                v
+                for v in reversed(verdicts)
+                if v["round"] == turn and v["role"] == sender and v["candidate"] == fingerprint(draft)
+            )
+            if match["host_error"] or match["vote"] == "insufficient":
+                reason = "missing_evidence"
         refs = sorted({int(n) for n in re.findall(r"\[(\d{1,2})\]", draft) if int(n) in contexts["creator"]["visited"]})
         send(sender, "creator", "feedback", reason, refs)
     if not selected:
         send("host", "creator", "decision", "abstained")
+    if enhanced:
+        artifacts["verdicts"] = verdicts
+        artifacts["views"] = {
+            role: dict(visited=b["visited"], digest=fingerprint(b["context"]), length=len(b["context"]))
+            for role, b in contexts.items()
+        }
     trace.finish(team, selected)
     memory.save_team(team)
     artifacts["revisions"] = history[1:]

@@ -23,7 +23,7 @@ _LOCKS = tuple(Lock() for _ in ROLES)
 
 
 def _http(port, path, data=None):
-    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=120)
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=360)
     try:
         if data is None:
             conn.request("GET", path)

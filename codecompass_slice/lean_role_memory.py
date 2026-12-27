@@ -16,6 +16,7 @@ _REASONS = (
     "direction",
     "factor",
     "unsupported",
+    "missing_evidence",
     "unclear",
     "finalizer",
     "duplicate",
@@ -65,7 +66,7 @@ def _write(path, note):
 
 
 class RoleMemory:
-    def __init__(self, reply, settings):
+    def __init__(self, reply, settings, *, routes=None):
         self.settings = settings
         self.paths = {}
         self.team_path = None
@@ -75,7 +76,13 @@ class RoleMemory:
         root = Path(os.environ.get("CODECOMPASS_ROLE_MEMORY", ""))
         if not root.is_absolute():
             raise ValueError("Set CODECOMPASS_ROLE_MEMORY to a private absolute directory")
-        key = json.dumps([reply["manifest_hash"], reply["question"], reply["lean_chain"]], sort_keys=True)
+        # Namespaces are host settings, never instructions supplied by the model.
+        scope = os.getenv("CODECOMPASS_ROLE_MEMORY_SCOPE", "")
+        profile = {role: {k: v for k, v in opts.items() if k != "memory"} for role, opts in settings.items()}
+        key = json.dumps(
+            [scope, routes or {}, profile, reply["manifest_hash"], reply["question"], reply["lean_chain"]],
+            sort_keys=True,
+        )
         digest = hashlib.sha256(key.encode()).hexdigest()
         if "creator" in enabled:
             enabled.append("team")
