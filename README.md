@@ -76,3 +76,30 @@ AGPL-3.0-or-later, dual-licensed with separate commercial terms.
 - `LICENSE` — license notice (SPDX: `AGPL-3.0-or-later`)
 - `LICENSE.en.md` / `LICENSE.de.md` — licensing overviews (English/Deutsch)
 - `COMMERCIAL-LICENSE.en.md` / `COMMERCIAL-LICENSE.de.md` — commercial licensing terms
+
+## Lean 4 navigation
+
+The standard indexer also handles Lean source files in Python or Lean projects.
+Point it at the Lean source root to keep module paths short and unambiguous.
+Use an index path outside that root. For example, with grh-compact:
+
+```sh
+python3 -m codecompass_slice index --repo grh-compact/src --index /tmp/lean.json
+python3 -m codecompass_slice query --repo grh-compact/src --index /tmp/lean.json \
+  --question riemannHypothesis --pretty
+python3 -m codecompass_slice neighborhood --repo grh-compact/src --index /tmp/lean.json \
+  --node-id 'lean:Main.lean:4::riemannHypothesis' --direction outgoing --depth 2 --pretty
+```
+
+Use the node IDs returned by the query for your revision. The indexer skips
+.lake directories and records local imports with unique path suffixes.
+The summary includes lean_module_count, lean_symbol_count and lean_reference_count.
+Symbols include named theorems, lemmas, definitions, structures and inductives.
+Each declaration has a searchable source location. The CLI and MCP share this index.
+
+The references edges are heuristic navigation hints. The scanner matches names
+in earlier declarations and transitively imported modules. It skips ambiguous
+matches and unqualified names shorter than five characters. It does not expand
+namespaces, notation, tactics or implicit arguments. Local bindings can cause
+false hits. An absent edge does not establish that a lemma is unused.
+No Lean installation is needed. Use Lean itself for proof checking.
