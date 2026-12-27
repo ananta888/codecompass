@@ -21,8 +21,10 @@
   },
   "devDependencies": {
     "@angular/compiler-cli": "21.2.25",
+    "@babel/core": "7.29.7",
     "@types/three": "0.188.0",
     "esbuild": "0.25.12",
     "typescript": "5.9.3"
   }
 }
+

@@ -35,11 +35,11 @@ with sync_playwright() as pw:
         shot(1)
         p.get_by_label("Analysewerkzeug").select_option("corpus")
         p.get_by_label("In Analyse suchen").fill("riemannHypothesis")
-        p.locator(".hit40 button").nth(1).click()
+        p.locator(".hit40").first.get_by_text("+ Beleg",exact=True).click()
         if i:
             click("Chat →")
         click("Belegvorschau · 1 zusätzlich")
-        expect(p.locator(".refs40 button")).to_have_count(1)
+        expect(p.locator("div.refs40 button")).to_have_count(1)
         shot(2)
         p.reload()
         expect(p.locator(".inspect h2")).to_have_text("gaussianMonomial")
