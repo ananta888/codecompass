@@ -5,6 +5,14 @@ kernel (L1), the first vertical slice (repository scan → graph index →
 ranked evidence), a stdlib MCP server, and a CLI — all standalone-runnable
 and consumable as a git submodule.
 
+## Multilingual semantic search
+
+Use the [local MiniLM setup](docs/semantic-search.md) for CPU embeddings.
+The default installation also supports [mathematical concepts](docs/concepts.md)
+and [Lean graph evidence](docs/graph-evidence.md) without a named starting symbol.
+The CLI and MCP share this search path. See the [248-query comparison](docs/lean-comparison.md)
+for results, limitations and reproduction.
+
 ## Semantic analysis across languages
 
 ```sh
