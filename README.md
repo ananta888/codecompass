@@ -11,6 +11,8 @@ and consumable as a git submodule.
 
 ## Isolated Qwen roles for Lean
 
+[Qwen and Dory 2.0 setup](docs/lean-dory.md) · [Paired Lean results](docs/lean-dory-results.md)
+
 Experimental. Both [Qwen runs](docs/lean-roles-results.md) abstained on all twelve questions.
 The [control tests](docs/lean-roles-results.md#controls) examine whether reviewer votes track evidence.
 
