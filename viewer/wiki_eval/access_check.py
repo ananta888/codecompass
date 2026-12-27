@@ -60,7 +60,7 @@ class Access(unittest.TestCase):
         (g.DATA/"guest-trial.enabled").touch()
         config = dict(g.DEFAULTS,chat_enabled=True)
         with patch.object(g,"cfg",return_value=config), patch.object(g,"price_current"):
-            for i, status in enumerate([200,200,200,429]):
+            for i, status in enumerate([200]*20+[429]):
                 provider = "DeepSeek" if i%2 else "OpenRouter"
                 body = dict(provider=provider,model=sorted(g.CHAT_MODELS[provider])[0],stream=False,
                             max_tokens=64,messages=[dict(role="user",content="Hallo")])
@@ -68,7 +68,26 @@ class Access(unittest.TestCase):
             self.assertEqual(self.call("decision",["guest"],"POST")[0],403)
             self.assertEqual(self.call("audio/speech",["guest"],"POST")[0],403)
             self.assertEqual(self.call("chat/completions",None,"POST",body=body)[0],401)
-        self.assertEqual(self.provider.call_count,3)
+        self.assertEqual(self.provider.call_count,20)
+        (g.DATA/"guest-trial.enabled").unlink()
+        self.assertEqual(self.call("chat/completions",["guest"],"POST",subject="b",body=body)[0],403)
+
+    def test_participant_cap(self):
+        if g.DEFAULTS["authenticated_default_user"]:
+            self.skipTest("original gateway without participant patch")
+        config = dict(g.DEFAULTS,chat_enabled=True,user_requests=99,user_daily_microusd=500000)
+        with patch.object(g,"cfg",return_value=config), patch.object(g,"price_current"):
+            for role in ["admin","premium","teacher","user"]:
+                with self.subTest(role=role):
+                    body = dict(provider="DeepSeek",model="deepseek-flash",stream=False,max_tokens=64,
+                                messages=[dict(role="user",content="Hallo")])
+                    # Independent subjects, same database. Groups stay in force.
+                    budget = g.chat_body(body)[3]
+                    with patch.object(g,"groups_for",return_value=[role]):
+                        g.finish(g.reserve(role,[role],1,200000-budget,"OpenRouter",config))
+                        self.assertEqual(self.call("chat/completions",[role],"POST",subject=role,body=body)[0],200)
+                        self.assertEqual(self.call("chat/completions",[role],"POST",subject=role,body=body)[0],429)
+        self.assertEqual(self.provider.call_count,4)
 
     def test_default_and_restricted_policy(self):
         claims = dict(active=True,iss=g.ISSUER,aud=[g.AUDIENCE],azp=g.CLIENT,
