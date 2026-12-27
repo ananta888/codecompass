@@ -36,6 +36,12 @@ async function validated(blob:Blob,item:Manifest['shards'][number]){
 <button [disabled]="loading()||busy()" (click)="lookup()">Suchen</button></div>
 <label class="auto"><input type="checkbox" aria-label="Wikipedia automatisch nutzen" [checked]="auto()" [disabled]="busy()" (change)="auto.set($any($event.target).checked)"> Besten lokalen Treffer automatisch mitgeben</label>
 <small>Die Suche nutzt das Thema und deine Frage oder den eingegebenen Suchbegriff. Manuelle Auswahl hat Vorrang. Bei externem Chat gehen ausgewählte Auszüge an den Anbieter.</small>
+<small class="selection-count" aria-live="polite">{{selected().length}} von {{maxSelected()}} Wikipedia-Belegen ausgewählt.
+@if(selected().length>=maxSelected()){ Entferne oben einen Beleg, um einen anderen hinzuzufügen. }
+@if(selected().length>maxSelected()){ Vor dem Browser-Chat bitte auf {{maxSelected()}} Belege reduzieren. }
+@if(busy()){ Auswahl pausiert während der Anfrage. }
+</small>
+@if(selected().length){<button class="clear-wiki" [disabled]="busy()" (click)="clearSelection()">Alle Wiki-Belege entfernen</button>}
 @for(h of selected();track h.article.title){
 <button class="chip" (click)="remove(h)" [disabled]="busy()">{{h.article.title}} ×</button>}
 @if(!results().length){<p>Kein passender Eintrag. Versuche einen mathematischen Begriff.</p>}
@@ -47,7 +53,7 @@ async function validated(blob:Blob,item:Manifest['shards'][number]){
 <div>{{h.section.text.slice(0,320)}}{{h.section.text.length>320?' …':''}}</div>
 <small><a target="_blank" rel="noopener noreferrer" [href]="h.article.url">Revision {{h.article.revision}} ↗</a>
  · {{h.article.attribution}} · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">{{h.article.license}}</a></small>
-<button [disabled]="busy()||(!chosen(h)&&selected().length>=2)" [attr.aria-pressed]="chosen(h)" (click)="pin(h)">{{chosen(h)?'Aus Chat entfernen':'+ In den Chat'}}</button>
+<button [disabled]="busy()||(!chosen(h)&&selected().length>=maxSelected())" [attr.aria-pressed]="chosen(h)" (click)="pin(h)">{{chosen(h)?'Aus Chat entfernen':'+ In den Chat'}}</button>
 @if(neighbors(h.article).length){
 <details><summary>Artikelnetz · {{neighbors(h.article).length}} Nachbarn</summary>
 @for(title of neighbors(h.article).slice(0,show());track title){
@@ -77,7 +83,7 @@ input[type=checkbox]{min-height:0;accent-color:#11635b}
 .edge{font-size:14px;margin:4px 4px 0 0}
 `]})
 export class WikiPanel{
- topic=input('');context=input('');question=input('');busy=input(false);
+ topic=input('');context=input('');question=input('');busy=input(false);maxSelected=input(2);
  index=signal(new WikiIndex([]));
  note=signal('');loading=signal(false);
  auto=signal(false);
@@ -105,14 +111,16 @@ export class WikiPanel{
  constructor(){if(this.embedded)void this.restore()}
  setQuery(text:string){this.search.set({topic:this.topic(),text})}
  chosen(h:Hit){return this.selected().some(x=>x.article.title===h.article.title)}
+ clearSelection(){if(!this.busy()){this.auto.set(false);this.pinned.set({topic:this.topic(),hits:[]})}}
  remove(h:Hit){
+  if(this.busy())return;
   const hits=this.selected().filter(x=>x.article.title!==h.article.title);
   if(!hits.length)this.auto.set(false);
   this.pinned.set({topic:this.topic(),hits})
  }
  pin(h:Hit){
   if(this.chosen(h)){this.remove(h);return}
-  if(this.selected().length<2)this.pinned.set({topic:this.topic(),hits:[...this.selected(),h]})
+  if(!this.busy()&&this.selected().length<this.maxSelected())this.pinned.set({topic:this.topic(),hits:[...this.selected(),h]})
  }
  neighbors(a:Article){
   const titles=this.manifest?.titles;

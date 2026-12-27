@@ -91,4 +91,5 @@ Das Offline-Paket enthält 119 ausgewählte Artikelanfänge mit Versionslinks un
 - [Import und Veröffentlichung eigener Bestände](wiki/README.md) mit dem optionalen Pfad `./wiki/current/manifest.json`. Das vollständige dewiki-Archiv ist nicht mitgeliefert.
 - [Sechs einzeln ladbare Versuchsadapter](wiki_train/README.md) für Ananta, Infinity und Luna. Standardmodell für belastbare Vergleiche ohne diese experimentellen Adapter belassen.
 - [Lean-Vergleich, Browser-Benchmark und Gateway-Prüfung](wiki_eval/README.md). Der Viewer integriert die Oberflächenänderungen aus meet-fish-gateway ac22324. Die Serverkonfiguration bleibt separat.
+- Wikipedia-Belege: bis zu fünf bei API-Modellen, zwei beim Browsermodell. Der Zähler erklärt das Limit; die Auswahl lässt sich einzeln oder insgesamt entfernen. Wechsel zum Browser mit mehr als zwei Belegen erfordert eine manuelle Reduktion, damit keine Quelle stillschweigend fehlt.
 - Nach dem üblichen Viewer-Build mit gesetztem CHROMIUM bei Bedarf `python smoke_wiki.py` ausführen. Die Datei enthält Tests mit simulierten Anbietern. Sie erzeugt keine echten Kosten.

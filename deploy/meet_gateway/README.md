@@ -129,3 +129,20 @@ index, Meet and Keycloak unchanged. Rollback web only to
 codecompass-fullwiki:20261227-r11. The admin page is served by the API;
 apply explicit same-origin referrer policy for its POST in the next
 API-only release rather than invalidating active sessions for this fix.
+
+### R13 Wiki selection (2026-12-27)
+
+The previous two-reference limit was invisible and caused the third article
+(e.g. Summe) to look broken. API routes allow up to five selected Wikipedia
+references; the small browser model retains two. The count, capacity reason
+and one-click clear are visible; switching to Browser with a larger selection
+requires explicitly removing references before sending. No silently dropped
+references, no increased source character budget, no new API calls.
+
+Candidate verified with the actual 19,287-article index on Chromium desktop
+and mobile (390 px) and Firefox mobile viewport: Summe as the third source,
+five transmitted citation labels with a simulated provider, sixth-source limit,
+replace, browser-mode limit and clear. Build checked. Web-only image
+codecompass-wiki-selection:20261227-r13, rollback codecompass-origin:20261227-r12;
+unchanged API R9, wiki data, Meet and Keycloak. Public HTTPS returned the exact
+R13 SHA256 7296f964562ae6666fe5deaf5ce310d9b1c4329302e367e003c5e3b4430fce6d.

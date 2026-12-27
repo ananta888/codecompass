@@ -147,7 +147,7 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 @if(!node){<p>Freie Frage · Für einen Beleg einen Knoten antippen.</p>}
 @if(extra.length){<details><summary>Belegvorschau · {{extra.length}} zusätzlich</summary><small>{{source(provider?2000:620)}}</small></details>}
 <textarea #q (input)="questionText=q.value" rows="2" maxlength="240" aria-label="Frage" [placeholder]="node ? 'Was bedeutet dieser Schritt?' : 'Was ist eine Nullstelle?'"></textarea>
-<cc-wiki [busy]="busy()" [topic]="node?.id||''" [context]="wikiContext()" [question]="questionText"/>
+<cc-wiki [busy]="busy()" [topic]="node?.id||''" [context]="wikiContext()" [question]="questionText" [maxSelected]="provider?5:2"/>
 @if(inspect){<button class="retrieve" [disabled]="busy()||extra.length>=3" (click)="suggest.emit(q.value)">Passende Belege suchen</button>}
 <label [hidden]="!previous()"><input type="checkbox" #pass [disabled]="!previous()"> Letzte Antwort als Entwurf mitgeben</label>
 <div>
@@ -505,6 +505,7 @@ export class Chat implements OnDestroy{
  }
  async ask(question:string,pass:boolean){
   if(this.busy()||!this.ready()||!question.trim())return;
+  if((this.wiki?.selected().length??0)>2){this.status.set('Browser-Chat: Bitte höchstens 2 Wikipedia-Belege auswählen.');return;}
   this.capture();const n=this.node,role=this.cfg,instruction=this.learning+this.wikiTask();
   const source=this.source(620,this.lastWiki);
   this.busy.set(true);
