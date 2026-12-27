@@ -37,3 +37,16 @@ for(const [kind,d] of Object.entries(demos)) {
  }
 }
 console.log('15 function experiments: verified mappings, bounds and numerical comparisons');
+
+const {predictionFor}=await compile('function-demos');
+for(const kind of Object.keys(demos)){
+ for(let level=0;level<5;level++){
+  const p=predictionFor(kind,level);
+  assert.equal(p.choices.length,3);assert.equal(new Set(p.choices).size,3);
+  assert.ok(p.correct>=0&&p.correct<3);
+  assert.ok(Math.abs((p.after-p.before)-p.delta)<1e-10);
+  if(level<2){const delta=Number(p.delta.toFixed(kind==='zeta'?5:3));assert.equal(p.correct,delta>0?0:delta<0?1:2)}
+  else assert.equal(Number(p.choices[p.correct].replace(',','.')),Number(p.delta.toFixed(kind==='zeta'?5:3)));
+ }
+}
+console.log('75 guided prediction variants verified against actual experiment values');

@@ -59,3 +59,20 @@ complex:{label:"An reeller Achse spiegeln",from:[1, 2],to:[1, -2],observe:"Der B
 ratio:{label:"Nenner verdoppeln",from:[4, 1],to:[4, 2],observe:"Die Höhe halbiert sich von 4 auf 2."},
 power:{label:"Von n=2 zu n=3",from:[-1.5, 2],to:[-1.5, 3],observe:"Bei negativem x ändert sich das Vorzeichen."},
 };
+
+export type Prediction={question:string,choices:string[],correct:number,delta:number,before:number,after:number};
+export function predictionFor(kind:Kind,level:number):Prediction{
+ const e=experiments[kind],d=demos[kind],before=d.f(...e.from),after=d.f(...e.to),delta=after-before;
+ const precision=kind==='zeta'?5:3;
+ const fmt=(v:number)=>Number(v.toFixed(precision)).toString().replace('.',',');
+ const change=Number(delta.toFixed(precision));
+ if(level<2){
+  const choices=['Steigt','Sinkt','Bleibt gleich'];
+  return {question:'Wie verändert sich die Höhe?',choices,correct:change>0?0:change<0?1:2,delta,before,after}
+ }
+ const gap=Math.max(1,Math.abs(change)*.5);
+ const values=[change-gap,change,change+gap];
+ const shift=Array.from(kind).reduce((a,c)=>a+c.charCodeAt(0),0)%3;
+ const choices=values.slice(shift).concat(values.slice(0,shift)).map(fmt);
+ return {question:'Wie groß ist die Änderung Δ = Nachher − Vorher?',choices,correct:choices.indexOf(fmt(change)),delta,before,after}
+}

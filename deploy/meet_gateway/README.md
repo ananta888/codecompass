@@ -254,3 +254,10 @@ verified Qwen3 .6B loaded from local file under the corrected CSP, answer
 approval, both opt-in, remote revoke, host stop and leave, zero capture,
 zero provider POST and zero page errors. Both temporary accounts removed.
 Same host, independent browsers; separate physical devices not yet tested.
+
+### R18: Prediction before measurement (27 Dec 2026)
+
+Web-only release, based on previously validated R17b. Each of the 15 deterministic 3D experiments has a guided prediction before the actual before/after measurement. L1-L2 use directional change; L3-L5 use the signed difference with three distinct computed alternatives. Ananta, Infinity and Luna provide their own prompt framing and level-specific instructions. The actual values determine feedback; the original simulation, quiz, source evidence and explicit provider selection are preserved. No new model requests, generated code, cost or GPU access. This remains a didactic illustration, not an automated proof of a Lean lemma or a tailored lab for all wiki articles.
+
+75 numerical variants checked and the existing actual-data mobile/desktop Chromium + mobile Firefox candidate regression passed, including wrong/correct predictions, measured signs, source linkage, reference limits and simulated provider payload.
+Server web image codecompass-prediction:20261227-r18 (sha256:7dfc6247ef5b481d17de41e4d16bd201918e5c3112a6f5cd8622373c400bd0a8). Exact HTML SHA256 722f28016486253e44a004e482fbc5fe73503f01f2f02d03a8e326b3c39de4bd verified in server image and public HTTPS. API R15 and Meet R1f IDs unchanged; both healthy. Rollback web only to codecompass-pair:20261227-r17b through existing compose, no API or Meet restart.

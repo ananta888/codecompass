@@ -64,7 +64,10 @@ for(const [engine,width] of [[chromium,390],[chromium,1320],[firefox,390]]){
  const integral=await search('Integralrechnung');
  await integral.getByRole('button',{name:'3D-Lernreise ↗',exact:true}).click();
  await lab.getByText('Orientiertes Integral',{exact:true}).waitFor();
+ await lab.getByRole('button',{name:'Sinkt',exact:true}).click();
+ await lab.getByText('Vermutung gespeichert – miss jetzt den zweiten Punkt.').waitFor();
  await lab.getByRole('button',{name:'Grenzen vertauschen',exact:true}).click();
+ await lab.locator('.prediction-feedback').filter({hasText:'Richtig vorhergesagt! Gemessene Änderung: -4'}).waitFor();
  await lab.locator('.comparison').filter({hasText:'Vorher: 2 · Nachher: -2'}).waitFor();
  await lab.locator('.measurement').filter({hasText:'Höhe = -2'}).waitFor();
  await count(n,20);
@@ -72,7 +75,17 @@ for(const [engine,width] of [[chromium,390],[chromium,1320],[firefox,390]]){
  await lab.getByText('f(x, y) = x + y',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Infinity',exact:true}).click();
  await lab.getByText('Infinity · 3D-Lernreise',{exact:true}).waitFor();
+ await page.getByLabel('Lernprofil',{exact:true}).click();
+ await page.getByLabel('Erklärniveau',{exact:true}).selectOption('4');
+ await page.getByLabel('Fertig',{exact:true}).click();
+ await lab.getByText('Infinity · Messauftrag, Lernstufe 5',{exact:true}).waitFor();
+ await lab.getByRole('button',{name:'0',exact:true}).click();
  await lab.getByRole('button',{name:'x + 1 ausprobieren',exact:true}).click();
+ await lab.locator('.prediction-feedback').filter({hasText:'Vergleiche deine Vermutung'}).waitFor();
+ await lab.getByRole('button',{name:'Beispiel zurücksetzen',exact:true}).click();
+ await lab.getByRole('button',{name:'1',exact:true}).click();
+ await lab.getByRole('button',{name:'x + 1 ausprobieren',exact:true}).click();
+ await lab.locator('.prediction-feedback').filter({hasText:'Richtig vorhergesagt! Gemessene Änderung: 1'}).waitFor();
  await lab.locator('.measurement').filter({hasText:'Höhe = 4'}).waitFor();
  await lab.getByRole('button',{name:'3 · Kurztest',exact:true}).click();
  await lab.getByRole('button',{name:'Sie wächst um 1.',exact:true}).click();

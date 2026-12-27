@@ -1,6 +1,6 @@
 import {AfterViewInit,Component,ElementRef,Input,Output,EventEmitter,OnChanges,OnDestroy,SimpleChanges,ViewChild} from '@angular/core';
 import {magnitude,zeros} from './zeta';
-import {demoKind,demos,explanation,experiments,isDiscrete,Kind,LabSource} from './function-demos';
+import {demoKind,demos,explanation,experiments,isDiscrete,predictionFor,Kind,LabSource} from './function-demos';
 @Component({selector:'cc-function-lab',standalone:true,template:`
 <section class="lab" aria-label="Interaktive 3D-Lernreise">
 <div class="labhead"><img [src]="portrait" alt=""><div><strong>{{actor}} · 3D-Lernreise</strong><small>Zum Thema: {{topic}}</small></div><button (click)="closed.emit()" aria-label="3D-Lernreise schließen">✕</button></div>
@@ -14,6 +14,14 @@ import {demoKind,demos,explanation,experiments,isDiscrete,Kind,LabSource} from '
 <label>{{demo.labels[0]}} <input type="range" [attr.aria-label]="demo.labels[0]+' Messregler'" [min]="demo.x[0]" [max]="demo.x[1]" [step]="kind==='zeta' ? 0.001 : 0.1" [value]="x" (input)="measure(+$any($event.target).value,y)"><b>{{number(x)}}</b></label>
 <label>{{demo.labels[1]}} <input type="range" [attr.aria-label]="demo.labels[1]+' Messregler'" [min]="demo.y[0]" [max]="demo.y[1]" [step]="discrete()?1:kind==='sine'?'any':kind==='zeta' ? 0.001 : 0.1" [value]="y" (input)="measure(x,+$any($event.target).value)"><b>{{number(y)}}</b></label></div>
 <output class="measurement" aria-live="polite">{{demo.labels[0]}} = {{number(x)}} · {{demo.labels[1]}} = {{number(y)}} · Höhe = {{number(value())}}</output>
+<div class="prediction" aria-label="Messauftrag">
+<strong>{{actor}} · Messauftrag, Lernstufe {{level+1}}</strong>
+<p>{{predictionIntro()}}</p>
+<p>Start: {{demo.labels[0]}}={{number(experiment.from[0])}} · {{demo.labels[1]}}={{number(experiment.from[1])}} → Ziel: {{demo.labels[0]}}={{number(experiment.to[0])}} · {{demo.labels[1]}}={{number(experiment.to[1])}}</p>
+<p><b>{{prediction.question}}</b> Wähle erst eine Vermutung, dann führe das Experiment aus.</p>
+<div class="actions" role="group" aria-label="Vorhersage">@for(option of prediction.choices;track option;let i=$index){<button [attr.aria-pressed]="predicted===i" (click)="predict(i)">{{option}}</button>}</div>
+@if(predictionFeedback){<p class="prediction-feedback" role="status">{{predictionFeedback}}</p>}
+</div>
 <div class="actions"><button (click)="start()">Beispiel zurücksetzen</button><button (click)="runExperiment()">{{experiment.label}}</button>@if(comparison){<div class="comparison" aria-live="polite">{{comparison}}</div>}</div>
 <div class="stages"><button [attr.aria-pressed]="step===0" (click)="go(0)">1 · Verstehen</button><button [attr.aria-pressed]="step===1" (click)="go(1)">2 · Experiment</button><button [attr.aria-pressed]="step===2" (click)="go(2)">3 · Kurztest</button></div>
 <p class="text" aria-live="polite">{{narration()}}</p>
@@ -21,24 +29,30 @@ import {demoKind,demos,explanation,experiments,isDiscrete,Kind,LabSource} from '
 <div class="actions"><button (click)="say()">▷ {{actor}} erzählt</button><button (click)="go((step+1)%3)">{{step===2?'Wiederholen':'Weiter →'}}</button></div>
 <small>Messwerte fließen nur bei einer von dir gestarteten Chat-Anfrage mit ein. Das Experiment ersetzt keine formale Verifikation.</small>
 </section>`,styles:[`
-:host{display:block;max-width:100%;margin:12px 0}.lab{box-sizing:border-box;border:1px solid #b6d5d5;border-radius:16px;background:#f1fbfa;padding:12px;color:#183748;overflow:hidden}.labhead{display:flex;align-items:center;gap:8px}.labhead img{width:53px;height:53px;object-fit:contain;filter:drop-shadow(0 2px 3px #8ba7a7)}.labhead div{flex:1;min-width:0}.labhead strong{font-size:17px}.labhead small,small{display:block;line-height:1.45;color:#435b6d}.plot{height:clamp(240px,44vw,420px);position:relative;background:#102239;border-radius:10px;overflow:hidden;margin:12px 0}.plot canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.legend{position:absolute;bottom:7px;left:8px;color:#d4eeee;font-size:12px;pointer-events:none}.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}.sliders label{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:13px;font-weight:650;gap:4px}.sliders input{grid-column:1/-1;width:100%;accent-color:#087866}.measurement{display:block;padding:9px;border-radius:8px;background:#d6f1e8;font-weight:700;font-variant-numeric:tabular-nums;margin:10px 0}.actions,.stages{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.lab button{border:1px solid #a7cfca;border-radius:8px;background:white;color:#17474a;padding:8px;cursor:pointer;min-height:40px;font:inherit;font-size:14px}.lab button[aria-pressed=true]{background:#087866;color:white}.answer{margin-right:6px}.text{line-height:1.55}.formula{font-size:16px;overflow-wrap:anywhere}h3{margin:8px 0;font-size:18px}.source,.comparison{padding:9px;background:#fff;border:1px solid #c6dbd6;border-radius:8px;margin:6px 0;line-height:1.5;overflow-wrap:anywhere}.source a{display:block;color:#12665a}.comparison{flex-basis:100%}.fallback{color:#8e5311}
+:host{display:block;max-width:100%;margin:12px 0}.lab{box-sizing:border-box;border:1px solid #b6d5d5;border-radius:16px;background:#f1fbfa;padding:12px;color:#183748;overflow:hidden}.labhead{display:flex;align-items:center;gap:8px}.labhead img{width:53px;height:53px;object-fit:contain;filter:drop-shadow(0 2px 3px #8ba7a7)}.labhead div{flex:1;min-width:0}.labhead strong{font-size:17px}.labhead small,small{display:block;line-height:1.45;color:#435b6d}.plot{height:clamp(240px,44vw,420px);position:relative;background:#102239;border-radius:10px;overflow:hidden;margin:12px 0}.plot canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.legend{position:absolute;bottom:7px;left:8px;color:#d4eeee;font-size:12px;pointer-events:none}.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}.sliders label{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:13px;font-weight:650;gap:4px}.sliders input{grid-column:1/-1;width:100%;accent-color:#087866}.measurement{display:block;padding:9px;border-radius:8px;background:#d6f1e8;font-weight:700;font-variant-numeric:tabular-nums;margin:10px 0}.actions,.stages{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.lab button{border:1px solid #a7cfca;border-radius:8px;background:white;color:#17474a;padding:8px;cursor:pointer;min-height:40px;font:inherit;font-size:14px}.lab button[aria-pressed=true]{background:#087866;color:white}.answer{margin-right:6px}.text{line-height:1.55}.formula{font-size:16px;overflow-wrap:anywhere}h3{margin:8px 0;font-size:18px}.source,.comparison{padding:9px;background:#fff;border:1px solid #c6dbd6;border-radius:8px;margin:6px 0;line-height:1.5;overflow-wrap:anywhere}.source a{display:block;color:#12665a}.comparison{flex-basis:100%}.fallback{color:#8e5311}.prediction{border:1px solid #a7cfca;border-radius:10px;padding:10px;background:#fff;margin:12px 0}.prediction p{margin:6px 0;line-height:1.45}.prediction-feedback{font-weight:650;color:#17474a}
 `]})
 export class FunctionLab implements AfterViewInit,OnChanges,OnDestroy{
  @Input() topic='';@Input() source?:LabSource;@Input() actor='Ananta';@Input() portrait='';@Input() level=0;
  @Output() tell=new EventEmitter<string>();@Output() measured=new EventEmitter<string>();@Output() attempted=new EventEmitter<boolean>();@Output() closed=new EventEmitter<void>();
  @ViewChild('canvas') canvas?:ElementRef<HTMLCanvasElement>;
- kind:Kind='square';demo=demos.square;x=1;y=2;step=0;feedback='';zeros=zeros;comparison='';private previousPoint?:[number,number];
+ kind:Kind='square';demo=demos.square;predicted?:number;predictionFeedback='';x=1;y=2;step=0;feedback='';zeros=zeros;comparison='';private previousPoint?:[number,number];
  get experiment(){return experiments[this.kind]}
+ get prediction(){return predictionFor(this.kind,Math.max(0,Math.min(4,this.level)))}
+ predict(i:number){this.predicted=i;this.predictionFeedback='Vermutung gespeichert – miss jetzt den zweiten Punkt.'}
+ predictionIntro(){const roles=this.actor==='Luna'?'Prüfe meine Vermutung an der Messung.':this.actor==='Infinity'?'Stell dir den Weg vom blauen zum roten Punkt vor.':'Berechne oder schätze die Änderung aus der Formel.';
+ const hints=[' Beobachte, ob sich die sichtbare Höhe verändert.',' Vergleiche beide Eingaben.',' Berechne die numerische Differenz mit der Formel.',' Achte auf Vorzeichen und Definitionsbereich.',' Unterscheide Messbeispiel, allgemeine Identität und Voraussetzungen.'];
+ return roles+hints[Math.max(0,Math.min(4,this.level))]}
+
  discrete(){return isDiscrete(this.kind)}
  yaw=.66;pitch=.47;private observer?:ResizeObserver;private pointer?:{x:number,y:number,yaw:number,pitch:number};private grid:{x:number,y:number,z:number}[][]=[];private lo=0;private hi=1;
  private projected:{x:number,y:number,px:number,py:number}[]=[];
- ngOnChanges(changes:SimpleChanges){if(changes['topic']||changes['source']){this.kind=demoKind(this.topic);this.demo=demos[this.kind];this.makeGrid();this.step=0;this.feedback='';this.comparison='';this.start()}else this.draw()}
+ ngOnChanges(changes:SimpleChanges){if(changes['topic']||changes['source']){this.kind=demoKind(this.topic);this.demo=demos[this.kind];this.makeGrid();this.step=0;this.feedback='';this.comparison='';this.start()}else {if(changes['level']){this.predicted=undefined;this.predictionFeedback=''}this.draw()}}
  ngAfterViewInit(){this.observer=new ResizeObserver(()=>this.draw());if(this.canvas)this.observer.observe(this.canvas.nativeElement);this.draw()}
  ngOnDestroy(){this.observer?.disconnect()}
  number(v:number){return (Math.abs(v)<.00001&&v!==0?v.toExponential(2):Number(v.toFixed(this.kind==='zeta'?5:3)).toString()).replace('.',',')}
  value(){return this.demo.f(this.x,this.y)}
- start(){this.comparison='';this.previousPoint=undefined;this.yaw=.66;this.pitch=.47;this.measure(...this.demo.start)}
- measure(x:number,y:number){this.comparison='';this.previousPoint=undefined;this.x=Math.max(this.demo.x[0],Math.min(this.demo.x[1],x));this.y=Math.max(this.demo.y[0],Math.min(this.demo.y[1],this.discrete()?Math.round(y):y));this.draw();this.measured.emit(this.context())}
+ start(){this.predicted=undefined;this.predictionFeedback='';this.comparison='';this.previousPoint=undefined;this.yaw=.66;this.pitch=.47;this.measure(...this.demo.start)}
+ measure(x:number,y:number){this.predictionFeedback='';this.comparison='';this.previousPoint=undefined;this.x=Math.max(this.demo.x[0],Math.min(this.demo.x[1],x));this.y=Math.max(this.demo.y[0],Math.min(this.demo.y[1],this.discrete()?Math.round(y):y));this.draw();this.measured.emit(this.context())}
  context(){return 'Thema: '+this.topic.slice(0,120)+'. Visualisierung: '+this.demo.formula+'. '+this.demo.labels[0]+'='+this.number(this.x)+', '+this.demo.labels[1]+'='+this.number(this.y)+', Höhe='+this.number(this.value())+'. '+(this.comparison?this.comparison+' ':'')+'Didaktisches Beispiel, kein Beweis.'}
  narration(){const first=this.actor==='Luna'?'Prüfe, welche Aussage dieses Beispiel wirklich zeigt. ':this.actor==='Infinity'?'Stell dir die Höhe als Ergebnis der Rechnung vor. ':'Wir verbinden die Formel mit ihrer sichtbaren Struktur. ';
  const level=['',' Erkläre die Veränderung mit der Formel.',' Unterscheide Eingabe, Ausgabe und Abhängigkeit.',' Prüfe die Parameter und Voraussetzungen.',' Prüfe Definitionsbereich, Randfälle und die Reichweite des Beispiels.'][Math.max(0,Math.min(4,this.level))];
@@ -46,7 +60,8 @@ export class FunctionLab implements AfterViewInit,OnChanges,OnDestroy{
  if(this.step===1)return first+this.context()+ ' '+(this.comparison||'Verändere einen Regler und beobachte den roten Punkt. Nutze das geführte Experiment, um zwei Punkte zu vergleichen.')+level;
  return first+this.demo.formula+'. '+explanation[this.kind]+' Dreh die Fläche oder tippe auf einen Messpunkt.'+level;
  }
- runExperiment(){const e=this.experiment;const a=this.demo.f(...e.from),b=this.demo.f(...e.to);this.measure(...e.to);this.previousPoint=e.from;this.draw();this.comparison='Vorher: '+this.number(a)+' · Nachher: '+this.number(b)+'. '+e.observe;this.step=1;this.feedback='';this.measured.emit(this.context());this.tell.emit(this.narration())}
+ runExperiment(){const e=this.experiment;const a=this.demo.f(...e.from),b=this.demo.f(...e.to);this.measure(...e.to);this.previousPoint=e.from;this.draw();this.comparison='Vorher: '+this.number(a)+' · Nachher: '+this.number(b)+'. '+e.observe;this.step=1;this.feedback='';if(this.predicted!==undefined){const p=this.prediction;this.predictionFeedback=(this.predicted===p.correct?'Richtig vorhergesagt! ':'Vergleiche deine Vermutung mit der Messung. ')+ 'Gemessene Änderung: '+this.number(p.delta)+'. '+e.observe;}
+ this.measured.emit(this.context());this.tell.emit(this.narration()+(this.predictionFeedback?' '+this.predictionFeedback:''))}
  say(){this.tell.emit(this.narration()+(this.step===2?' '+this.demo.question:''))}
  go(n:number){this.step=n;this.feedback='';this.say()}
  answer(i:number){const ok=i===this.demo.correct;this.feedback=(ok?'Richtig! ':'Schau noch einmal: ')+this.demo.feedback;this.attempted.emit(ok);this.tell.emit(this.feedback)}
