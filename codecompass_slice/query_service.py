@@ -16,11 +16,11 @@ from ananta_codecompass.architecture_query import run_architecture_query
 from ananta_codecompass.graph_store import CodeCompassGraphStore
 from ananta_codecompass.query_parser import parse_codecompass_query
 from ananta_codecompass.ranking import RankingCandidate, RankingInput, SourceRankerPort, UniversalSourceRanker
-from ananta_codecompass.ranking.contracts import RankedCandidate
 
-from .evidence import extract_snippet, read_excerpt
+from .evidence import QuerySources
 from .lean_evidence import evidence
 from .manifest import language_for_path
+from .retrieval import Retrieval, expand
 
 QUERY_RESULT_SCHEMA = "codecompass.slice.query_result.v1"
 NODE_RESULT_SCHEMA = "codecompass.slice.node_result.v1"
@@ -57,11 +57,30 @@ class SliceQueryService:
         ranker: SourceRankerPort | None = None,
     ) -> None:
         self._repo_root = Path(repo_root)
+        self._index_path = Path(index_path)
         self._store = CodeCompassGraphStore(index_path=index_path)
+        self._index_id = self._identity()
+        self._retrieval = None
+        self._default_ranker = ranker is None
         self._ranker = ranker or UniversalSourceRanker()
+
+    def _identity(self):
+        try:
+            st = self._index_path.stat()
+            return st.st_ino, st.st_mtime_ns, st.st_size
+        except FileNotFoundError:
+            return None
+
+    def _refresh(self):
+        identity = self._identity()
+        if self._index_id != identity:
+            self._store = CodeCompassGraphStore(index_path=self._index_path)
+            self._retrieval = None
+            self._index_id = identity
 
     @property
     def manifest_hash(self) -> str:
+        self._refresh()
         state = dict(self._store.load().get("state") or {})
         return str(state.get("manifest_hash") or "")
 
@@ -72,42 +91,72 @@ class SliceQueryService:
         if not normalized:
             return self._empty_envelope(limit=bounded_limit, warnings=["empty_query"])
 
-        parsed = parse_codecompass_query(normalized)
-        terms = _query_terms(parsed)
-        hits_by_file = self._symbol_hits_by_file(terms=terms)
-        candidates = self._build_candidates(terms=terms, hits_by_file=hits_by_file)
-
+        self._refresh()
+        if self._retrieval is None:
+            self._retrieval = Retrieval(self._store.load())
+        lookup = self._retrieval
+        sources = QuerySources(self._repo_root, lookup.digests)
+        expanded = expand(normalized[:4096])
+        terms = _query_terms(parse_codecompass_query(expanded))
+        hits_by_file, signals, ambiguous = lookup.lookup(expanded, MAX_CANDIDATE_FILES)
+        candidates = self._build_candidates(hits_by_file=hits_by_file, sources=sources)
+        revision = str(self._store.load().get("state", {}).get("manifest_hash") or "")
         ranking = self._ranker.rank(
             RankingInput(
-                query=normalized,
+                query=expanded if self._default_ranker else normalized,
                 candidates=candidates,
-                repository_revision=self.manifest_hash,
-                index_digest=self.manifest_hash,
+                repository_revision=revision,
+                index_digest=revision,
             ),
-            top_k=bounded_limit,
+            top_k=MAX_CANDIDATE_FILES if self._default_ranker else bounded_limit,
         )
-        results = [self._result_entry(ranked, hits_by_file=hits_by_file) for ranked in ranking.ranked]
+        results = []
+        best = max(signals.values(), default=1)
+        for ranked in ranking.ranked:
+            entry = self._result_entry(ranked, hits_by_file=hits_by_file, sources=sources)
+            entry["ranker_score"] = ranked.score
+            if self._default_ranker:
+                entry["score"] = round(0.55 * ranked.score + 0.45 * signals[entry["path"]] / best, 8)
+            results.append(entry)
+        if self._default_ranker:
+            results.sort(key=lambda e: (-e["score"], e["path"]))
+        results = results[:bounded_limit]
+        lean = evidence(self._repo_root, self._store, normalized, bounded_limit, sources=sources)
+        warnings = []
+        if sources.stale:
+            warnings.append("source_changed_reindex")
+        if sources.unverified:
+            warnings.append("legacy_index_reindex")
+        if ambiguous:
+            warnings.append("ambiguous_symbol")
+        if not results and not lean:
+            warnings.append("no_matching_evidence")
         return {
             "schema": QUERY_RESULT_SCHEMA,
             "question": normalized,
-            "manifest_hash": self.manifest_hash,
+            "manifest_hash": revision,
             "ranking_version": ranking.ranking_version,
             "profile_id": ranking.profile_id,
             "repository_revision": ranking.repository_revision,
             "results": results,
-            "lean_evidence": evidence(self._repo_root,self._store,normalized,bounded_limit),
-            "warnings": [],
+            "lean_evidence": lean,
+            "warnings": warnings,
+            "ambiguous_symbols": ambiguous,
+            "stale_sources": sorted(sources.stale),
+            "retrieval_version": "symbol-path.v2" if self._default_ranker else "custom",
             "diagnostics": {
                 "bounded": True,
                 "limit": bounded_limit,
                 "query_terms": len(terms),
                 "candidate_files": len(candidates),
+                "files_read": len(sources.cache),
                 "symbol_hits": sum(len(nodes) for nodes in hits_by_file.values()),
             },
         }
 
     def node(self, node_id: str) -> dict[str, Any]:
         """Return one graph node with its bounded incident edges."""
+        self._refresh()
         normalized = str(node_id or "").strip()
         node = self._store.get_node(node_id=normalized) if normalized else None
         outgoing = self._store.outgoing_edges(node_id=normalized)[:MAX_RELATIONS_PER_RESULT] if node else []
@@ -131,6 +180,7 @@ class SliceQueryService:
         edge_types: list[str] | None = None,
     ) -> dict[str, Any]:
         """Bounded breadth-first neighborhood around one graph node."""
+        self._refresh()
         seed = str(node_id or "").strip()
         normalized_direction = str(direction or "both").strip().lower()
         if normalized_direction not in VALID_NEIGHBORHOOD_DIRECTIONS:
@@ -158,7 +208,7 @@ class SliceQueryService:
 
         visited: set[str] = {seed}
         frontier: deque[str] = deque([seed])
-        collected_edges: dict[tuple[str, str, str], dict[str, Any]] = {}
+        collected_edges: dict[tuple[str, str, str, str], dict[str, Any]] = {}
         truncated = False
         for _ in range(bounded_depth):
             if not frontier:
@@ -182,6 +232,7 @@ class SliceQueryService:
                         str(edge.get("source_id") or ""),
                         str(edge.get("target_id") or ""),
                         str(edge.get("edge_type") or ""),
+                        str(edge.get("operation") or ""),
                     )
                     collected_edges.setdefault(edge_key, {**edge, "traversal_direction": edge_direction})
                     neighbor_id = edge_key[1] if edge_direction == "outgoing" else edge_key[0]
@@ -212,8 +263,11 @@ class SliceQueryService:
             "warnings": [],
         }
 
-    def architecture(self, query_type: str, seed: str, *, field: str | None = None, depth: int | None = None) -> dict[str, Any]:
+    def architecture(
+        self, query_type: str, seed: str, *, field: str | None = None, depth: int | None = None
+    ) -> dict[str, Any]:
         """Run a whitelisted kernel architecture query with an FTS seed fallback."""
+        self._refresh()
         return run_architecture_query(
             store=self._store,
             query_type=str(query_type or "").strip().lower(),
@@ -246,33 +300,13 @@ class SliceQueryService:
             },
         }
 
-    def _symbol_hits_by_file(self, terms: list[str]) -> dict[str, list[dict[str, Any]]]:
-        hits_by_file: dict[str, list[dict[str, Any]]] = {}
-        seen_ids: set[str] = set()
-        for term in terms[:MAX_QUERY_TERMS]:
-            for row in self._store.find_semantic_nodes(symbol=term, limit=MAX_SEED_SYMBOLS_PER_TERM):
-                node_id = str(row.get("id") or "")
-                if not node_id or node_id in seen_ids:
-                    continue
-                seen_ids.add(node_id)
-                file = str(row.get("file") or "")
-                if file:
-                    hits_by_file.setdefault(file, []).append(row)
-        for file in hits_by_file:
-            hits_by_file[file].sort(key=lambda row: (int(row.get("provenance", {}).get("line_start") or 0), str(row.get("id"))))
-        return {file: hits_by_file[file] for file in sorted(hits_by_file)}
-
-    def _build_candidates(
-        self,
-        *,
-        terms: list[str],
-        hits_by_file: dict[str, list[dict[str, Any]]],
-    ) -> list[RankingCandidate]:
-        lexical_files = self._lexical_path_files(terms=terms)
-        candidate_paths = sorted(set(hits_by_file) | lexical_files)[:MAX_CANDIDATE_FILES]
+    def _build_candidates(self, *, hits_by_file, sources):
+        candidate_paths = list(hits_by_file)
         degrees = self._symbol_degrees(hits_by_file=hits_by_file)
         candidates: list[RankingCandidate] = []
         for path in candidate_paths:
+            if sources.lines(path) is None:
+                continue
             hit_rows = hits_by_file.get(path, [])
             symbols = tuple(
                 sorted({str(row.get("symbol") or "") for row in hit_rows if str(row.get("symbol") or "")})[
@@ -285,8 +319,8 @@ class SliceQueryService:
                     canonical_id=path,
                     path=path,
                     symbols=symbols,
-                    language=language_for_path(path) if path.endswith((".py", ".lean")) else "unknown",
-                    content_excerpt=read_excerpt(self._repo_root, path),
+                    language=language_for_path(path),
+                    content_excerpt=sources.excerpt(path),
                     centrality=min(1.0, file_degree / CENTRALITY_DEGREE_CAP),
                     relation_evidence=tuple(sorted({str(row.get("id") or "") for row in hit_rows})),
                 )
@@ -306,39 +340,32 @@ class SliceQueryService:
                 degrees[node_id] = degree
         return degrees
 
-    def _lexical_path_files(self, terms: list[str]) -> set[str]:
-        payload = self._store.load()
-        node_index = dict(payload.get("node_index") or {})
-        by_kind = dict(node_index.get("by_kind") or {})
-        by_id = dict(node_index.get("by_id") or {})
-        matches: set[str] = set()
-        lowered_terms = [term.lower() for term in terms if len(term) >= MIN_LEXICAL_TOKEN_LEN]
-        for node_id in by_kind.get(FILE_NODES_KIND, []):
-            node = by_id.get(node_id)
-            if not isinstance(node, dict):
-                continue
-            path = str(node.get("file") or node.get("name") or "")
-            path_lower = path.lower()
-            if any(term in path_lower for term in lowered_terms):
-                matches.add(path)
-        return matches
-
-    def _result_entry(self, ranked: RankedCandidate, *, hits_by_file: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    def _result_entry(self, ranked, *, hits_by_file, sources):
         candidate = ranked.candidate
         hit_rows = hits_by_file.get(candidate.path, [])
         snippets = []
         for row in hit_rows[:MAX_SNIPPETS_PER_RESULT]:
             provenance = dict(row.get("provenance") or {})
-            snippet = extract_snippet(
-                self._repo_root,
+            snippet = sources.snippet(
                 candidate.path,
                 int(provenance.get("line_start") or 1),
                 int(provenance.get("line_end") or provenance.get("line_start") or 1),
             )
             if snippet is not None:
                 snippets.append(snippet)
+        if not hit_rows:
+            head = sources.snippet(candidate.path, 1, 20)
+            if head:
+                snippets.append(dict(head, kind="file_header"))
         return {
             "path": candidate.path,
+            "source_sha256": sources.digests[candidate.path],
+            "matched_ids": [row["id"] for row in hit_rows],
+            "matched_signals": {
+                item.signal: list(item.evidence)
+                for item in ranked.contributions
+                if item.evidence and item.normalized_value > 0
+            },
             "score": ranked.score,
             "confidence": ranked.confidence,
             "file_role": ranked.file_role,
@@ -349,7 +376,7 @@ class SliceQueryService:
 
     def _relations_for(self, path: str, *, hit_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         relations: list[dict[str, Any]] = []
-        seen: set[tuple[str, str, str]] = set()
+        seen: set[tuple[str, str, str, str]] = set()
         for row in hit_rows[:SYMBOLS_PER_FILE_FOR_EDGES]:
             node_id = str(row.get("id") or "")
             if not node_id:
@@ -364,24 +391,29 @@ class SliceQueryService:
     def _collect_relation(
         *,
         relations: list[dict[str, Any]],
-        seen: set[tuple[str, str, str]],
+        seen: set[tuple[str, str, str, str]],
         edge: dict[str, Any],
     ) -> None:
         key = (
             str(edge.get("source_id") or ""),
             str(edge.get("target_id") or ""),
             str(edge.get("edge_type") or ""),
+            str(edge.get("operation") or ""),
         )
         if key in seen:
             return
         seen.add(key)
         attributes = dict(edge.get("attributes") or {})
+        if key[2] in {"bridge_calls", "http_calls"}:
+            attributes["basis"] = edge.get("field")
         relations.append(
             {
                 "edge_type": key[2],
                 "source_id": key[0],
                 "target_id": key[1],
                 "confidence": edge.get("confidence"),
+                "operation": edge.get("operation"),
+                "evidence": {**attributes, **edge.get("metrics", {})},
                 "heuristic": bool(attributes.get("heuristic") or edge.get("heuristic")),
             }
         )

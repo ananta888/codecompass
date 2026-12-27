@@ -21,10 +21,19 @@ def build_parser() -> argparse.ArgumentParser:
     subcommands = parser.add_subparsers(dest="command", required=True)
 
     from .verify import add_arguments
+
     add_arguments(subcommands.add_parser("verify", help="check a restricted integer function against a contract"))
 
     index_parser = subcommands.add_parser("index", help="build the graph index for a repository")
     _add_repository_arguments(index_parser)
+    index_parser.add_argument("--full", action="store_true", help="ignore the analysis cache and refresh it")
+    index_parser.add_argument("--strict", action="store_true", help="exit 1 for failed index quality checks")
+    quality = subcommands.add_parser("quality", help="audit index integrity and optional retrieval regressions")
+    _add_repository_arguments(quality)
+    quality.add_argument("--cases", help="labeled JSON or TSV questions")
+    quality.add_argument("--baseline", help="previous quality report or benchmark")
+    quality.add_argument("--manifest", help="override default manifest path")
+    quality.add_argument("--pretty", action="store_true")
     index_parser.add_argument("--pretty", action="store_true", help="pretty-print the JSON result")
 
     query_parser = subcommands.add_parser("query", help="rank repository files for a question")
@@ -49,6 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     neighborhood_parser.add_argument("--depth", type=int, default=2, help="traversal depth bound (1..10)")
     neighborhood_parser.add_argument("--max-nodes", type=int, default=50, help="node bound (1..500)")
+    neighborhood_parser.add_argument("--edge-type", action="append", help="restrict traversal, repeat for more types")
     neighborhood_parser.add_argument("--pretty", action="store_true")
 
     architecture_parser = subcommands.add_parser("architecture", help="run a whitelisted architecture query")
@@ -80,15 +90,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     if payload is None:
         return 0
     _emit(payload, pretty=pretty)
+    if args.command == "quality":
+        return 0 if payload["passed"] else 1
+    if args.command == "index" and args.strict:
+        return 0 if payload["summary"]["quality"]["passed"] else 1
     return 1 if args.command == "verify" and not args.draft and not payload["accepted"] else 0
 
 
 def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
     if args.command == "verify":
         from .verify import execute
+
         return execute(args)
+    if args.command == "quality":
+        from .quality import assess
+
+        return assess(args.repo, args.index, cases=args.cases, baseline=args.baseline, manifest_path=args.manifest)
     if args.command == "index":
-        result = RepositoryIndexer(repo_root=args.repo, index_path=args.index).index()
+        result = RepositoryIndexer(repo_root=args.repo, index_path=args.index).index(incremental=not args.full)
         return result.as_payload()
     if args.command == "query":
         service = SliceQueryService(repo_root=args.repo, index_path=args.index)
@@ -103,6 +122,7 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
             direction=args.direction,
             depth=args.depth,
             max_nodes=args.max_nodes,
+            edge_types=args.edge_type,
         )
     if args.command == "architecture":
         service = SliceQueryService(repo_root=args.repo, index_path=args.index)

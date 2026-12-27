@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 
 PYTHON_LANGUAGE = "python"
@@ -62,6 +62,7 @@ class PythonCallSite:
     base: str | None
     attr: str | None
     line: int
+    shadowed: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,14 +123,20 @@ def build_python_symbol_index(sources: Mapping[str, str]) -> PythonSymbolIndex:
     for file in sorted(sources):
         modules[file] = _analyze_module(file=file, source=sources[file])
 
+    return link_python_modules(modules)
+
+
+def link_python_modules(modules: Mapping[str, PythonModuleAnalysis]) -> PythonSymbolIndex:
+    """Rebuild cross-module bindings even when the caller's own source did not change."""
     module_to_file: dict[str, str] = {}
     for file in sorted(modules):
         module_to_file.setdefault(modules[file].module, file)
 
+    resolver = _Resolver(modules)
     call_edges_by_file: dict[str, tuple[PythonCallEdge, ...]] = {}
     unresolved = 0
     for file in sorted(modules):
-        edges, missed = _resolve_module_calls(module=modules[file], modules=modules)
+        edges, missed = _resolve_module_calls(module=modules[file], resolver=resolver)
         call_edges_by_file[file] = edges
         unresolved += missed
 
@@ -217,6 +224,23 @@ def _collect_symbols(
             )
             collected.append(function_symbol)
             symbol_by_def_id[id(node)] = function_symbol
+    # Local helpers are addressable inside their lexical parent only.
+    for scope in ast.walk(tree):
+        owner = symbol_by_def_id.get(id(scope))
+        if not owner or not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        for child in scope.body:
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                helper = _make_symbol(
+                    node=child,
+                    kind="local_function",
+                    qualified_name=f"{owner.qualified_name}.<locals>.{child.name}",
+                    file=file,
+                    module=module,
+                    lines=lines,
+                )
+                collected.append(helper)
+                symbol_by_def_id[id(child)] = helper
     collected.sort(key=lambda symbol: (symbol.line_start, symbol.qualified_name))
     if len(collected) > MAX_SYMBOLS_PER_MODULE:
         collected = collected[:MAX_SYMBOLS_PER_MODULE]
@@ -299,6 +323,20 @@ def _collect_call_sites(
         for child in ast.iter_child_nodes(parent):
             parent_map[id(child)] = parent
 
+    parameters: dict[int, set[str]] = {}
+    imported = {
+        bound.split(".")[0]
+        for statement in tree.body
+        if isinstance(statement, (ast.Import, ast.ImportFrom))
+        for alias in statement.names
+        for bound in [alias.asname or alias.name]
+    }
+    for scope in ast.walk(tree):
+        if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            args = scope.args
+            parameters[id(scope)] = {
+                a.arg for a in (*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg) if a
+            }
     call_sites: list[PythonCallSite] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
@@ -309,12 +347,26 @@ def _collect_call_sites(
         attr: str | None = None
         if isinstance(func, ast.Name):
             name = func.id
-        elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
-            base = func.value.id
-            attr = func.attr
+        elif isinstance(func, ast.Attribute):
+            parts = []
+            cursor = func.value
+            while isinstance(cursor, ast.Attribute):
+                parts.append(cursor.attr)
+                cursor = cursor.value
+            if isinstance(cursor, ast.Name) and (not parts or cursor.id in imported):
+                base = ".".join([cursor.id, *reversed(parts)])
+                attr = func.attr
         if name is None and attr is None:
             continue
         source_symbol = _enclosing_symbol(node=node, parent_map=parent_map, symbol_by_def_id=symbol_by_def_id)
+        root = (name or base or "").split(".")[0]
+        scope = parent_map.get(id(node))
+        shadowed = False
+        while scope is not None:
+            if root in parameters.get(id(scope), ()):
+                shadowed = True
+                break
+            scope = parent_map.get(id(scope))
         call_sites.append(
             PythonCallSite(
                 source_symbol_id=source_symbol.symbol_id if source_symbol else "",
@@ -322,6 +374,7 @@ def _collect_call_sites(
                 base=base,
                 attr=attr,
                 line=int(node.lineno),
+                shadowed=shadowed,
             )
         )
     call_sites.sort(key=lambda site: (site.line, site.name or site.attr or ""))
@@ -345,94 +398,167 @@ def _enclosing_symbol(
     return None
 
 
+def _from_path(module: PythonModuleAnalysis, imp: PythonImport) -> str | None:
+    """Resolve relative dots against the importing file's containing package."""
+    level = len(imp.raw_module) - len(imp.raw_module.lstrip("."))
+    if not level:
+        return imp.from_module
+    package = PurePosixPath(module.file).parent.parts
+    if level > len(package):
+        return None
+    return ".".join((*package[: len(package) - level + 1], *([imp.from_module] if imp.from_module else [])))
+
+
+def _is_from(imp: PythonImport) -> bool:
+    # "from . import helpers" has a null module in the Python AST.
+    return imp.from_module is not None or imp.raw_module.startswith(".")
+
+
+def graph_imports(index: PythonSymbolIndex) -> PythonSymbolIndex:
+    """Give the existing graph writer one canonical path per scanned import.
+
+    Keep raw imports and local aliases unchanged on the public analysis object.
+    """
+    normalized = {}
+    for file, module in index.modules_by_file.items():
+        imports = []
+        for imp in module.imports:
+            if _is_from(imp):
+                parent = _from_path(module, imp)
+                if parent is None:
+                    continue
+                paths = [
+                    f"{parent}.{name}" if f"{parent}.{name}" in index.module_to_file else parent
+                    for name, _ in imp.names
+                ]
+            else:
+                paths = [name for name, _ in imp.names]
+            for path in dict.fromkeys(paths):
+                if path in index.module_to_file:
+                    imports.append(replace(imp, raw_module=path))
+        normalized[file] = replace(module, imports=tuple(imports))
+    return replace(index, modules_by_file=normalized)
+
+
+class _Resolver:
+    """One shared lookup table per repository, with explicit bindings taking priority."""
+
+    def __init__(self, modules: Mapping[str, PythonModuleAnalysis]):
+        self.by_name: dict[str, list[str]] = {}
+        self.top: dict[str, list[str]] = {}
+        self.qualified: dict[str, list[str]] = {}
+        self.helpers: dict[str, list[str]] = {}
+        self.bindings: dict[str, dict[str, set[str | None]]] = {}
+        for module in modules.values():
+            bindings = self.bindings.setdefault(module.module, {})
+            for symbol in module.symbols:
+                if symbol.kind == "local_function":
+                    self.helpers.setdefault(symbol.symbol_id, []).append(symbol.symbol_id)
+                    continue
+                self.by_name.setdefault(symbol.name, []).append(symbol.symbol_id)
+                self.qualified.setdefault(f"{module.module}.{symbol.qualified_name}", []).append(symbol.symbol_id)
+                if symbol.kind != "method":
+                    self.top.setdefault(symbol.name, []).append(symbol.symbol_id)
+            for imp in module.imports:
+                for name, alias in imp.names:
+                    if name == "*":
+                        continue
+                    if _is_from(imp):
+                        parent = _from_path(module, imp)
+                        target = f"{parent}.{name}" if parent else None
+                    elif alias == name:
+                        # import pkg.helpers binds pkg. import pkg.helpers as h binds h.
+                        alias = target = name.split(".")[0]
+                    else:
+                        target = name
+                    bindings.setdefault(alias, set()).add(target)
+
+    def imported(self, path: str) -> str | None:
+        """Follow bounded explicit re-exports, rejecting ambiguous and cyclic routes."""
+        seen = set()
+        for _ in range(16):
+            if path in seen:
+                return None
+            seen.add(path)
+            if path in self.qualified:
+                return _unique(self.qualified[path])
+            parts = path.split(".")
+            for pos in range(len(parts) - 1, 0, -1):
+                package = ".".join(parts[:pos])
+                options = self.bindings.get(package, {}).get(parts[pos])
+                if options:
+                    if len(options) != 1 or None in options:
+                        return None
+                    target = next(iter(options))
+                    path = ".".join([str(target), *parts[pos + 1 :]])
+                    break
+            else:
+                return None
+        return None
+
+    def resolve(self, module: PythonModuleAnalysis, site: PythonCallSite) -> PythonCallEdge | None:
+        root, _, suffix = (site.name or site.base or "").partition(".")
+        options = self.bindings[module.module].get(root)
+        local = f"{module.module}.{root}"
+        target = None
+        via = "global_unique"
+        if site.shadowed and (options or site.name):
+            return None
+        if site.name:
+            scope = site.source_symbol_id
+            while scope:
+                key = f"{scope}.<locals>.{site.name}"
+                if key in self.helpers:
+                    if len(self.helpers[key]) != 1:
+                        return None
+                    return PythonCallEdge(site.source_symbol_id, key, "lexical", site.line)
+                scope = scope.rpartition(".<locals>.")[0]
+        if options:
+            if len(options) != 1 or None in options or local in self.qualified:
+                return None
+            path = ".".join(p for p in (next(iter(options)), suffix, site.attr) if p)
+            target = self.imported(path)
+            # Preserve the old label for historically unique direct imports.
+            if not site.name or target != _unique(self.top.get(site.name)):
+                via = "import"
+        elif site.name:
+            if local in self.qualified:
+                target = _unique(self.qualified[local])
+                via = "local"
+            else:
+                target = _unique(self.top.get(site.name))
+        elif site.attr:
+            if root in {"self", "cls"} and "." in site.source_symbol_id.rsplit("::", 1)[-1]:
+                owner = site.source_symbol_id.rsplit("::", 1)[-1].split(".")[0]
+                target = _unique(self.qualified.get(f"{module.module}.{owner}.{site.attr}"))
+                via = "class_attribute"
+            elif local in self.qualified:
+                target = _unique(self.qualified.get(f"{local}.{site.attr}"))
+                via = "class_attribute"
+            elif not site.shadowed:
+                target = _unique(self.by_name.get(site.attr))
+        if not target:
+            return None
+        return PythonCallEdge(site.source_symbol_id, target, via, site.line)
+
+
 def _resolve_module_calls(
     *,
     module: PythonModuleAnalysis,
-    modules: Mapping[str, PythonModuleAnalysis],
+    resolver: _Resolver,
 ) -> tuple[tuple[PythonCallEdge, ...], int]:
-    """Resolve one module's call sites against the cross-module symbol index."""
-    by_name: dict[str, list[str]] = {}
-    by_qualified: dict[str, list[str]] = {}
-    for analysis in modules.values():
-        for symbol in analysis.symbols:
-            by_name.setdefault(symbol.name, []).append(symbol.symbol_id)
-            by_qualified.setdefault(symbol.qualified_name, []).append(symbol.symbol_id)
-
-    local_names: dict[str, list[str]] = {}
-    local_classes: dict[str, tuple[str, str]] = {}
-    for symbol in module.symbols:
-        local_names.setdefault(symbol.name, []).append(symbol.symbol_id)
-        if symbol.kind == "class":
-            local_classes[symbol.name] = (symbol.file, symbol.qualified_name)
-
     edges: dict[tuple[str, str], PythonCallEdge] = {}
     unresolved = 0
     for site in module.call_sites:
         if not site.source_symbol_id:
             continue
-        resolved = _resolve_call_site(
-            site=site,
-            by_name=by_name,
-            by_qualified=by_qualified,
-            local_names=local_names,
-            local_classes=local_classes,
-        )
+        resolved = resolver.resolve(module, site)
         if resolved is None:
             unresolved += 1
             continue
-        key = (site.source_symbol_id, resolved.target_symbol_id)
-        if key not in edges:
-            edges[key] = resolved
+        edges.setdefault((site.source_symbol_id, resolved.target_symbol_id), resolved)
     ordered = tuple(sorted(edges.values(), key=lambda edge: (edge.line, edge.source_symbol_id, edge.target_symbol_id)))
     return ordered, unresolved
-
-
-def _resolve_call_site(
-    *,
-    site: PythonCallSite,
-    by_name: Mapping[str, list[str]],
-    by_qualified: Mapping[str, list[str]],
-    local_names: Mapping[str, list[str]],
-    local_classes: Mapping[str, tuple[str, str]],
-) -> PythonCallEdge | None:
-    """Bounded, deterministic name-resolution rules (heuristic by design)."""
-    if site.name is not None:
-        local_hit = _unique(local_names.get(site.name))
-        if local_hit is not None:
-            return PythonCallEdge(site.source_symbol_id, local_hit, "local", site.line)
-        global_hit = _unique(by_name.get(site.name))
-        if global_hit is not None:
-            return PythonCallEdge(site.source_symbol_id, global_hit, "global_unique", site.line)
-    if site.base is not None and site.attr is not None:
-        class_binding = local_classes.get(site.base)
-        if class_binding is None:
-            global_class = _unique(by_name.get(site.base))
-            if global_class is not None:
-                class_binding = _class_binding_for_symbol(global_class)
-        if class_binding is not None:
-            file, class_qualified = class_binding
-            method_qualified = f"{class_qualified}.{site.attr}"
-            target = _unique(
-                [
-                    symbol_id
-                    for symbol_id in by_qualified.get(method_qualified, [])
-                    if symbol_id.startswith(f"py:{file}::")
-                ]
-            )
-            if target is not None:
-                return PythonCallEdge(site.source_symbol_id, target, "class_attribute", site.line)
-        global_hit = _unique(by_name.get(site.attr))
-        if global_hit is not None:
-            return PythonCallEdge(site.source_symbol_id, global_hit, "global_unique", site.line)
-    return None
-
-
-def _class_binding_for_symbol(symbol_id: str) -> tuple[str, str] | None:
-    """Split ``py:<file>::<Class>`` into its (file, class-qualified) binding."""
-    prefix, separator, qualified = symbol_id.partition("::")
-    if separator != "::" or not prefix.startswith("py:"):
-        return None
-    return prefix[len("py:") :], qualified
 
 
 def _unique(values: list[str] | None) -> str | None:

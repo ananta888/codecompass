@@ -28,13 +28,14 @@ def extract_snippet(repo_root: str | Path, file: str, line_start: int, line_end:
     lines = _read_lines(repo_root, file)
     if lines is None:
         return None
+    return _format_lines(file, lines, line_start, line_end)
+
+
+def _format_lines(file, lines, line_start, line_end):
     start = max(1, int(line_start))
     end = max(start, int(line_end))
-    selected = lines[start - 1 : end]
-    truncated = False
-    if len(selected) > SNIPPET_MAX_LINES:
-        selected = selected[:SNIPPET_MAX_LINES]
-        truncated = True
+    selected = lines[start - 1 : min(end, start - 1 + SNIPPET_MAX_LINES)]
+    truncated = min(len(lines), end) > start - 1 + SNIPPET_MAX_LINES
     text = "\n".join(f"{start + offset:>5}| {line}" for offset, line in enumerate(selected))
     if len(text) > SNIPPET_MAX_CHARS:
         text = text[:SNIPPET_MAX_CHARS]
@@ -42,7 +43,7 @@ def extract_snippet(repo_root: str | Path, file: str, line_start: int, line_end:
     return {
         "file": file,
         "line_start": start,
-        "line_end": start + len(selected) - 1,
+        "line_end": start + text.count("\n"),
         "text": text,
         "truncated": truncated,
     }
@@ -69,3 +70,50 @@ def _read_lines(repo_root: str | Path, file: str) -> list[str] | None:
     except OSError:
         return None
     return content.splitlines()
+
+
+class QuerySources:
+    """One read per file per request. Rank and quote the same verified bytes."""
+
+    def __init__(self, root, digests):
+        self.root = Path(root).resolve()
+        self.digests = digests
+        self.cache = {}
+        self.stale = set()
+        self.unverified = set()
+
+    def lines(self, path):
+        if path in self.cache:
+            return self.cache[path]
+        import hashlib
+
+        from .manifest import read_repository_file
+
+        try:
+            raw, _ = read_repository_file(self.root, path)
+            if raw is None:
+                raise ValueError("not an indexed regular file")
+            digest = self.digests.get(path)
+            if digest and hashlib.sha256(raw).hexdigest() != digest:
+                raise ValueError("source changed")
+            if not digest:
+                self.unverified.add(path)
+                self.cache[path] = None
+                return None
+            self.cache[path] = raw.decode("utf-8", errors="replace").splitlines()
+        except (ValueError, OSError, RuntimeError):
+            self.stale.add(path)
+            self.cache[path] = None
+        return self.cache[path]
+
+    def excerpt(self, path):
+        lines = self.lines(path) or []
+        return "\n".join(lines[:EXCERPT_MAX_LINES])[:EXCERPT_MAX_CHARS]
+
+    def snippet(self, path, start, end):
+        lines = self.lines(path)
+        if not lines or start > len(lines):
+            return None
+        row = _format_lines(path, lines, start, end)
+        row["sha256"] = self.digests[path]
+        return row

@@ -13,8 +13,8 @@ from typing import Any
 
 from .manifest import RepositorySnapshot
 from .python_symbols import (
-    CALLS_EDGE_TYPE,
     CALL_EDGE_CONFIDENCE,
+    CALLS_EDGE_TYPE,
     CHILD_OF_TYPE_EDGE_TYPE,
     PYTHON_LANGUAGE,
     PythonSymbolIndex,
@@ -63,6 +63,7 @@ def _file_node_records(snapshot: RepositorySnapshot) -> list[dict[str, Any]]:
                 "name": snapshot_file.path,
                 "file": snapshot_file.path,
                 "content": f"language={snapshot_file.language}",
+                "sha256": snapshot_file.sha256,
             }
         )
     return records

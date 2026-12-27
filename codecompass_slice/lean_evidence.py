@@ -12,7 +12,7 @@ def _words(text):
     }
 
 
-def evidence(root, store, question, limit=5):
+def evidence(root, store, question, limit=5, *, sources=None):
     """Expand a unique explicit seed. Preserve per-symbol snippets and provenance."""
     if not store.load().get("semantic_index", {}).get("by_language", {}).get("lean"):
         return []
@@ -39,7 +39,7 @@ def evidence(root, store, question, limit=5):
         if key not in snippets:
             file, start, _, _ = meta[key]
             end = min([start + 39] + [n - 1 for n in points[file] if n > start])
-            snippet = extract_snippet(root, file, start, end)
+            snippet = sources.snippet(file, start, end) if sources else extract_snippet(root, file, start, end)
             snippets[key] = snippet["text"][:2000] if snippet else ""
         return snippets[key]
 
@@ -68,4 +68,5 @@ def evidence(root, store, question, limit=5):
     return [
         {"id": key, "via": parents[key], "heuristic": key != seed, "text": passage(key)}
         for key in sorted(ranks, key=lambda k: (-ranks[k], k))[: max(1, min(10, limit))]
+        if passage(key) and (parents[key] is None or passage(parents[key]))
     ]

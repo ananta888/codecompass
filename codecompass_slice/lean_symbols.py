@@ -1,11 +1,10 @@
 """Static Lean navigation. No elaboration, execution or external dependencies."""
 
+import re
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Any
-
-import re
 
 from .records import _graph_edge_record, file_node_id
 
@@ -80,6 +79,43 @@ class _Symbol:
 
 def lean_records(sources: dict[str, str]) -> list[dict[str, Any]]:
     """Emit structural imports, searchable symbols and conservative lexical links."""
+    return link_lean_modules({path: parse_lean_module(path, source) for path, source in sources.items()})
+
+
+@dataclass
+class LeanModule:
+    imports: list[str]
+    symbols: list[_Symbol]
+
+
+def parse_lean_module(path: str, source: str) -> LeanModule:
+    """Record unresolved module names and tokens, independent of the current file set."""
+    imports: set[str] = set()
+    symbols: list[_Symbol] = []
+    current = None
+    for line, text in _lines(source):
+        if match := re.match(r"^(?:public\s+)?import\s+(.+)", text):
+            imports.update(match[1].split())
+            continue
+        if decl := _DECL.match(text):
+            current = _Symbol(path, line, decl[1], decl[2], text[:300])
+            symbols.append(current)
+            text = text[decl.end():]
+        elif _BOUNDARY.match(text):
+            current = None
+        if current:
+            for token in _TOKEN.findall(text):
+                current.tokens.add(token)
+                # In D.some_lemma.elim, the proof is an intermediate field.
+                fields = token.split(".")
+                for i, field_name in enumerate(fields[1:-1], 1):
+                    if len(field_name) >= 5:
+                        current.tokens.add(".".join(fields[:i+1]))
+    return LeanModule(sorted(imports), symbols)
+
+
+def link_lean_modules(sources: dict[str, LeanModule]) -> list[dict[str, Any]]:
+    """Re-evaluate visibility, imports, and ambiguous references on the complete snapshot."""
     modules = defaultdict(list)
     for path in sorted(sources):
         parts = path[:-5].split("/")
@@ -91,30 +127,14 @@ def lean_records(sources: dict[str, str]) -> list[dict[str, Any]]:
     symbols = []
     records = []
     for path, source in sorted(sources.items()):
-        current = None
-        for line, text in _lines(source):
-            if match := re.match(r"^(?:public\s+)?import\s+(.+)", text):
-                for module in match[1].split():
-                    matches = modules.get(module, [])
-                    if len(matches) == 1 and matches[0] != path:
-                        imports[path].add(matches[0])
-                continue
-            if decl := _DECL.match(text):
-                current = _Symbol(path, line, decl[1], decl[2], text[:300])
-                names[current.name.split(".")[-1]].append(current)
-                symbols.append(current)
-                records.extend(current.records())
-                text = text[decl.end():]
-            elif _BOUNDARY.match(text):
-                current = None
-            if current:
-                for token in _TOKEN.findall(text):
-                    current.tokens.add(token)
-                    # In D.some_lemma.elim, the proof is an intermediate field.
-                    fields = token.split(".")
-                    for i, field_name in enumerate(fields[1:-1], 1):
-                        if len(field_name) >= 5:
-                            current.tokens.add(".".join(fields[:i+1]))
+        for module in source.imports:
+            matches = modules.get(module, [])
+            if len(matches) == 1 and matches[0] != path:
+                imports[path].add(matches[0])
+        for current in source.symbols:
+            names[current.name.split(".")[-1]].append(current)
+            symbols.append(current)
+            records.extend(current.records())
         for target in sorted(imports[path]):
             records.append(_graph_edge_record(file_node_id(path), file_node_id(target),
                                               "imports", 1.0))
