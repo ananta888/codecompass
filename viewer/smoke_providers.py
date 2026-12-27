@@ -45,6 +45,10 @@ with sync_playwright() as pw:
     expect(p.locator(".walkRow")).to_have_count(5)
     p.locator(".pin35").nth(1).click()
     expect(p.locator(".speech")).to_contain_text("Analysis")
+    field("Lernprofil").click()
+    field("Erklärniveau").select_option("4")
+    field("Notation lesen").check()
+    field("Fertig").click()
     click("Zum Chat →")
     for provider, prefix, host in [
         ("DeepSeek", "sk-", "https://api.deepseek.com/"),
@@ -63,6 +67,7 @@ with sync_playwright() as pw:
         for i, (url, auth, data) in enumerate(calls):
             assert url.startswith(host) and auth == "Bearer " + key and key not in str(data)
             assert ["Infinity", "Luna", "Ananta"][i] in data["messages"][0]["content"]
+            assert "Profi" in data["messages"][0]["content"] and "Notation lesen" in data["messages"][0]["content"]
             payload = json.loads(data["messages"][1]["content"])
             assert "Analysis" in payload["Beleg"]
             if i:

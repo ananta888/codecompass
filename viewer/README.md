@@ -43,7 +43,7 @@ Der Browser nutzt wllama mit einem CPU-Thread. Die Datei wird beim ersten Fragen
 
 - [Pfad](https://www.ananta.de/codecompass/lean-3d.html#guide) führt durch Domänen, Quellordner, Dateien und Einträge. Weitere Zeilen lassen sich beim Scrollen oder per Knopf in Fünfer- oder Zehnerschritten laden. Die Nummern auf der Fläche sind Navigationshilfen. Ihre Positionen haben keine mathematische Bedeutung. Die gelben Punkte markieren numerisch bekannte Nullstellen. Netz zeigt die Gruppierung.
 - Ananta führt durch den Beleg, Infinity bietet Einstiegsbeispiele und Luna kurze Verständnisfragen zur Domäne. Diese Übungen sind kuratiert und unabhängig vom Chatmodell. Die Figuren stammen aus ananta888/ananta, Revision a4c8b17, frontend-angular/src/assets/ananta-trio. Die SVG-Spur folgt der Kameraprojektion.
-- Vorlesen nutzt eine lokale deutsche Systemstimme oder meSpeak 2.0.2 in einem separaten Worker. Den Quellstand der mitgelieferten Sprachausgabe enthält das [npm-Paket](https://registry.npmjs.org/mespeak/-/mespeak-2.0.2.tgz). Die Figuren bewegen sich zur Orientierung. Es wird kein Mikrofon benötigt.
+- Vorlesen bevorzugt lokale deutsche Systemstimmen. Über „♫ Stimmen“ sind pro Figur Stimme, Hörprobe und Tempo einstellbar. Bei ausdrücklicher Auswahl einer Online-Stimme kann Text an den Sprachdienst gehen. Die einfache Ersatzstimme meSpeak 2.0.2 läuft nur nach Auswahl in einem separaten Worker. Den Quellstand der mitgelieferten Sprachausgabe enthält das [npm-Paket](https://registry.npmjs.org/mespeak/-/mespeak-2.0.2.tgz). Die Figuren bewegen sich zur Orientierung. Es wird kein Mikrofon benötigt.
 - [Analyse](https://www.ananta.de/codecompass/lean-3d.html#analysis) übernimmt die Auswahl, sonst den Haupteintrag. Links mit #analysis?node= beziehen sich auf den jeweiligen Index. Direktlinks zu lokal importierten Projekten benötigen denselben Datenbestand. Quelle und Fundstellen sind über das Thema erreichbar.
 - Die lokale Suche bewertet Worttreffer in Namen und Text sowie unmittelbare Nachbarschaft. Sie ergänzt bis zu drei Belege. Die Vorschau zeigt gekürzte Auszüge. Die Quellenliste unter der Antwort protokolliert die mitgegebenen Belege. Sie bestätigt keine Aussage des Modells.
 
@@ -61,3 +61,11 @@ Nach dem Lean-Build mit Playwright starten. Die Anbietertests simulieren die Ant
 CHROMIUM=/pfad/zu/chromium python smoke_analysis.py
 CHROMIUM=/pfad/zu/chromium python smoke_providers.py
 ```
+
+## Lernprofil
+
+L1 bis L5 öffnet das Profil in Pfad und Analyse. Die fünf Stufen steuern die Anweisungen für alle Chatrollen. Die Domänenübungen haben zwei Fragen je Domäne mit abgestuften Zusatzaufgaben. Die vorhandenen Lernkarten bleiben im Original erhalten. Das Quiz zählt Versuche einschließlich Wiederholungen und bewertet keine freien Begründungen.
+
+Stufe und Vorwissen lassen sich getrennt für Projekt, Domäne und Quellordner festlegen oder von oben übernehmen. Dateien und Sätze gehören zum Profil ihres Ordners. Ein gesetzter Wert bleibt beim Ändern der übergeordneten Ebene erhalten. Die Einstellungen und Quizstände liegen im lokalen Browserspeicher, getrennt nach Projektquelle. Wer ein Browserprofil teilt, teilt auch den Lernstand. Bei externen Anfragen werden aktive Stufe und markierte Fähigkeiten mitgesendet. Die Quizstatistik bleibt lokal.
+
+Nach dem Lean-Build prüft `python smoke_learning.py` Vererbung, Wechsel zur Analyse, Neuladen und die Auswahl simulierter Stimmen.
