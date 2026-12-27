@@ -28,7 +28,8 @@ const {outputFiles}=await build({entryPoints:['.build/main.js'],plugins:[localWo
 const code=outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
 const input=JSON.parse(fs.readFileSync(process.argv[2]||'example.json','utf8'));
 const packages=JSON.parse(fs.readFileSync('package-lock.json','utf8')).packages;
-const licenses=new Set();
+const licenses=new Set(['Ananta-Trio · ananta888/ananta · frontend-angular/src/assets/ananta-trio · a4c8b17 · AGPL-3.0']);
+input.trio=['Ananta','Infinity','Luna'].map(name=>'data:image/webp;base64,'+fs.readFileSync(name+'.webp').toString('base64'));
 for(const [dir,info] of Object.entries(packages)){
  if(!dir||info.dev||!fs.existsSync(dir))continue;
  for(const f of fs.readdirSync(dir).filter(n=>/^licen[cs]e(\.txt|\.md)?$/i.test(n))){
@@ -41,9 +42,12 @@ if(fs.existsSync('../docs/lean-qwen-overlays.zip')){
  licenses.add(bundle.notices);
 }
 input.notice=[input.notice||'',...licenses].join('\n');
+const speech=await build({entryPoints:['speech-worker.js'],bundle:true,write:false,platform:'browser',minify:false});
+input.notice+='\nmeSpeak 2.0.2 · Norbert Landsteiner · GNU GPL · https://registry.npmjs.org/mespeak/-/mespeak-2.0.2.tgz';
 const data=JSON.stringify(input).replaceAll('<','\\u003c');
 fs.mkdirSync('dist',{recursive:true});
 fs.writeFileSync('dist/index.html',fs.readFileSync('index.html','utf8').replace('WASM_HERE',()=>gzipSync(fs.readFileSync('node_modules/@wllama/wllama/esm/wasm/wllama.wasm')).toString('base64'))
+.replace('VOICE_HERE',()=>gzipSync(speech.outputFiles[0].contents).toString('base64'))
 .replace('LORA_HERE',()=>process.argv[3]?gzipSync(fs.readFileSync(process.argv[3])).toString('base64'):'')
 .replace('LABEL_HERE',()=>process.argv[3]?'CodeCompass · '+(process.argv[4]||'lokal').replace(/[^a-zA-Z0-9 .-]/g,''):'')
 .replace('DATA_HERE',()=>gzipSync(data).toString('base64')).replace('SCRIPT_HERE',()=>code));
