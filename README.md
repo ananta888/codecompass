@@ -9,6 +9,48 @@ and consumable as a git submodule.
 
 [Hierarchical Lean evidence, recursive Qwen selection and formal checks](docs/lean-recursive.md)
 
+## Isolated Qwen roles for Lean
+
+Experimental. Both [Qwen runs](docs/lean-roles-results.md) abstained on all twelve questions.
+The [control tests](docs/lean-roles-results.md#controls) examine whether reviewer votes track evidence.
+
+Use the [role harness setup](docs/lean-roles.md) with a dedicated local
+llama.cpp server. The planner, creator, critic, verifier and finalizer
+share model weights. Each role has a separate slot, prompt, temperature
+and retrieval settings. Rejected drafts can be revised once by default.
+The shared feedback journal carries reason codes and source IDs. Optional
+private memory stays scoped to one role and source snapshot. The harness
+clears slot state. Keep other clients off this server. Lean checks the evidence graph. Generated explanations
+can still contain mathematical errors.
+
+```sh
+codecompass mini --roles --repo "$SRC" --index /tmp/lean-index.json \
+  --server http://127.0.0.1:18755 --question "Explain riemannZeta_eq_zero_re."
+```
+
+For role overrides, pass `--role-config roles.json` (implies `--roles`).
+Omitted fields use the role defaults. For example, this file configures
+only the creator and critic.
+
+```json
+{
+  "creator": {"temperature": 0.6, "ncm": "auto", "rlm": "native"},
+  "critic": {"temperature": 0, "ncm": "native", "rlm": "native", "depth": 2, "budget": 5}
+}
+```
+
+For MCP, the operator sets `CODECOMPASS_ROLE_SERVER` to the dedicated
+loopback URL and optionally `CODECOMPASS_ROLE_CONFIG` to the trusted
+JSON file. Call `codecompass.query` with `lean_roles: true`, `repo_path`,
+`index_path`, `question` and an optional `limit` (default 5). This sends
+source excerpts to the configured model. The existing `lean_mini` mode
+keeps its own server setting and global `ncm` option.
+
+[Thinking budgets](docs/lean-roles.md#thinking-budget) are independent per role.
+The [training guide](docs/lean-roles.md#teacher-student-and-per-role-lora)
+covers opt-in traces, reviewed examples, offline Qwen3 student training and
+per-request LoRA routing. Training data capture is disabled by default.
+
 ## Multilingual semantic search
 
 Use the [local MiniLM setup](docs/semantic-search.md) for CPU embeddings.
