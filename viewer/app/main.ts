@@ -11,9 +11,10 @@ import {bootstrapApplication} from '@angular/platform-browser';
 import {GraphViewerComponent} from './graph-viewer.component';
 import {Atlas,normalize,Graph,Node} from './atlas';
 import {Surface} from './surface';
+import {FunctionLab} from './function-lab';
 
 const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
-@Component({selector:'cc-map',host:{'[class.analyzing]':"mode==='analysis'",'[class.sunny]':"mode==='guide'&&sunny",'[class.guided]':"mode==='guide'",'[class.discuss]':'discuss','[class.expanded]':'maximized','[class.zetaOnly]':"mode==='zeta'",'[class.blend]':"mode==='overlay'",'[class.rotateZ]':"target==='zeta'"}, standalone:true,imports:[GraphViewerComponent,Surface,Chat],template:`
+@Component({selector:'cc-map',host:{'[class.analyzing]':"mode==='analysis'",'[class.sunny]':"mode==='guide'&&sunny",'[class.guided]':"mode==='guide'",'[class.discuss]':'discuss','[class.expanded]':'maximized','[class.zetaOnly]':"mode==='zeta'",'[class.blend]':"mode==='overlay'",'[class.rotateZ]':"target==='zeta'"}, standalone:true,imports:[GraphViewerComponent,Surface,Chat,FunctionLab],template:`
 <dialog #prefs class="prefs46" (close)="voice.stop()" aria-label="Lernprofil und Stimmen">
 <div class="prefhead"><button (click)="settingsVoice=false" [attr.aria-pressed]="!settingsVoice">Lernprofil</button>
 <button (click)="settingsVoice=true" [attr.aria-pressed]="settingsVoice">Stimmen</button>
@@ -180,6 +181,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
  <small>{{study.note}}</small>
  <button (click)="explainAgent(0)">Ananta · Beweisschritte</button><button (click)="explainAgent(1)">Infinity · Beispiel</button><button (click)="explainAgent(3)">Luna · Prüfung</button>
  @if(atlas.nodes.has(ins.topic.node_id)){<button (click)="viewIn3d(ins.topic.node_id)">Diesen Eintrag in 3D öffnen ↗</button>}
+ <button (click)="openLab(ins.context.label)">3D-Funktionslabor mit {{names[pet]}} ↗</button>
  </section>
 @if(ins.topic.attributes['Lean']){<details><summary>Lean-Quelltext</summary><pre>{{ins.topic.attributes['Lean']}}</pre></details>}
 <div class="tools40"><strong>CodeCompass</strong><select aria-label="Analysewerkzeug" [value]="ins.filter" (change)="ins.filter=$any($event.target).value;ins.search(ins.query)">
@@ -205,6 +207,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 <b>{{names[pet]}} · {{pet===0?guide.selected.node.attributes['name']:pet===1?'Beispiel':'Kurztest'}} {{pet?(' · '+domain()):''}}</b>
 @if(voice.error()){<small role="status">{{voice.error()}}</small>}
 <div>{{story()}}</div>
+<button class="answer" (click)="openLab(guide.selected.node.attributes['name'])">Interaktives Funktionslabor ↗</button>
 @if(pet===2&&!feedback){
 @for(answer of choices();track answer){<button class="answer" (click)="solve(answer)">{{answer}}</button>}
 }
@@ -235,7 +238,8 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
  @if(mode==='guide'&&guide.leaf){<button class="continue" (click)="nextLeaf()">{{guide.leaf===guide.here.children.at(-1)?'Zur Dateiliste':'Nächster Eintrag →'}}</button>}
  @if(voice.pending()){<small role="status">Fish Audio lädt …</small>}
  @if(voice.enabled()&&mode!=='guide'&&mode!=='analysis'){<button (click)="voice.stop()">■ Stopp</button>}
- <cc-chat #agent [learning]="learn.prompt(scope())" [inspect]="mode==='analysis'" [refs]="mode==='analysis'?ins.refs:[]" (inspectTopic)="analysis($event)" (suggest)="ins.suggest($event)" (readAloud)="voice.turns($event)" (roleSelected)="syncRole($event)" [catalog]="catalog" [hidden]="!chat&&mode!=='guide'&&mode!=='analysis'" [node]="mode==='analysis'?ins.context:viewer.state.selectedNode()" [extra]="mode==='analysis'?ins.evidence:[]"/>
+ @if(activeLab();as selectedLab){<cc-function-lab [topic]="selectedLab" [actor]="names[pet]" [portrait]="images[pet]" [level]="level()" (tell)="voice.say($event,pet)" (measured)="labMeasurement.set($event)" (attempted)="learn.attempt(scope(),$event)" (closed)="closeLab()"/>}
+ <cc-chat #agent [learning]="learn.prompt(scope())" [inspect]="mode==='analysis'" [refs]="mode==='analysis'?ins.refs:[]" (inspectTopic)="analysis($event)" (suggest)="ins.suggest($event)" (readAloud)="voice.turns($event)" (roleSelected)="syncRole($event)" (explainGraph)="openLab($event)" [simulationContext]="activeLab()?labMeasurement():''" [catalog]="catalog" [hidden]="!chat&&mode!=='guide'&&mode!=='analysis'" [node]="mode==='analysis'?ins.context:viewer.state.selectedNode()" [extra]="mode==='analysis'?ins.evidence:[]"/>
 </div>
 </app-graph-viewer>
 @if(viewer.state.selectedNode(); as n){
@@ -319,6 +323,11 @@ class MapApp{
  ins=new Inspector(this.atlas,this.guide);
  depthKey=depthKey;depthLesson=depthLesson;entryStudy=entryStudy;
  studyResult=signal<{id:string,level:number,text:string}|null>(null);
+ lab=signal<{key:string,topic:string}|null>(null);labMeasurement=signal('');
+ labKey(){return this.mode+':'+(this.mode==='analysis'?this.ins.topic?.node_id:this.mode==='guide'?this.guide.selected.node.node_id:this.viewer?.state.selectedNode()?.id||'')}
+ activeLab(){const l=this.lab();return l?.key===this.labKey()?l.topic:''}
+ closeLab(){this.voice.stop();this.lab.set(null);this.labMeasurement.set('')}
+ openLab(topic:string){this.voice.stop();this.labMeasurement.set('');this.lab.set({key:this.labKey(),topic:String(topic).slice(0,200)});this.discuss=true;this.chat=true;requestAnimationFrame(()=>document.querySelector('cc-function-lab')?.scrollIntoView({block:'start'}))}
  studyFeedback(){const r=this.studyResult();return r&&r.id===this.ins.topic?.node_id&&r.level===this.level()?r.text:''}
  answerStudy(j:number){const study=entryStudy(this.ins.topic,this.level(),this.ins.all);const ok=j===study.correct;this.learn.attempt(this.scope(),ok);this.studyResult.set({id:this.ins.topic.node_id,level:this.level(),text:(ok?'Richtig! ':'Noch einmal: ')+study.feedback})}
 

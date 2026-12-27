@@ -1,4 +1,4 @@
-import {Component,computed,input,signal} from '@angular/core';
+import {Component,computed,input,signal,output} from '@angular/core';
 import {binary,hash} from './runner';
 import {Article,Hit,WikiIndex,rankTitles} from './math-wiki';
 
@@ -35,7 +35,7 @@ async function validated(blob:Blob,item:Manifest['shards'][number]){
 <div class="controls"><input type="search" aria-label="Wikipedia durchsuchen" [value]="query()" (input)="setQuery($any($event.target).value)" placeholder="Begriff oder Frage" (keydown.enter)="lookup()">
 <button [disabled]="loading()||busy()" (click)="lookup()">Suchen</button></div>
 <label class="auto"><input type="checkbox" aria-label="Wikipedia automatisch nutzen" [checked]="auto()" [disabled]="busy()" (change)="auto.set($any($event.target).checked)"> Besten lokalen Treffer automatisch mitgeben</label>
-<small>Die Suche nutzt das Thema und deine Frage oder den eingegebenen Suchbegriff. Manuelle Auswahl hat Vorrang. Bei externem Chat gehen ausgewählte Auszüge an den Anbieter.</small>
+<small>Die Suche nutzt das Thema und deine Frage oder den eingegebenen Suchbegriff. Manuelle Auswahl hat Vorrang. Bei externem Chat gehen ausgewählte Auszüge an den Anbieter. Bei vielen Quellen werden die Auszüge kürzer; alle ausgewählten Quellen bleiben zitierbar.</small>
 <small class="selection-count" aria-live="polite">{{selected().length}} von {{maxSelected()}} Wikipedia-Belegen ausgewählt.
 @if(selected().length>=maxSelected()){ Entferne oben einen Beleg, um einen anderen hinzuzufügen. }
 @if(selected().length>maxSelected()){ Vor dem Browser-Chat bitte auf {{maxSelected()}} Belege reduzieren. }
@@ -50,6 +50,7 @@ async function validated(blob:Blob,item:Manifest['shards'][number]){
 <button class="title" (click)="explore(h.article.title)">{{h.article.title}}</button>
 @if(h.via){<small>Verknüpft mit {{h.via}}</small>}
 <small>{{h.section.heading}}</small>
+<button class="edge" [disabled]="busy()" (click)="explainGraph.emit(h.article.title)">3D-Lernreise ↗</button>
 <div>{{h.section.text.slice(0,320)}}{{h.section.text.length>320?' …':''}}</div>
 <small><a target="_blank" rel="noopener noreferrer" [href]="h.article.url">Revision {{h.article.revision}} ↗</a>
  · {{h.article.attribution}} · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">{{h.article.license}}</a></small>
@@ -83,7 +84,7 @@ input[type=checkbox]{min-height:0;accent-color:#11635b}
 .edge{font-size:14px;margin:4px 4px 0 0}
 `]})
 export class WikiPanel{
- topic=input('');context=input('');question=input('');busy=input(false);maxSelected=input(2);
+ topic=input('');context=input('');question=input('');busy=input(false);maxSelected=input(2);explainGraph=output<string>();
  index=signal(new WikiIndex([]));
  note=signal('');loading=signal(false);
  auto=signal(false);

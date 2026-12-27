@@ -146,3 +146,33 @@ replace, browser-mode limit and clear. Build checked. Web-only image
 codecompass-wiki-selection:20261227-r13, rollback codecompass-origin:20261227-r12;
 unchanged API R9, wiki data, Meet and Keycloak. Public HTTPS returned the exact
 R13 SHA256 7296f964562ae6666fe5deaf5ce310d9b1c4329302e367e003c5e3b4430fce6d.
+
+### R14 Interactive 3D learning journey (2026-12-27)
+
+API selections now permit twenty Wiki articles; the browser model retains two.
+The outgoing source budget grows to 4800 characters, with shorter balanced
+excerpts at larger selection counts and explicit citations. Shared requests
+retain every selected reference, trim prior draft/contributions before the
+9500-byte client reservation boundary, enforce a 16000-byte JSON request body,
+and fail clearly rather than removing selected references. Existing gateway
+10000-byte message cap, prices and participant/global quotas are unchanged.
+
+The Wiki article and Lean analysis/guide have an explicit 3D learning-lab
+action. The chosen character narrates three steps, with level-dependent hints,
+interactive mathematically projected function graphs, rotation, click/slider
+measurement and quiz recorded in the existing learning profile. Supported
+examples: addition, the Gaussian monomial discrete j=0/1 curves, numerical
+Riemann zeta, a monotonic threshold analogy, and clearly labeled general
+quadratic fallback. These are didactic examples, not proof or general
+formula extraction. The selected measurement is attached only to an explicit
+chat request; no additional provider call is started by the graph. Narration
+uses the existing chosen voice and fallback.
+
+Candidate verified Chromium mobile/desktop and Firefox mobile with actual
+19,287-article index, desktop 20 selections including Summe, outgoing simulated
+provider labels, selected Infinity, x+1 measurement and quiz, browser cap.
+Shared remote context unit test verifies all 20 sources kept, prior draft
+clipping and hard byte limit without network calls. R14 generated SHA256
+f4efb09707e5253b41b57b7e10169b89c3d4949ebede97586536642aacef10cd verified
+public HTTPS; web image codecompass-journey:20261227-r14, rollback R13.
+API R9 and full Wiki unchanged.

@@ -48,13 +48,26 @@ for(const [engine,width] of [[chromium,390],[chromium,1320],[firefox,390]]){
   await b.click();
   await card.getByRole('button',{name:'Aus Chat entfernen',exact:true}).waitFor();
  }
- await count(0,5);
- for(const [i,t] of ['Analysis','Algebra','Summe','Gruppentheorie','Zeta-Funktion'].entries()){
-  await add(t);await count(i+1,5);
- }
- const sixth=await search('Integralrechnung');assert.equal(await sixth.getByRole('button',{name:'+ In den Chat',exact:true}).isEnabled(),false);
- await wiki.getByRole('button',{name:'Analysis ×',exact:true}).click();await count(4,5);
- await add('Integralrechnung');await count(5,5);
+ await count(0,20);
+ const titles=['Analysis','Algebra','Summe','Gruppentheorie','Zeta-Funktion','Integralrechnung','Differentialrechnung','Monom','Koeffizient','Polynom','Primzahl','Menge (Mathematik)','Funktion (Mathematik)','Matrix (Mathematik)','Vektorraum','Ring (Algebra)','Körper (Algebra)','Komplexe Zahl','Reelle Zahl','Natürliche Zahl'];
+ const n=width===1320&&!live?20:8;
+ for(const [i,t] of titles.slice(0,n).entries()){await add(t);await count(i+1,20)}
+ const extra=await search('Lineare Algebra');
+ assert.equal(await extra.getByRole('button',{name:'+ In den Chat',exact:true}).isEnabled(),n<20);
+ await wiki.getByRole('button',{name:'Analysis ×',exact:true}).click();await count(n-1,20);
+ await add('Lineare Algebra');await count(n,20);
+ const sum=await search('Summe');await sum.getByRole('button',{name:'3D-Lernreise ↗',exact:true}).click();
+ const lab=page.locator('cc-function-lab');await lab.getByText('f(x, y) = x + y',{exact:true}).waitFor();
+ await lab.locator('.measurement').filter({hasText:'Höhe = 3'}).waitFor();
+ await page.getByRole('button',{name:'Infinity',exact:true}).click();
+ await lab.getByText('Infinity · 3D-Lernreise',{exact:true}).waitFor();
+ await lab.getByRole('button',{name:'x + 1 ausprobieren',exact:true}).click();
+ await lab.locator('.measurement').filter({hasText:'Höhe = 4'}).waitFor();
+ await lab.getByRole('button',{name:'3 · Kurztest',exact:true}).click();
+ await lab.getByRole('button',{name:'Sie wächst um 1.',exact:true}).click();
+ await lab.getByRole('status').filter({hasText:'Richtig!'}).waitFor();
+ const canvas=lab.locator('canvas');assert.ok(await canvas.evaluate(el=>el.width>0&&el.height>0));
+
  await page.getByLabel('KI-Einstellungen öffnen').click();
  await page.getByRole('button',{name:'Eigene Schlüssel',exact:true}).click();
  await page.getByLabel('Anbieter',{exact:true}).selectOption('DeepSeek');
@@ -67,12 +80,13 @@ for(const [engine,width] of [[chromium,390],[chromium,1320],[firefox,390]]){
  await page.locator('cc-chat [role=status]').filter({hasText:'Fertig'}).waitFor();
  assert.equal(calls.length,1);
  const evidence=JSON.parse(calls[0][1].content).Beleg;
- for(let n=1;n<=5;n++)assert.match(evidence,new RegExp('\\[W'+n+'\\]'));
+ for(let i=1;i<=n;i++)assert.match(evidence,new RegExp('\\[W'+i+'\\]'));
  assert.match(evidence,/Wikipedia · Summe/);
+ assert.match(JSON.parse(calls[0][1].content).Simulation,/Höhe=4/);
  await page.getByLabel('KI-Einstellungen öffnen').click();
  await page.getByRole('button',{name:'Browser-Qwen · lokal',exact:true}).click();
  await page.getByLabel('KI-Einstellungen schließen').click();
- await count(5,2);
+ await count(n,2);
  assert.match(await wiki.locator('.selection-count').innerText(),/reduzieren/);
  await wiki.getByRole('button',{name:'Alle Wiki-Belege entfernen',exact:true}).click();
  await count(0,2);
@@ -80,6 +94,6 @@ for(const [engine,width] of [[chromium,390],[chromium,1320],[firefox,390]]){
  await add('Analysis');await count(2,2);
  const third=await search('Algebra');assert.equal(await third.getByRole('button',{name:'+ In den Chat',exact:true}).isEnabled(),false);
  assert.deepEqual(errors,[]);
- console.log(engine.name(),width,'real wiki data: 5 API references including Summe, payload, explicit limit, reset, browser limit PASS');
+ console.log(engine.name(),width,'real wiki data: extended API references, interactive Summe 3D measurement/quiz and payload, limits PASS');
  }finally{await browser.close()}
 }

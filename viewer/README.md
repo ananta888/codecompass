@@ -91,5 +91,20 @@ Das Offline-Paket enthält 119 ausgewählte Artikelanfänge mit Versionslinks un
 - [Import und Veröffentlichung eigener Bestände](wiki/README.md) mit dem optionalen Pfad `./wiki/current/manifest.json`. Das vollständige dewiki-Archiv ist nicht mitgeliefert.
 - [Sechs einzeln ladbare Versuchsadapter](wiki_train/README.md) für Ananta, Infinity und Luna. Standardmodell für belastbare Vergleiche ohne diese experimentellen Adapter belassen.
 - [Lean-Vergleich, Browser-Benchmark und Gateway-Prüfung](wiki_eval/README.md). Der Viewer integriert die Oberflächenänderungen aus meet-fish-gateway ac22324. Die Serverkonfiguration bleibt separat.
-- Wikipedia-Belege: bis zu fünf bei API-Modellen, zwei beim Browsermodell. Der Zähler erklärt das Limit; die Auswahl lässt sich einzeln oder insgesamt entfernen. Wechsel zum Browser mit mehr als zwei Belegen erfordert eine manuelle Reduktion, damit keine Quelle stillschweigend fehlt.
+- Wikipedia-Belege: bis zu zwanzig bei API-Modellen, zwei beim Browsermodell. Der Zähler erklärt das Limit; die Auswahl lässt sich einzeln oder insgesamt entfernen. Wechsel zum Browser mit mehr als zwei Belegen erfordert eine manuelle Reduktion, damit keine Quelle stillschweigend fehlt.
 - Nach dem üblichen Viewer-Build mit gesetztem CHROMIUM bei Bedarf `python smoke_wiki.py` ausführen. Die Datei enthält Tests mit simulierten Anbietern. Sie erzeugt keine echten Kosten.
+
+### Interaktive 3D-Lernreise
+
+In Analyse und Pfad sowie an Wiki-Artikeln öffnet **3D-Lernreise** ein drehbares
+Funktionslabor. Die gewählte Figur leitet mit der aktuellen Lernstufe durch
+Verstehen, Experiment und Kurztest; Messwerte werden mit der nächsten
+expliziten Chat-Anfrage übermittelt. Mathematische Beispiele sind fest
+definiert und als Beispiele beschriftet. Nicht unterstützte Begriffe erhalten
+eine allgemeine quadratische Übung, keine vorgetäuschte Formel.
+
+Nach dem Build: `node check-remote-context.mjs` (simulierter Anbieter; kein API-Key).
+`VIEWER_HTML=... WIKI_DIR=... PLAYWRIGHT_MODULE=... node smoke_wiki_selection.mjs`
+prüft die realen vollständigen Wiki-Daten mit 20 Quellen auf Desktop und die
+interaktive Summe-Lernreise; PUBLIC_TEST=1 nutzt das öffentliche HTML/den
+öffentlichen Wiki-Index, Modellantworten bleiben simuliert.
