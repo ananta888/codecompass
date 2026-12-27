@@ -1,0 +1,665 @@
+{
+  "tree": "3c5fb93bfb7d096598eaea4966af985f57f118bd",
+  "source_sha256": "191e292532b81b52fe35355f42d3f94d2b9a3bfd2a8fc23ea6de8053becc2559",
+  "questions_sha256": "9d37e62f58d1857be0b2c168f9dcc218ce6cfc4948e0bb651d11644e0ae7c215",
+  "implementation_sha256": "9477fc757ad1afa7633d56a308f56814b1976bfa5ec617cf1b291623f3c10933",
+  "manifest": "65a3cbeb18945878d54acc250f33024d5aae4697129d9f1a7d46c4223f06ddc2",
+  "files": 101,
+  "k": 5,
+  "stats": {
+    "S": {
+      "questions": 10,
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    "F": {
+      "questions": 5,
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    "Q": {
+      "questions": 15,
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    "SFQ": {
+      "questions": 30,
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    "A": {
+      "questions": 8,
+      "top1": 0.875,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 0.9375
+    },
+    "N": {
+      "questions": 10,
+      "empty": 1
+    }
+  },
+  "rows": [
+    {
+      "id": "S01",
+      "paths": [
+        "codecompass_slice/indexer.py",
+        "codecompass_slice/manifest.py",
+        "codecompass_slice/cli.py",
+        "ananta_contracts/codecompass_semantic_partitions.py",
+        "ananta_codecompass/graph_output_record_assembler.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "S02",
+      "paths": [
+        "codecompass_slice/query_service.py",
+        "codecompass_mcp/server.py",
+        "tests/test_query_service.py",
+        "ananta_codecompass/architecture_query.py",
+        "ananta_codecompass/repository_intelligence_query.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "S03",
+      "paths": [
+        "ananta_codecompass/query_parser.py",
+        "codecompass_slice/verify_model.py",
+        "codecompass_slice/query_service.py",
+        "ananta_codecompass/architecture_query.py",
+        "ananta_codecompass/repository_intelligence_query.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "S04",
+      "paths": [
+        "ananta_codecompass/architecture_intelligence/smells.py",
+        "ananta_codecompass/architecture_intelligence/community.py",
+        "tests/test_lean_symbols.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "S05",
+      "paths": [
+        "ananta_codecompass/graph_artifact_io.py",
+        "ananta_codecompass/graph_store.py",
+        "codecompass_slice/indexer.py",
+        "ananta_codecompass/ranking/contracts.py",
+        "ananta_codecompass/architecture_intelligence/exporters.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "S06",
+      "paths": [
+        "codecompass_mcp/server.py",
+        "ananta_codecompass/candidate_resolver.py",
+        "ananta_codecompass/graph_store.py",
+        "ananta_codecompass/output_reader.py",
+        "ananta_codecompass/vector_engine.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "S07",
+      "paths": [
+        "ananta_codecompass/ranking/universal.py",
+        "ananta_codecompass/ranking/contracts.py",
+        "ananta_codecompass/candidate_resolver.py",
+        "scripts/check_slice_boundaries.py",
+        "ananta_codecompass/output_semantic_evidence.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "S08",
+      "paths": [
+        "codecompass_slice/python_symbols.py",
+        "codecompass_slice/records.py",
+        "ananta_codecompass/graph_edge_identity.py",
+        "tests/test_python_symbols.py",
+        "codecompass_mcp/server.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "S09",
+      "paths": [
+        "ananta_codecompass/vector_engine.py",
+        "codecompass_mcp/server.py",
+        "ananta_codecompass/candidate_resolver.py",
+        "ananta_codecompass/graph_store.py",
+        "ananta_codecompass/output_reader.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "S10",
+      "paths": [
+        "ananta_codecompass/graph_output_record_assembler.py",
+        "ananta_codecompass/graph_store.py",
+        "ananta_codecompass/output_semantic_evidence.py",
+        "codecompass_slice/records.py",
+        "ananta_codecompass/output_reader.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "F01",
+      "paths": [
+        "codecompass_slice/manifest.py",
+        "codecompass_slice/query_service.py",
+        "codecompass_slice/indexer.py",
+        "codecompass_slice/records.py",
+        "codecompass_slice/evidence.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "F02",
+      "paths": [
+        "ananta_codecompass/ranking/profiles.py",
+        "ananta_codecompass/ranking/contracts.py",
+        "ananta_codecompass/ranking/shadow.py",
+        "ananta_contracts/codecompass_semantic_partitions.py",
+        "ananta_codecompass/query_parser.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "F03",
+      "paths": [
+        "ananta_codecompass/architecture_intelligence/exporters.py",
+        "ananta_codecompass/architecture_intelligence/analyze.py",
+        "codecompass_slice/query_service.py",
+        "ananta_codecompass/architecture_query.py",
+        "codecompass_mcp/server.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "F04",
+      "paths": [
+        "codecompass_mcp/server.py",
+        "ananta_contracts/codecompass_semantic_partitions.py",
+        "tests/test_mcp_server.py",
+        "codecompass_mcp/__main__.py",
+        "codecompass_mcp/__init__.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "F05",
+      "paths": [
+        "ananta_codecompass/graph_compact_storage.py",
+        "ananta_codecompass/graph_store.py",
+        "codecompass_slice/verify.py",
+        "ananta_codecompass/graph_output_record_assembler.py",
+        "ananta_codecompass/ranking/graph_features.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q01",
+      "paths": [
+        "codecompass_slice/manifest.py",
+        "codecompass_slice/query_service.py",
+        "tests/test_manifest.py",
+        "ananta_codecompass/output_reader.py",
+        "codecompass_slice/indexer.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q02",
+      "paths": [
+        "codecompass_slice/python_symbols.py",
+        "tests/test_python_symbols.py",
+        "codecompass_mcp/server.py",
+        "codecompass_slice/verify_model.py",
+        "codecompass_slice/records.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q03",
+      "paths": [
+        "ananta_codecompass/architecture_intelligence/centrality.py",
+        "codecompass_slice/query_service.py",
+        "ananta_codecompass/architecture_query.py",
+        "ananta_codecompass/architecture_intelligence/analyze.py",
+        "codecompass_mcp/server.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q04",
+      "paths": [
+        "ananta_codecompass/output_semantic_budget.py",
+        "ananta_codecompass/output_semantic_evidence.py",
+        "ananta_contracts/codecompass_semantic_partitions.py",
+        "tests/test_contracts_vendored.py",
+        "ananta_codecompass/architecture_query.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q05",
+      "paths": [
+        "ananta_codecompass/graph_traversal.py",
+        "codecompass_slice/verify.py",
+        "ananta_codecompass/graph_store.py",
+        "ananta_codecompass/graph_output_record_assembler.py",
+        "ananta_codecompass/ranking/graph_features.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q06",
+      "paths": [
+        "ananta_codecompass/graph_compact_storage.py",
+        "ananta_codecompass/graph_store.py",
+        "ananta_codecompass/graph_indexes.py",
+        "codecompass_slice/verify.py",
+        "ananta_codecompass/graph_output_record_assembler.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q07",
+      "paths": [
+        "ananta_codecompass/graph_edge_identity.py",
+        "ananta_codecompass/graph_store.py",
+        "ananta_codecompass/graph_output_record_assembler.py",
+        "codecompass_slice/records.py",
+        "ananta_codecompass/graph_indexes.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q08",
+      "paths": [
+        "codecompass_slice/cli.py",
+        "ananta_codecompass/repository_intelligence_query.py",
+        "ananta_codecompass/query_parser.py",
+        "tests/test_verification.py",
+        "tests/fixtures/sample_repo/samplecalc/cli.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q09",
+      "paths": [
+        "ananta_codecompass/query_parser.py",
+        "codecompass_slice/verify_model.py",
+        "codecompass_slice/query_service.py",
+        "ananta_codecompass/architecture_query.py",
+        "ananta_codecompass/repository_intelligence_query.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q10",
+      "paths": [
+        "ananta_codecompass/graph_store.py",
+        "codecompass_slice/verify.py",
+        "codecompass_mcp/server.py",
+        "ananta_codecompass/graph_expansion.py",
+        "ananta_codecompass/graph_output_record_assembler.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q11",
+      "paths": [
+        "codecompass_mcp/server.py",
+        "tests/test_mcp_server.py",
+        "codecompass_slice/records.py",
+        "codecompass_slice/python_symbols.py",
+        "tests/support.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q12",
+      "paths": [
+        "ananta_codecompass/architecture_intelligence/exporters.py",
+        "codecompass_slice/query_service.py",
+        "ananta_codecompass/graph_store.py",
+        "ananta_codecompass/architecture_intelligence/graph_projection.py",
+        "ananta_codecompass/output_semantic_evidence.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q13",
+      "paths": [
+        "codecompass_slice/evidence.py",
+        "ananta_codecompass/output_reader.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q14",
+      "paths": [
+        "ananta_codecompass/ranking/evaluation.py",
+        "ananta_codecompass/graph_store.py",
+        "ananta_codecompass/candidate_resolver.py",
+        "ananta_codecompass/ranking/contracts.py",
+        "codecompass_mcp/server.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "Q15",
+      "paths": [
+        "ananta_codecompass/ranking/file_roles.py",
+        "ananta_codecompass/output_reader.py",
+        "ananta_codecompass/candidate_resolver.py",
+        "codecompass_slice/query_service.py",
+        "ananta_codecompass/architecture_query.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "A01",
+      "paths": [
+        "codecompass_slice/manifest.py",
+        "ananta_codecompass/ranking/file_roles.py",
+        "codecompass_slice/query_service.py",
+        "ananta_codecompass/architecture_query.py",
+        "ananta_codecompass/candidate_resolver.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "A02",
+      "paths": [
+        "codecompass_slice/verify_repair.py",
+        "codecompass_slice/verify_model.py",
+        "codecompass_slice/verify_tools.py",
+        "ananta_codecompass/architecture_intelligence/wiki.py",
+        "ananta_codecompass/architecture_query.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "A03",
+      "paths": [
+        "ananta_codecompass/ranking/universal.py",
+        "ananta_codecompass/ranking/contracts.py",
+        "scripts/riemann_rag.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "A04",
+      "paths": [
+        "codecompass_slice/verify.py",
+        "ananta_codecompass/ranking/contracts.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "A05",
+      "paths": [
+        "ananta_codecompass/ranking/contracts.py",
+        "ananta_codecompass/output_reader.py",
+        "ananta_codecompass/ranking/shadow.py",
+        "ananta_codecompass/repository_intelligence_query.py",
+        "ananta_codecompass/graph_store.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "A06",
+      "paths": [
+        "codecompass_slice/query_service.py",
+        "codecompass_slice/verify.py",
+        "codecompass_mcp/server.py",
+        "ananta_codecompass/graph_output_record_assembler.py",
+        "ananta_codecompass/graph_store.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "A07",
+      "paths": [
+        "codecompass_slice/verify_model.py",
+        "codecompass_slice/verify_tools.py",
+        "scripts/check_slice_boundaries.py"
+      ],
+      "top1": 1,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 1.0
+    },
+    {
+      "id": "A08",
+      "paths": [
+        "tests/fixtures/sample_repo/app/main.py",
+        "codecompass_slice/cli.py",
+        "scripts/check_slice_boundaries.py",
+        "scripts/sync_kernel_from_ananta.py",
+        "scripts/run_tests.py"
+      ],
+      "top1": 0,
+      "hit": 1,
+      "recall": 1.0,
+      "complete": 1,
+      "rr": 0.5
+    },
+    {
+      "id": "N01",
+      "paths": [],
+      "empty": 1
+    },
+    {
+      "id": "N02",
+      "paths": [],
+      "empty": 1
+    },
+    {
+      "id": "N03",
+      "paths": [],
+      "empty": 1
+    },
+    {
+      "id": "N04",
+      "paths": [],
+      "empty": 1
+    },
+    {
+      "id": "N05",
+      "paths": [],
+      "empty": 1
+    },
+    {
+      "id": "N06",
+      "paths": [],
+      "empty": 1
+    },
+    {
+      "id": "N07",
+      "paths": [],
+      "empty": 1
+    },
+    {
+      "id": "N08",
+      "paths": [],
+      "empty": 1
+    },
+    {
+      "id": "N09",
+      "paths": [],
+      "empty": 1
+    },
+    {
+      "id": "N10",
+      "paths": [],
+      "empty": 1
+    }
+  ]
+}

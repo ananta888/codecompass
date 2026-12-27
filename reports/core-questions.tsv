@@ -1,0 +1,49 @@
+id	query	paths
+S01	RepositoryIndexer	codecompass_slice/indexer.py
+S02	SliceQueryService.neighborhood	codecompass_slice/query_service.py
+S03	parse_codecompass_query	ananta_codecompass/query_parser.py
+S04	detect_cycles()	ananta_codecompass/architecture_intelligence/smells.py
+S05	atomic_write_json	ananta_codecompass/graph_artifact_io.py
+S06	CodeCompassMcpServer	codecompass_mcp/server.py
+S07	UniversalSourceRanker	ananta_codecompass/ranking/universal.py
+S08	PythonCallEdge	codecompass_slice/python_symbols.py
+S09	CodeCompassVectorEngine	ananta_codecompass/vector_engine.py
+S10	GraphOutputRecordAssembler	ananta_codecompass/graph_output_record_assembler.py
+F01	codecompass_slice/manifest.py	codecompass_slice/manifest.py
+F02	ananta_codecompass/ranking/profiles.py	ananta_codecompass/ranking/profiles.py
+F03	architecture_intelligence/exporters.py	ananta_codecompass/architecture_intelligence/exporters.py
+F04	codecompass_mcp/server.py	codecompass_mcp/server.py
+F05	graph_compact_storage.py	ananta_codecompass/graph_compact_storage.py
+Q01	Where is the manifest hash computed?	codecompass_slice/manifest.py
+Q02	Where are Python module imports and call sites extracted?	codecompass_slice/python_symbols.py
+Q03	Which module computes architecture centrality?	ananta_codecompass/architecture_intelligence/centrality.py
+Q04	Where are the semantic budget limits normalized?	ananta_codecompass/output_semantic_budget.py
+Q05	Which code performs breadth first graph traversal?	ananta_codecompass/graph_traversal.py
+Q06	Where are graph nodes and edges converted to compact storage?	ananta_codecompass/graph_compact_storage.py
+Q07	How is the stable edge identity derived?	ananta_codecompass/graph_edge_identity.py
+Q08	Where is the CLI argument parser built?	codecompass_slice/cli.py
+Q09	Wo werden die Suchbegriffe durch parse_codecompass_query zerlegt?	ananta_codecompass/query_parser.py
+Q10	Wo ist der Graphspeicher CodeCompassGraphStore implementiert?	ananta_codecompass/graph_store.py
+Q11	Welche Klasse behandelt die Nachrichten des MCP-Servers?	codecompass_mcp/server.py
+Q12	Welche Datei exportiert die Architektur als GraphML und Cypher?	ananta_codecompass/architecture_intelligence/exporters.py
+Q13	Wo werden Quelltextausschnitte über extract_snippet gelesen?	codecompass_slice/evidence.py
+Q14	Wo berechnet CodeCompass die Kennzahlen für das Ranking?	ananta_codecompass/ranking/evaluation.py
+Q15	Welches Modul legt die Rolle einer Datei anhand ihres Pfads fest?	ananta_codecompass/ranking/file_roles.py
+A01	language_for_path	codecompass_slice/manifest.py|ananta_codecompass/ranking/file_roles.py
+A02	render	codecompass_slice/verify_model.py|codecompass_slice/verify_repair.py|codecompass_slice/verify_tools.py
+A03	rank	ananta_codecompass/ranking/contracts.py|ananta_codecompass/ranking/universal.py
+A04	digest	ananta_codecompass/ranking/contracts.py|codecompass_slice/verify.py
+A05	as_dict	ananta_codecompass/ranking/contracts.py|ananta_codecompass/ranking/shadow.py|ananta_codecompass/output_reader.py|ananta_codecompass/repository_intelligence_query.py
+A06	node	codecompass_slice/query_service.py|codecompass_slice/verify.py
+A07	check	codecompass_slice/verify_model.py|codecompass_slice/verify_tools.py
+A08	main	codecompass_slice/cli.py|scripts/check_slice_boundaries.py|scripts/run_tests.py|scripts/sync_kernel_from_ananta.py
+N01	ZyphoraAbsentNode	-
+N02	nonsuch_731b2716	-
+N03	unicornStoreXY99	-
+N04	SyntheticMangoAdapter	-
+N05	quantum_koala_999()	-
+N06	Where is the Kubernetes admission webhook handler?	-
+N07	Wo ist die Implementierung von FiktivKontenbuchXYZ?	-
+N08	Which graph module implements XYZNonexistentKafkaConsumer?	-
+N09	Where is the SOAP billing invoice endpoint implemented?	-
+N10	Wie kann ich mit UnicornDB Zahlungsdaten synchronisieren?	-

@@ -1,0 +1,438 @@
+{
+  "python": "3.12.16",
+  "files": {
+    "argparse.py": "7cc582dcb3b76e2c957f78a3f74e9809d6c311d6aab7bcaa2c9954d0cbff5f30",
+    "base64.py": "8d1f608dbf030d11d6ec4df9e4c55b73fb68cdfbd9f53a7c91684a93b55564b5",
+    "bisect.py": "f1cf7b85fc36b5da249813fc5ab97d9464f8cc1bc817f7146206fa2713e35999",
+    "calendar.py": "0010004d32c694e4afa554db2434952040819c09c438e88d465dcf6d9fb63718",
+    "cmd.py": "fb82a8c4e44e5b559c88d516d79051534cec69a463df97defe05ac8a261f0a0d",
+    "code.py": "dab54e60985a3770782a7f031b6a80f91009c372465a09cdd1221b2ca03080eb",
+    "codecs.py": "7b7839e53a77961153240aecfe11edc8054d05b1dedd83894450dae21ec05785",
+    "configparser.py": "030e13cb6d44866812227640cd9746cf9a335254f715674112deae95e88f2645",
+    "contextlib.py": "8b7a477f978a8532852fd81e241c78182516bc4975d672d580a5848a76e11eb6",
+    "copy.py": "cbd25547933176fcf6bb05c2adc9f4796d15ac20b9b82dcf890daea7203daeab",
+    "csv.py": "2fd2a39ec59a5cbcd71596a93205001e593c65dc2ca3bef6028f148372028a88",
+    "dataclasses.py": "d242aea5fcf6408b1c1f622442f88f68b9526ce1f8bd2890d74a144677c427d9",
+    "difflib.py": "3eb2d371b4a171b063921de6bbf115108bc39de8bf72866315868ce2599213b7",
+    "enum.py": "f35e542d8c4c1d2b5e910138d726fa48774925f3c4dc5462793ebcb66aa55501",
+    "filecmp.py": "803d8494d5ae72f986f3dedaa30360fcc4467f9cb7b3106cf0d434d87a033d60",
+    "fnmatch.py": "6683da36e47af523f3f41e18ad244d837783e19e98911cc0b7415dea81494ebc",
+    "functools.py": "de4a1d37c795e2a065124b5c49357893433bc6bb111b41277ccc9930ef08d4c9",
+    "glob.py": "c9e5f9ae0752660ede63328a456f58f87c29500b31f58c1b813458b00fceb6d5",
+    "heapq.py": "6d43277e5c76fc0f073cd388fcff852d14d068f6bb6d4886c340f8b75a1229a9",
+    "inspect.py": "5c54ebf0bfdc25397750e5d0f63800751650ee50e65325ff3ea4069c9bfa5f75",
+    "ipaddress.py": "ba8d3389ff084fcb232b48204ec04f2b3ea4bd0eadf7b18c814947d185de2c64",
+    "linecache.py": "9eb9194707991b49f9fea67a5222b0e6a0e49c865cdffc69fbc80a1f829e77fb",
+    "mimetypes.py": "c4ee39cf2b17ad75ce70f1b6c813554e8c2cb1e892f23a32cabc66fe40433cfe",
+    "operator.py": "b2af20f67667203c1730e686cc5d0427becc94db4c97f1d3efe3ed2158473f6a",
+    "pathlib.py": "10ba48ae8063cfe7589436041d0d4628c05f427c7709cf8e75e486f8930cc32c",
+    "pickle.py": "7e3447b6d993a6306a7893fd2fba916010ed79f8e09ceb56158a550fa8099a14",
+    "pprint.py": "1585c8d74d7f485590db2af46680ae0a73737ca9fb66022b2bcbbc4c4925e203",
+    "queue.py": "f6c37fc37cd7440979f7d22d40ee818fa3b714c573610c08fa52911d541193f0",
+    "random.py": "de48263a837339c7e01cf9f3c4d756696e0e0775f7778eb9cf81ad5b00134569",
+    "re/__init__.py": "8ff3c37c63b917fcf8dc8d50993a502292a3dc159e41de4f4018c72a53d1c07b",
+    "shutil.py": "cf66ce85b08ad910dcf69a3aacba077b59c8f1902debe95ceae1167656ca6aef",
+    "socket.py": "7d4d4c66e6f4bcc961ab462c4f08002ca97def8713a4be1c7373bdbd970a5274",
+    "string.py": "24aeae1f0526250f442022022bf98df9a823b1cb330543ee79e70e44907462e9",
+    "tarfile.py": "46f35ef6fc129a6968dd113c2c3c06208a9b559897eb8a28c992112dd79a67a7",
+    "tempfile.py": "3ec83814c27f9f99f97a3c016baa398616111d50d0627d99612c8376c69447f1",
+    "textwrap.py": "62867e40cdea6669b361f72af4d7daf0359f207c92cbeddfc7c7506397c1f31c",
+    "threading.py": "846f450ae794e4aab823a163f8c71d27751148af33e91dd3de886686a4e8ebfb",
+    "timeit.py": "d47d9deb6be0136d817e04d0e4824aa66c66efa01fe61cf62860fff08ecfe83a",
+    "tokenize.py": "026f566ac63e60d69c8185a3880831b657accc5eac984fadf271fc99a5e5825d",
+    "traceback.py": "2c44af2848836d9af0c7b3547469695cd22586c64274d362eafcf466af284bd6",
+    "types.py": "345474ef027a1273f353da9bdc1f7c18f65335e72e681bcc0376774cc51f2405",
+    "typing.py": "be92d60fb8382bb29ead21c128825d7c96d0e8c915b44f840791e49f5a8d554c",
+    "unittest/case.py": "45bac6d80a4fc3a0dea8340a80681e30b263f017b4a5002cb8f489a632e0f987",
+    "urllib/parse.py": "e6af7f475262f1de335bb2e41e26adb94d6103977cf5fe1ddc430dc6a3b1623f",
+    "uuid.py": "fe357bff7241e9fd6f86ee81567fd20aeec2e17460428ea9b7924bebf57301fc",
+    "warnings.py": "6405e281882932205eae641b2d31fba7776f94517a206d289465a1caffbf310e",
+    "weakref.py": "56f8d313fb74019e53eb9287400702fbce788b7fe30e097b0b6e06296f3f080c",
+    "webbrowser.py": "8a7d3cea5e22f227b2fbfcdb21be2ffc3f1c940d2ea26d2da479e1efeec49388",
+    "xmlrpc/client.py": "c77e7072ab9aaab6c6f16f89f2e7d528183b816df5d9f80e490f773ab45fe238"
+  },
+  "baseline": {
+    "manifest": "7011bfd6a1f1ec594f06bd8b09d4a689b13f08ff5a782b395266debba5e42f1b",
+    "rows": [
+      {
+        "query": "ArgumentParser.parse_args",
+        "expected": "argparse.py",
+        "paths": [
+          "argparse.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "TemporaryDirectory.cleanup",
+        "expected": "tempfile.py",
+        "paths": [
+          "tempfile.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "urlsplit",
+        "expected": "urllib/parse.py",
+        "paths": [
+          "urllib/parse.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Thread.join",
+        "expected": "threading.py",
+        "paths": [
+          "threading.py",
+          "queue.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Path.read_text",
+        "expected": "pathlib.py",
+        "paths": [
+          "pathlib.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "SequenceMatcher.get_matching_blocks",
+        "expected": "difflib.py",
+        "paths": [
+          "difflib.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Where does Python normalize an IPv6 address?",
+        "expected": "ipaddress.py",
+        "paths": [
+          "ipaddress.py",
+          "inspect.py",
+          "socket.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Wo werden CSV-Spalten in Wörterbücher gelesen?",
+        "expected": "csv.py",
+        "paths": [
+          "csv.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Which file guesses a MIME type from a filename?",
+        "expected": "mimetypes.py",
+        "paths": [
+          "shutil.py",
+          "mimetypes.py",
+          "socket.py",
+          "argparse.py",
+          "warnings.py"
+        ],
+        "rank": 2
+      },
+      {
+        "query": "Where are shell wildcard patterns translated to regular expressions?",
+        "expected": "fnmatch.py",
+        "paths": [
+          "pathlib.py",
+          "enum.py",
+          "types.py",
+          "typing.py",
+          "traceback.py"
+        ],
+        "rank": null
+      },
+      {
+        "query": "How do I wrap a paragraph to fit a given width?",
+        "expected": "textwrap.py",
+        "paths": [
+          "textwrap.py",
+          "enum.py",
+          "traceback.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Where is a recursive directory tree copied?",
+        "expected": "shutil.py",
+        "paths": [
+          "shutil.py",
+          "tempfile.py",
+          "dataclasses.py",
+          "inspect.py",
+          "pathlib.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Where are dataclass fields collected?",
+        "expected": "dataclasses.py",
+        "paths": [
+          "dataclasses.py",
+          "uuid.py",
+          "enum.py",
+          "pathlib.py",
+          "types.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Where is the queue for priority items implemented?",
+        "expected": "queue.py",
+        "paths": [
+          "queue.py",
+          "configparser.py",
+          "weakref.py",
+          "random.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Wie wird die Kalenderwoche eines Monats dargestellt?",
+        "expected": "calendar.py",
+        "paths": [],
+        "rank": null
+      },
+      {
+        "query": "Where are named tuples created?",
+        "expected": null,
+        "paths": [
+          "typing.py",
+          "argparse.py",
+          "enum.py",
+          "pathlib.py",
+          "tempfile.py"
+        ],
+        "rank": null
+      },
+      {
+        "query": "Where is the SMTP mail client?",
+        "expected": null,
+        "paths": [
+          "xmlrpc/client.py"
+        ],
+        "rank": null
+      },
+      {
+        "query": "Where is the TLS certificate loader?",
+        "expected": null,
+        "paths": [],
+        "rank": null
+      },
+      {
+        "query": "find UnrelatedWidgetProtocol",
+        "expected": null,
+        "paths": [
+          "enum.py",
+          "inspect.py",
+          "pickle.py",
+          "re/__init__.py",
+          "tarfile.py"
+        ],
+        "rank": null
+      }
+    ],
+    "top1": 12,
+    "top5": 13,
+    "empty": 1
+  },
+  "current": {
+    "manifest": "7011bfd6a1f1ec594f06bd8b09d4a689b13f08ff5a782b395266debba5e42f1b",
+    "rows": [
+      {
+        "query": "ArgumentParser.parse_args",
+        "expected": "argparse.py",
+        "paths": [
+          "argparse.py",
+          "inspect.py",
+          "string.py",
+          "urllib/parse.py",
+          "configparser.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "TemporaryDirectory.cleanup",
+        "expected": "tempfile.py",
+        "paths": [
+          "tempfile.py",
+          "unittest/case.py",
+          "tarfile.py",
+          "shutil.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "urlsplit",
+        "expected": "urllib/parse.py",
+        "paths": [
+          "urllib/parse.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Thread.join",
+        "expected": "threading.py",
+        "paths": [
+          "threading.py",
+          "queue.py",
+          "glob.py",
+          "argparse.py",
+          "configparser.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Path.read_text",
+        "expected": "pathlib.py",
+        "paths": [
+          "pathlib.py",
+          "typing.py",
+          "tarfile.py",
+          "mimetypes.py",
+          "codecs.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "SequenceMatcher.get_matching_blocks",
+        "expected": "difflib.py",
+        "paths": [
+          "difflib.py",
+          "configparser.py",
+          "pickle.py",
+          "queue.py",
+          "weakref.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Where does Python normalize an IPv6 address?",
+        "expected": "ipaddress.py",
+        "paths": [
+          "ipaddress.py",
+          "inspect.py",
+          "socket.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Wo werden CSV-Spalten in Wörterbücher gelesen?",
+        "expected": "csv.py",
+        "paths": [],
+        "rank": null
+      },
+      {
+        "query": "Which file guesses a MIME type from a filename?",
+        "expected": "mimetypes.py",
+        "paths": [
+          "mimetypes.py",
+          "argparse.py",
+          "tempfile.py",
+          "socket.py",
+          "warnings.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Where are shell wildcard patterns translated to regular expressions?",
+        "expected": "fnmatch.py",
+        "paths": [
+          "shutil.py",
+          "pathlib.py"
+        ],
+        "rank": null
+      },
+      {
+        "query": "How do I wrap a paragraph to fit a given width?",
+        "expected": "textwrap.py",
+        "paths": [
+          "textwrap.py",
+          "dataclasses.py",
+          "traceback.py",
+          "enum.py",
+          "inspect.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Where is a recursive directory tree copied?",
+        "expected": "shutil.py",
+        "paths": [
+          "tempfile.py",
+          "pathlib.py",
+          "dataclasses.py",
+          "tarfile.py",
+          "shutil.py"
+        ],
+        "rank": 5
+      },
+      {
+        "query": "Where are dataclass fields collected?",
+        "expected": "dataclasses.py",
+        "paths": [
+          "dataclasses.py",
+          "uuid.py",
+          "pprint.py",
+          "typing.py",
+          "enum.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Where is the queue for priority items implemented?",
+        "expected": "queue.py",
+        "paths": [
+          "queue.py",
+          "weakref.py",
+          "configparser.py",
+          "pprint.py",
+          "argparse.py"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Wie wird die Kalenderwoche eines Monats dargestellt?",
+        "expected": "calendar.py",
+        "paths": [],
+        "rank": null
+      },
+      {
+        "query": "Where are named tuples created?",
+        "expected": null,
+        "paths": [
+          "argparse.py",
+          "tempfile.py",
+          "typing.py"
+        ],
+        "rank": null
+      },
+      {
+        "query": "Where is the SMTP mail client?",
+        "expected": null,
+        "paths": [
+          "xmlrpc/client.py"
+        ],
+        "rank": null
+      },
+      {
+        "query": "Where is the TLS certificate loader?",
+        "expected": null,
+        "paths": [],
+        "rank": null
+      },
+      {
+        "query": "find UnrelatedWidgetProtocol",
+        "expected": null,
+        "paths": [],
+        "rank": null
+      }
+    ],
+    "top1": 11,
+    "top5": 12,
+    "empty": 2
+  }
+}
