@@ -111,6 +111,8 @@ _TOOL_SCHEMAS: tuple[dict[str, Any], ...] = (
                 "repo_path": {"type": "string", "description": "Repository root the index was built from."},
                 "index_path": {"type": "string", "description": "Graph index JSON artifact path."},
                 "question": {"type": "string", "description": "Natural-language question."},
+                "lean_chain": {"type": "boolean", "description": "Use the static Lean chain for chat messages."},
+                "lean_prompt": {"type": "boolean", "description": "Emit Lean chat messages and citations."},
                 "limit": {"type": "integer", "description": "Maximum results (1..50, default 10)."},
             },
             "required": ["repo_path", "index_path", "question"],
@@ -275,7 +277,13 @@ def _tool_query(arguments: dict[str, Any]) -> dict[str, Any]:
     service = _build_service(arguments)
     question = _required_str(arguments, "question")
     limit = arguments.get("limit", 10)
-    return service.query(question, limit=int(limit) if isinstance(limit, int) else 10)
+    reply = service.query(question, limit=int(limit) if isinstance(limit, int) else 10)
+    chain = arguments.get("lean_chain") is True
+    if chain or arguments.get("lean_prompt") is True:
+        from codecompass_slice.lean_context import prompt_bundle
+
+        return prompt_bundle(reply, chain=chain)
+    return reply
 
 
 def _tool_node(arguments: dict[str, Any]) -> dict[str, Any]:
