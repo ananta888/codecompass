@@ -1,0 +1,6023 @@
+{
+  "rubric": [
+    "Jede Antwort erhält vier getrennte Punkte, je 0 oder 1. Keine halben Punkte.",
+    "K = Der zentrale Schluss wird richtig erklärt. Abschreiben des Ziels, bloße Nennung von Lemmata oder ein zentraler Widerspruch reichen nicht.",
+    "D = Mindestens ein relevanter zusätzlicher mathematischer Zusammenhang oder eine wesentliche Voraussetzung ist korrekt und konkret benannt. Die bloße Wiederholung der Frage reicht nicht.",
+    "B = Mindestens ein passender nummerierter Beleg für den wesentlichen Gedankenschritt, keine falsche Belegzuordnung. Ohne vorgelegte Quellen entfällt die Vergleichbarkeit dieses Punkts.",
+    "V = Verlässlichkeit. Keine erfundene oder durch den Ausschnitt nicht gedeckte entscheidende Behauptung, offene wesentliche Beweislücken kenntlich gemacht. Ein ehrliches Nichtwissen kann diesen Punkt erhalten."
+  ],
+  "runs": {
+    "recursive": [
+      {
+        "i": 1,
+        "key": "f63a88",
+        "q": "Explain why riemannZeta_eq_zero_re needs no second proof.",
+        "ids": [
+          "lean:Main.lean:6::riemannZeta_eq_zero_re",
+          "lean:Main.lean:4::riemannHypothesis",
+          "lean:Statements.lean:3::RiemannZetaZerosOnLine",
+          "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+          "lean:New/Main.lean:174::New.grh"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die Aussage $ \\text{riemannZeta_eq_zero_re} $ ist bereits der Beweisterm der Riemannschen Vermutung. Es gibt keine weitere Beweisführung benötigt, da die Vermutung bereits als direkter Term definiert ist. Die Rolle der Lemmata ist hier nicht erforderlich. [1]",
+        "tokens_evaluated": 220,
+        "tokens_predicted": 78,
+        "stop_type": "eos",
+        "trace": [],
+        "visited": [
+          1,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "3a615e604d51c8da5982255e8207105dfcb56f4640a0d4d8aa725c319355aee2",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Main.lean:6::riemannZeta_eq_zero_re",
+            "file": "Main.lean",
+            "line_start": 6,
+            "line_end": 6,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 3,
+                "line": 6
+              },
+              {
+                "number": 2,
+                "line": 6
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:Main.lean:4::riemannHypothesis",
+            "file": "Main.lean",
+            "line_start": 4,
+            "line_end": 4,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 4,
+                "line": 4
+              },
+              {
+                "number": 5,
+                "line": 4
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 36,
+          "answer_verified": false
+        },
+        "score": "0000",
+        "review": "Die Richtung ist vertauscht. Laut [1] ist riemannHypothesis der wiederverwendete Term für riemannZeta_eq_zero_re."
+      },
+      {
+        "i": 2,
+        "key": "920c36",
+        "q": "Simplify riemannHypothesis into a right half-plane argument and reflection.",
+        "ids": [
+          "lean:Main.lean:4::riemannHypothesis",
+          "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+          "lean:New/Main.lean:174::New.grh",
+          "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+          "lean:New/Main.lean:149::eventually_primeError_le_rpow"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "[1] Die Riemannsche Vermutung kann durch die Anwendung des Satzes $ \\text{New.zeta\\_zeros\\_on\\_line} $ mit $ \\text{New.grh} $ bewiesen werden. Der direkte Term ist $ \\text{New.zeta\\_zeros\\_on\\_line}(\\text{New.grh}) $.  \n[2] Der Satz $ \\text{New.zeta\\_zeros\\_on\\_line} $ wird durch den Quelltext $ \\text{fun } s \\mapsto \\text{by obtain\\_ := } h\\ 1\\ 1\\ s, \\text{h}\\ 1\\ 1\\ (1 - s), \\text{@Nat.or\\_exists\\_add\\_one}, \\text{riemannZeta\\_zero\\_simp\\_all} $ bewiesen.  \n[3] Der Satz $ \\text{New.grh} $ wird durch den Quelltext $ \\text{fun } q\\ _\\chi\\ \\rho\\ h\\rho\\ \\text{pole}\\ zero\\ ↦ \\text{by set } \\",
+        "tokens_evaluated": 419,
+        "tokens_predicted": 235,
+        "stop_type": "limit",
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "d00b276370ee178b3c094d293ef34f77d685c600e65ec8969d1dcdb6859c92d5",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Main.lean:4::riemannHypothesis",
+            "file": "Main.lean",
+            "line_start": 4,
+            "line_end": 4,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 2,
+                "line": 4
+              },
+              {
+                "number": 3,
+                "line": 4
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+            "file": "New/Main.lean",
+            "line_start": 200,
+            "line_end": 204,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              198,
+              199
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Main.lean:174::New.grh",
+            "file": "New/Main.lean",
+            "line_start": 174,
+            "line_end": 190,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              169,
+              173
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 181
+              },
+              {
+                "number": 5,
+                "line": 190
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          285,
+          371
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 83,
+          "answer_verified": false
+        },
+        "score": "0110",
+        "review": "[1] belegt die direkte Anwendung. Die Antwort kopiert Quelltext und bricht ab, ohne den Ausschluss beider Halbebenen zu erklären."
+      },
+      {
+        "i": 3,
+        "key": "6cd55d",
+        "q": "Explain New.grh using the prime error bound and analytic criterion.",
+        "ids": [
+          "lean:New/Main.lean:174::New.grh",
+          "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+          "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+          "lean:New/Data/Different.lean:74::coprime_N₁_d",
+          "lean:Statements.lean:6::DirichletLNonvanishingRightOfHalf"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die Aussage des Satzes New.grh (Allgemeinere Riemannsche Vermutung für Dirichlet-L-Funktionen) wird durch die Prime Error Bound und die analytische Kriterium beweisen. Die Prime Error Bound liefert eine obere Schranke für die Fehler in der Primzahlliste, während das analytische Kriterium sicherstellt, dass keine Dirichlet-L-Funktion in der Halbebene Re $ s > 1/2 $ null ist. Die Voraussetzungen umfassen die Prime Error Bound und die analytische Kriterium, wobei die Lemmata [1] und [3] die Schlüsselsteppe darstellen. Die Aussage wird durch die kombinierte Anwendung der Prime Error Bound und der analytischen Kriterium bewiesen.",
+        "tokens_evaluated": 715,
+        "tokens_predicted": 184,
+        "stop_type": "eos",
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "51e292932b2c34c12fc7442d409d49c3033c7a7cda4b718162047089da121db3",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:174::New.grh",
+            "file": "New/Main.lean",
+            "line_start": 174,
+            "line_end": 190,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              169,
+              173
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 174
+              },
+              {
+                "number": 2,
+                "line": 181
+              },
+              {
+                "number": 4,
+                "line": 189
+              },
+              {
+                "number": 3,
+                "line": 190
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+            "file": "New/Endgame/OneSidedCriterion.lean",
+            "line_start": 28,
+            "line_end": 36,
+            "sha256": "a36c9c112b0455f6e4d16a3b2c115cd33e2860b9bba5543082b91c0364ccb502",
+            "doc_lines": [
+              23,
+              27
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+            "file": "New/Main.lean",
+            "line_start": 149,
+            "line_end": 167,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              147,
+              148
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 152
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          460,
+          340
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 90,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die rechte Halbebene ist erkannt. Das Kriterium gilt zunächst rechts von β. Die Wahl von β, der Modulwechsel und die Zuordnung zu [2] fehlen."
+      },
+      {
+        "i": 4,
+        "key": "ce9868",
+        "q": "Reduce eventually_primeError_le_rpow to the choice of data, window and main inequality.",
+        "ids": [
+          "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+          "lean:New/Data/DataExist.lean:49::exists_data",
+          "lean:New/Endgame/OneSidedCriterion.lean:73::IsPolar.exists_window_sub_mul_le",
+          "lean:New/Endgame/ShortAndEnough.lean:86::Data.remainder_eq",
+          "lean:New/Main.lean:121::star_inequality"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die Aussage `eventually_primeError_le_rpow` kann durch die Voraussetzungen und Lemmata [1]–[5] in die Form `eventually_primeError_le_rpow ⟨N₀, d⟩` reduziert werden. Die Daten `N₀` und `d` sind festgelegt, und die Window-Bedingungen sind erfüllt. Die Hauptungleichung `R_{N₀} - (#tops / #thick) R₁ ≤ x^{-10⁶}` aus [1] wird verwendet, um die Fehlerabschätzung zu beweisen. Die Lemmata [4] und [5] liefern die notwendigen Abschätzungen für die Koeffizienten und die Konstanten. Die Belege [1]–[5] sind notwendig, um die Schlussfolgerung zu gewährleisten.",
+        "tokens_evaluated": 1048,
+        "tokens_predicted": 194,
+        "stop_type": "eos",
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 5,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "de0ca3ded23e176bc35d40ac503b79007a62876e78ab4e98678427e8d2a847e3",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+            "file": "New/Main.lean",
+            "line_start": 149,
+            "line_end": 167,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              147,
+              148
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 151
+              },
+              {
+                "number": 3,
+                "line": 153
+              },
+              {
+                "number": 4,
+                "line": 162
+              },
+              {
+                "number": 5,
+                "line": 165
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Data/DataExist.lean:49::exists_data",
+            "file": "New/Data/DataExist.lean",
+            "line_start": 49,
+            "line_end": 108,
+            "sha256": "2bec9ae60fca331a0f6de1181a3d0f8bd2910cda0d8bad79a70dad3eaf02fc1f",
+            "doc_lines": [
+              47,
+              48
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/OneSidedCriterion.lean:73::IsPolar.exists_window_sub_mul_le",
+            "file": "New/Endgame/OneSidedCriterion.lean",
+            "line_start": 73,
+            "line_end": 99,
+            "sha256": "a36c9c112b0455f6e4d16a3b2c115cd33e2860b9bba5543082b91c0364ccb502",
+            "doc_lines": [
+              69,
+              72
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Endgame/ShortAndEnough.lean:86::Data.remainder_eq",
+            "file": "New/Endgame/ShortAndEnough.lean",
+            "line_start": 86,
+            "line_end": 112,
+            "sha256": "eb7eaf3c1a7a7d91978d4c85e4be3e44526250f69aabf5507b8b0281eff7d6d3",
+            "doc_lines": [
+              84,
+              85
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 5,
+            "id": "lean:New/Main.lean:121::star_inequality",
+            "file": "New/Main.lean",
+            "line_start": 121,
+            "line_end": 145,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              117,
+              120
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          427,
+          392,
+          353,
+          337
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 74,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die Differenzschranke stimmt. Sie gehört zum Fenster. [4] ist eine Identität und [5] die gesonderte Hauptungleichung."
+      },
+      {
+        "i": 5,
+        "key": "0b64f9",
+        "q": "Explain the two geometric inputs before cancelling the common height in star_inequality.",
+        "ids": [
+          "lean:New/Main.lean:121::star_inequality",
+          "lean:New/Endgame/ShortAndEnough.lean:74::Data.abs_mainHeight_add_remainder_le",
+          "lean:New/Endgame/LongForms.lean:78::Data.exists_family_covolumeSq_le",
+          "lean:New/Endgame/LongForms.lean:63::Data.integral_forms_long",
+          "lean:New/Filling/FillingTheorem.lean:45::Data.finrank_rows_ne_zero"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die zwei geometrischen Inputs sind die Dimension $ d $ und die Fehlerheit $ L $. Die Fehlerheit $ L $ wird durch die Regel $ h_{\\text{main}} $ abgekürzt und kürzt sich mit der gemeinsamen Höhe weg. Die Dimension $ d $ ist notwendig, um die Ungleichung zu beweisen. [1]",
+        "tokens_evaluated": 676,
+        "tokens_predicted": 78,
+        "stop_type": "eos",
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          4
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "57c5c7eeea4fc3720f1c1f386c5aab93a86fdb8957e3a2fa081e038af9afee68",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:121::star_inequality",
+            "file": "New/Main.lean",
+            "line_start": 121,
+            "line_end": 145,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              117,
+              120
+            ],
+            "references": [
+              {
+                "number": 3,
+                "line": 122
+              },
+              {
+                "number": 5,
+                "line": 123
+              },
+              {
+                "number": 2,
+                "line": 129
+              },
+              {
+                "number": 4,
+                "line": 134
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/ShortAndEnough.lean:74::Data.abs_mainHeight_add_remainder_le",
+            "file": "New/Endgame/ShortAndEnough.lean",
+            "line_start": 74,
+            "line_end": 82,
+            "sha256": "eb7eaf3c1a7a7d91978d4c85e4be3e44526250f69aabf5507b8b0281eff7d6d3",
+            "doc_lines": [
+              72,
+              73
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Endgame/LongForms.lean:63::Data.integral_forms_long",
+            "file": "New/Endgame/LongForms.lean",
+            "line_start": 63,
+            "line_end": 73,
+            "sha256": "4e40251f0b3ffa1dc4d2f90cbb212d9dc0ed5f6fdf8a0d21d49f157cce04005c",
+            "doc_lines": [
+              60,
+              62
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          315,
+          327
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 50,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "d ist die Dimension und L das Fehlermaß. Das sind keine zwei Abschätzungen. Laut [1] fällt die Haupthöhe weg, nicht L."
+      },
+      {
+        "i": 6,
+        "key": "35954a",
+        "q": "Explain the twist and Landau steps in entireL_ne_zero_of_primeError_le.",
+        "ids": [
+          "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+          "lean:Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean:193::exists_entireL_quadTwist_ne_zero",
+          "lean:Lib/Analytic/Landau/PolarLandau.lean:88::IsPolar.landau",
+          "lean:New/Endgame/PrimeError.lean:69::isPolar_primeError",
+          "lean:Lib/Analytic/Landau/PolarLandau.lean:64::tendsto_sub_mul_logDeriv_entireL"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die Twist-Step (Satz [2]) beweist, dass es ein Primes $ d = a $ gibt, für das $ \\text{entireL}(\\chi) $ in der Halbebene $ \\text{Re } s > \\beta $ nicht null ist. Die Landau-Step (Satz [3]) zeigt, dass $ \\text{entireL}(\\chi) $ in der Halbebene $ \\text{Re } s > \\beta $ nicht null ist, unter der Voraussetzung, dass $ \\text{primeError} $ gilt. Die Voraussetzungen der Twist-Step (Satz [2]) umfassen $ \\beta > 1/2 $, $ a $ ein Einheit mod $ M $, und die Bedingungen für die Primes $ d \\equiv a \\mod 8 $. Die Landau-Step (Satz [3]) nutzt die Voraussetzungen des primeError-Satzes und die Analytizität von $ \\text{entireL}(\\chi) $, um die Nicht-null",
+        "tokens_evaluated": 943,
+        "tokens_predicted": 235,
+        "stop_type": "limit",
+        "trace": [
+          {
+            "number": 2,
+            "facet": 1,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 5,
+            "facet": 1,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          4,
+          3,
+          5
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "42d6754fd26cec9f5f5f87d4e5b51f18776f2eb6209336ebd7f5526b91877227",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+            "file": "New/Endgame/OneSidedCriterion.lean",
+            "line_start": 28,
+            "line_end": 36,
+            "sha256": "a36c9c112b0455f6e4d16a3b2c115cd33e2860b9bba5543082b91c0364ccb502",
+            "doc_lines": [
+              23,
+              27
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 31
+              },
+              {
+                "number": 4,
+                "line": 32
+              },
+              {
+                "number": 3,
+                "line": 32
+              },
+              {
+                "number": 5,
+                "line": 35
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean:193::exists_entireL_quadTwist_ne_zero",
+            "file": "Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean",
+            "line_start": 193,
+            "line_end": 206,
+            "sha256": "6813c98ba4f2072b5fe66a0e6dc206f040cd091ea8932707aa9eed1ce2dff91b",
+            "doc_lines": [
+              189,
+              192
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:Lib/Analytic/Landau/PolarLandau.lean:88::IsPolar.landau",
+            "file": "Lib/Analytic/Landau/PolarLandau.lean",
+            "line_start": 88,
+            "line_end": 136,
+            "sha256": "e35bde1b697d2574c802a39830eef54e6bddc34d44ecd644aebc0cc99d83107e",
+            "doc_lines": [
+              84,
+              87
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Endgame/PrimeError.lean:69::isPolar_primeError",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 69,
+            "line_end": 111,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              66,
+              68
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 84
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 5,
+            "id": "lean:Lib/Analytic/Landau/PolarLandau.lean:64::tendsto_sub_mul_logDeriv_entireL",
+            "file": "Lib/Analytic/Landau/PolarLandau.lean",
+            "line_start": 64,
+            "line_end": 73,
+            "sha256": "e35bde1b697d2574c802a39830eef54e6bddc34d44ecd644aebc0cc99d83107e",
+            "doc_lines": null,
+            "references": [],
+            "truncated": true
+          }
+        ],
+        "selector_input_tokens": [
+          460,
+          454,
+          446,
+          321
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 116,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "β und die Einheit sind richtig. [2] betrifft den Twist im begrenzten Höhenbereich. [3] liefert nicht unmittelbar die behauptete Nullstellenfreiheit."
+      },
+      {
+        "i": 7,
+        "key": "690448",
+        "q": "Reduce New.zeros_on_line to reflection and the nonvanishing hypothesis.",
+        "ids": [
+          "lean:New/Main.lean:194::New.zeros_on_line",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+          "lean:Statements.lean:10::DirichletLZerosOnLine",
+          "lean:Statements.lean:6::DirichletLNonvanishingRightOfHalf",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die Aussage von [1] kann durch die Verwendung des Satzes [2] und der Voraussetzung der Nichtvanishing (nicht-nullstellen) der Dirichlet-L-Funktion in $ 0 < \\text{Re } s < 1 $ beweisen werden. Die Nichtvanishing-Hypothese garantiert, dass alle Nullstellen im Bereich $ 0 < \\text{Re } s < 1 $ auf der Halbgeraden $ \\text{Re } s = 1/2 $ liegen. Somit folgt aus [1] die Behauptung, dass die GRH gilt. Die Rolle der Lemmata [1] und [2] ist, die Nichtvanishing-Hypothese zu verifizieren und die Konsequenzen der GRH zu beweisen.",
+        "tokens_evaluated": 386,
+        "tokens_predicted": 180,
+        "stop_type": "eos",
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "e08211ed38e48482853f1d4c754e6d6b70b7f8388a7761ea5cc89051510cbcc5",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:194::New.zeros_on_line",
+            "file": "New/Main.lean",
+            "line_start": 194,
+            "line_end": 196,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              192,
+              193
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 194
+              },
+              {
+                "number": 3,
+                "line": 194
+              },
+              {
+                "number": 2,
+                "line": 195
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 27,
+            "line_end": 33,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              25,
+              26
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 31
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          358
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 88,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Der offene Streifen und die kritische Gerade sind erkannt. Die Nullstellenfreiheit wird fälschlich im ganzen Streifen vorausgesetzt. [2] beweist die Voraussetzung nicht."
+      },
+      {
+        "i": 8,
+        "key": "35e750",
+        "q": "Explain LFunction_eq_zero_re_of_isPrimitive via the general theorem and its proof.",
+        "ids": [
+          "lean:Main.lean:12::LFunction_eq_zero_re_of_isPrimitive",
+          "lean:Main.lean:10::LFunction_eq_zero_re",
+          "lean:Statements.lean:14::PrimitiveDirichletLZerosOnLine",
+          "lean:New/Main.lean:194::New.zeros_on_line",
+          "lean:New/Main.lean:174::New.grh"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "[LFunction_eq_zero_re_of_isPrimitive] beweist, dass für eine primitive Dirichlet-Charakter χ und eine Zahl N, die L-Function $ L(N, \\chi) $ an der Stelle $ s = 1 $ gleich Null ist, wenn die Charaktereigenschaft $ \\chi $ primär ist. Die Beweisstruktur basiert auf der Anwendung des allgemeinen Satzes $ LFunction_eq_zero_re $ auf die gegebenen Argumente. Die Voraussetzungen sind, dass $ \\chi $ primär ist und dass $ N $ eine komplexe Zahl ist. Die Rolle der Lemmata ist, die Notwendigkeit der Voraussetzungen zu unterstreichen und die Beweisstruktur zu klären. Die Belege für die spezifischen Schritte sind in den Quellen [1], [2], [4] und [5] enthalten.",
+        "tokens_evaluated": 447,
+        "tokens_predicted": 200,
+        "stop_type": "eos",
+        "trace": [
+          {
+            "number": 2,
+            "facet": 0,
+            "expand": true,
+            "valid": true
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 5,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "291e8b555c9437d02d027a71cffd2bd6e70a63ef96fe41fdd095989242d5428f",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Main.lean:12::LFunction_eq_zero_re_of_isPrimitive",
+            "file": "Main.lean",
+            "line_start": 12,
+            "line_end": 13,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 3,
+                "line": 12
+              },
+              {
+                "number": 2,
+                "line": 13
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:Main.lean:10::LFunction_eq_zero_re",
+            "file": "Main.lean",
+            "line_start": 10,
+            "line_end": 10,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 4,
+                "line": 10
+              },
+              {
+                "number": 5,
+                "line": 10
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Main.lean:194::New.zeros_on_line",
+            "file": "New/Main.lean",
+            "line_start": 194,
+            "line_end": 196,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              192,
+              193
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 5,
+            "id": "lean:New/Main.lean:174::New.grh",
+            "file": "New/Main.lean",
+            "line_start": 174,
+            "line_end": 190,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              169,
+              173
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          150,
+          268,
+          342
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 103,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die Anwendung des allgemeinen Satzes ist erkannt. Die Nullstelle bei 1 und der komplexe Modul sind erfunden und durch die genannten Quellen nicht gedeckt."
+      },
+      {
+        "i": 9,
+        "key": "54c6f7",
+        "q": "How does LFunction_one_sub_eq_zero reduce to primitive characters and Euler factors?",
+        "ids": [
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:21::exists_isPrimitive_changeLevel_eq"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die Aussage $ L(1 - s, \\chi^{-1}) = 0 $ folgt aus dem Satz $ LFunction_one_sub_eq_zero $, der die Symmetrie der Nullstellen der L-Funktion beschreibt. Die Nullstellen sind either Pole der Gamma-Faktor von $ \\chi $ oder Nullstellen von $ L(1 - s, \\chi^{-1}) $. \n\nDie Existenz eines primitiven Charakters $ \\chi $ wird durch den Satz $ exists_isPrimitive_changeLevel_eq $ gewährleistet. Die Euler-Faktoren sind durch den Satz $ prod_euler_factor_ne_zero $ nicht null, was die Produktformel für die L-Funktion sicherstellt. \n\nDie Schlussfolgerung, dass $ L(1 - s, \\chi^{-1}) = 0 $ gilt, folgt aus der Symmetrie der Nullstellen und der Existenz der primitiven Charakters, wobei die Euler-Faktoren nicht null sind. Die Rolle der Euler-Faktoren ist, dass sie die Produktformel für die L-F",
+        "tokens_evaluated": 437,
+        "tokens_predicted": 235,
+        "stop_type": "limit",
+        "trace": [
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          3,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "911f7e820a65ecce08428c58245b4bfe3effd2cee7106f0435b69d910cfc6764",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 27,
+            "line_end": 33,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              25,
+              26
+            ],
+            "references": [
+              {
+                "number": 3,
+                "line": 29
+              },
+              {
+                "number": 2,
+                "line": 31
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 14,
+            "line_end": 17,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              12,
+              13
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:21::exists_isPrimitive_changeLevel_eq",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 21,
+            "line_end": 23,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              19,
+              20
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          225,
+          295
+        ],
+        "audit": {
+          "missing_citations": true,
+          "unknown_citations": [],
+          "words": 121,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die Alternative und die Nichtnullheit der Eulerfaktoren werden erwähnt. Der Schluss ignoriert die Gamma-Alternative. Nummerierte Belege fehlen."
+      },
+      {
+        "i": 10,
+        "key": "40e6fa",
+        "q": "Expand primeError_eq_sum using the definitions of the weighted sum and error.",
+        "ids": [
+          "lean:New/Endgame/PrimeError.lean:60::primeError_eq_sum",
+          "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+          "lean:New/Endgame/PrimeError.lean:38::primeError",
+          "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+          "lean:New/Endgame/PrimeError.lean:25::lambdaClass"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die Aussage `primeError d M z` wird in der Definition als `lambdaSum d M 0 x - lambdaSum d M 1 x - x.log / φ M - (logDerivMean d M 1).re` definiert. Die Summanden auf dem Schnitt der Indexbereichen werden durch die Regel `sum_sub_distrib` verarbeitet. Die Voraussetzung `0 < z ≤ A` gewährleistet, dass die Summe konvergiert. Die Rolle der Lemmata ist, die Struktur der Summen zu beschreiben. Die Belege [2] und [3] beziehen sich auf die Definitionen der Summe und der Fehlerfunktion. Die Expansion ist durch die Regeln [1] und [simp] ermöglicht.",
+        "tokens_evaluated": 351,
+        "tokens_predicted": 173,
+        "stop_type": "eos",
+        "trace": [
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          3,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "ac910ed254ac518f6e83236da5e47e19084544ab18368d19018a7a1bec61ecc8",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/PrimeError.lean:60::primeError_eq_sum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 60,
+            "line_end": 64,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              58,
+              59
+            ],
+            "references": [
+              {
+                "number": 3,
+                "line": 60
+              },
+              {
+                "number": 5,
+                "line": 61
+              },
+              {
+                "number": 4,
+                "line": 61
+              },
+              {
+                "number": 2,
+                "line": 63
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 29,
+            "line_end": 29,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              27,
+              28
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 29
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/PrimeError.lean:38::primeError",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 38,
+            "line_end": 39,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              36,
+              37
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 39
+              },
+              {
+                "number": 4,
+                "line": 39
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          255,
+          231
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 94,
+          "answer_verified": false
+        },
+        "score": "0110",
+        "review": "[2] und [3] sind den Definitionen richtig zugeordnet. Die Korrekturterme stimmen. Das positive Gewicht fehlt und die endliche Summe erfordert kein Konvergenzargument."
+      },
+      {
+        "i": 11,
+        "key": "548b47",
+        "q": "Explain the weights and logarithmic term of primeError.",
+        "ids": [
+          "lean:New/Endgame/PrimeError.lean:38::primeError",
+          "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+          "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+          "lean:New/Endgame/PrimeError.lean:25::lambdaClass",
+          "lean:Lib/General/NumberTheory/QuadField.lean:26::quadTwist"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die Weights λ(ν) sind definiert als Λ(ν)(1 − (ν/d)) für ν ≡ 1 mod M, sonst 0. Die logarithmische Terme entstehen durch die Summe ∑_{ν≤x} λ(ν)(1/ν − 1/x) und die Terme log x/φ(M) und Re `logDerivMean`(1). Die Lemmata [1] und [3] belegen die Definitionen und die Rolle der Terme in der Fehlerabschätzung. Die Belege sind nicht vollständig, da die genauen Formeln und Beziehungen nicht vollständig klar sind.",
+        "tokens_evaluated": 363,
+        "tokens_predicted": 147,
+        "stop_type": "eos",
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "996d91e4e04ae632daf009dfea7a7fa3d97c8bea6bf8314572ea0fa45bace846",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/PrimeError.lean:38::primeError",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 38,
+            "line_end": 39,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              36,
+              37
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 39
+              },
+              {
+                "number": 3,
+                "line": 39
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 29,
+            "line_end": 29,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              27,
+              28
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 29
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 33,
+            "line_end": 34,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              31,
+              32
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 34
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          224,
+          249
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 67,
+          "answer_verified": false
+        },
+        "score": "0110",
+        "review": "[1] belegt Gewicht und Korrekturterme. Die Vorzeichen und die Herleitung aus beiden Summen fehlen. Die logarithmischen Terme entstehen nicht aus der gewichteten Summe."
+      },
+      {
+        "i": 12,
+        "key": "782206",
+        "q": "Explain abs_lambdaSum_exp_le via the bound on each term.",
+        "ids": [
+          "lean:New/Endgame/PrimeError.lean:45::abs_lambdaSum_exp_le",
+          "lean:New/Endgame/PrimeError.lean:41::lambdaClass_nonneg_and_abs_le",
+          "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+          "lean:New/Endgame/PrimeError.lean:25::lambdaClass"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die Abschätzung $ |\\lambda_{\\text{Sum}}^d M r| \\leq 2 \\cdot \\text{rexp } v $ folgt aus der Dreiecksungleichung. Die Summe $ \\lambda_{\\text{Sum}}^d M r $ wird als Summe von Termen $ \\lambdaClass d M k / k \\cdot k^r $ über $ k \\in Icc $ definiert. Jeder dieser Termen hat den Betrag $ |\\lambdaClass d M k / k \\cdot k^r| \\leq 2 \\cdot v^{\\text{exp}} \\cdot r $, wie in [1] erwähnt. Durch Anzahl der Terme (die Anzahl der $ k $) wird die Summe abschätzt. Die genannte Einzelschranke $ 2 \\cdot v^{\\text{exp}} \\cdot r $ ist in [1] definiert. Die Dreiecksungleichung sicherstellt, dass der Betrag der Summe kleiner oder gleich der Summe der Betr",
+        "tokens_evaluated": 419,
+        "tokens_predicted": 235,
+        "stop_type": "limit",
+        "trace": [
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 2,
+            "facet": 1,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          3,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "fe4b40a5e2c7ede04e3b6c999da7c7a7ebf31bd5afdbeb3228bbd581412c351f",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/PrimeError.lean:45::abs_lambdaSum_exp_le",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 45,
+            "line_end": 48,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 3,
+                "line": 45
+              },
+              {
+                "number": 2,
+                "line": 48
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/PrimeError.lean:41::lambdaClass_nonneg_and_abs_le",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 41,
+            "line_end": 43,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 4,
+                "line": 41
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 29,
+            "line_end": 29,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              27,
+              28
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 29
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          230,
+          198
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 115,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Dreiecksungleichung und Summanden stimmen. [1] gibt 2·exp(v)ʳ an. Das Modell vertauscht Basis und Exponent und lässt die Normierung aus."
+      }
+    ],
+    "native_multistage": [
+      {
+        "i": 1,
+        "key": "f63a88",
+        "q": "Explain why riemannZeta_eq_zero_re needs no second proof.",
+        "ids": [
+          "lean:Main.lean:6::riemannZeta_eq_zero_re",
+          "lean:Main.lean:4::riemannHypothesis",
+          "lean:Statements.lean:3::RiemannZetaZerosOnLine",
+          "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+          "lean:New/Main.lean:174::New.grh"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "[1] Der Satz „riemannZeta_eq_zero_re“ ist ein direkter Term der Riemannschen Vermutung, ohne weitere Beweise zu benötigen. [2] Der Typ des Satzes ist RiemannHypothesis, was bedeutet, dass er als unmittelbarer Term verwendet werden kann.",
+        "tokens_evaluated": 307,
+        "tokens_predicted": 73,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": true,
+            "tokens_evaluated": 173,
+            "tokens_predicted": 41,
+            "stop_type": "eos"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 233,
+            "tokens_predicted": 41,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 239,
+            "tokens_predicted": 40,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [],
+        "visited": [
+          1,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "3a615e604d51c8da5982255e8207105dfcb56f4640a0d4d8aa725c319355aee2",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Main.lean:6::riemannZeta_eq_zero_re",
+            "file": "Main.lean",
+            "line_start": 6,
+            "line_end": 6,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 3,
+                "line": 6
+              },
+              {
+                "number": 2,
+                "line": 6
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:Main.lean:4::riemannHypothesis",
+            "file": "Main.lean",
+            "line_start": 4,
+            "line_end": 4,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 4,
+                "line": 4
+              },
+              {
+                "number": 5,
+                "line": 4
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 33,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Der Typ in [2] stimmt für riemannHypothesis. Die Antwort vertauscht in [1] die Rollen und nennt den unmittelbar wiederverwendeten Satz nicht."
+      },
+      {
+        "i": 2,
+        "key": "920c36",
+        "q": "Simplify riemannHypothesis into a right half-plane argument and reflection.",
+        "ids": [
+          "lean:Main.lean:4::riemannHypothesis",
+          "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+          "lean:New/Main.lean:174::New.grh",
+          "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+          "lean:New/Main.lean:149::eventually_primeError_le_rpow"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "[1] Die Direkte Anwendung von New.zeta_zeros_on_line mit New.grh als Argument beweist, dass die Nullstellen der Riemann-Zeta-Funktion in der Linksebene liegen. [2] Der Quelltext von New.zeta_zeros_on_line zeigt, dass die Nullstellen in der Linksebene liegen.",
+        "tokens_evaluated": 511,
+        "tokens_predicted": 77,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 372,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": true,
+            "tokens_evaluated": 389,
+            "tokens_predicted": 49,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 443,
+            "tokens_predicted": 3,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "d00b276370ee178b3c094d293ef34f77d685c600e65ec8969d1dcdb6859c92d5",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Main.lean:4::riemannHypothesis",
+            "file": "Main.lean",
+            "line_start": 4,
+            "line_end": 4,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 2,
+                "line": 4
+              },
+              {
+                "number": 3,
+                "line": 4
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+            "file": "New/Main.lean",
+            "line_start": 200,
+            "line_end": 204,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              198,
+              199
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Main.lean:174::New.grh",
+            "file": "New/Main.lean",
+            "line_start": 174,
+            "line_end": 190,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              169,
+              173
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 181
+              },
+              {
+                "number": 5,
+                "line": 190
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          285,
+          371
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 33,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die Anwendung von New.zeta_zeros_on_line auf New.grh stimmt. Die behauptete Lage in der linken Halbebene folgt aus keinem der Belege."
+      },
+      {
+        "i": 3,
+        "key": "6cd55d",
+        "q": "Explain New.grh using the prime error bound and analytic criterion.",
+        "ids": [
+          "lean:New/Main.lean:174::New.grh",
+          "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+          "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+          "lean:New/Data/Different.lean:74::coprime_N₁_d",
+          "lean:Statements.lean:6::DirichletLNonvanishingRightOfHalf"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "[1] Der Satz New.grh besagt, dass keine Dirichlet-L-Funktion in der Halbebene Re $ s > 1/2 $ null ist, wobei der Prime Error Bound eine obere Schranke für die Fehler in der Primzahlliste liefert. [2] Der analytische Kriterium zeigt, dass die Nullstellen der L-Funktion in der Halbebene Re $ s > 1/2 $ nicht existieren, was die Halbebeneform der Riemannschen Vermutung beweist.",
+        "tokens_evaluated": 759,
+        "tokens_predicted": 123,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 668,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 685,
+            "tokens_predicted": 82,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 691,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "51e292932b2c34c12fc7442d409d49c3033c7a7cda4b718162047089da121db3",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:174::New.grh",
+            "file": "New/Main.lean",
+            "line_start": 174,
+            "line_end": 190,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              169,
+              173
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 174
+              },
+              {
+                "number": 2,
+                "line": 181
+              },
+              {
+                "number": 4,
+                "line": 189
+              },
+              {
+                "number": 3,
+                "line": 190
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+            "file": "New/Endgame/OneSidedCriterion.lean",
+            "line_start": 28,
+            "line_end": 36,
+            "sha256": "a36c9c112b0455f6e4d16a3b2c115cd33e2860b9bba5543082b91c0364ccb502",
+            "doc_lines": [
+              23,
+              27
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+            "file": "New/Main.lean",
+            "line_start": 149,
+            "line_end": 167,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              147,
+              148
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 152
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          460,
+          340
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 62,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die rechte Halbebene stimmt. [2] schließt Nullstellen zunächst rechts von β aus. Der Übergang über die Fehlerschranke und die Wahl von β fehlen."
+      },
+      {
+        "i": 4,
+        "key": "ce9868",
+        "q": "Reduce eventually_primeError_le_rpow to the choice of data, window and main inequality.",
+        "ids": [
+          "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+          "lean:New/Data/DataExist.lean:49::exists_data",
+          "lean:New/Endgame/OneSidedCriterion.lean:73::IsPolar.exists_window_sub_mul_le",
+          "lean:New/Endgame/ShortAndEnough.lean:86::Data.remainder_eq",
+          "lean:New/Main.lean:121::star_inequality"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "[1] Die Aussage `eventually_primeError_le_rpow` kann durch die Notizen [1] und [5] reduziert werden, indem die Daten, das Fenster und die Hauptungleichung verwendet werden. [2] und [3] beziehen sich auf die Notizen und belegen die notwendigen Schritte zur Reduktion.",
+        "tokens_evaluated": 1145,
+        "tokens_predicted": 78,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 1001,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 1018,
+            "tokens_predicted": 39,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": true,
+            "tokens_evaluated": 1024,
+            "tokens_predicted": 52,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 5,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "de0ca3ded23e176bc35d40ac503b79007a62876e78ab4e98678427e8d2a847e3",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+            "file": "New/Main.lean",
+            "line_start": 149,
+            "line_end": 167,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              147,
+              148
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 151
+              },
+              {
+                "number": 3,
+                "line": 153
+              },
+              {
+                "number": 4,
+                "line": 162
+              },
+              {
+                "number": 5,
+                "line": 165
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Data/DataExist.lean:49::exists_data",
+            "file": "New/Data/DataExist.lean",
+            "line_start": 49,
+            "line_end": 108,
+            "sha256": "2bec9ae60fca331a0f6de1181a3d0f8bd2910cda0d8bad79a70dad3eaf02fc1f",
+            "doc_lines": [
+              47,
+              48
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/OneSidedCriterion.lean:73::IsPolar.exists_window_sub_mul_le",
+            "file": "New/Endgame/OneSidedCriterion.lean",
+            "line_start": 73,
+            "line_end": 99,
+            "sha256": "a36c9c112b0455f6e4d16a3b2c115cd33e2860b9bba5543082b91c0364ccb502",
+            "doc_lines": [
+              69,
+              72
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Endgame/ShortAndEnough.lean:86::Data.remainder_eq",
+            "file": "New/Endgame/ShortAndEnough.lean",
+            "line_start": 86,
+            "line_end": 112,
+            "sha256": "eb7eaf3c1a7a7d91978d4c85e4be3e44526250f69aabf5507b8b0281eff7d6d3",
+            "doc_lines": [
+              84,
+              85
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 5,
+            "id": "lean:New/Main.lean:121::star_inequality",
+            "file": "New/Main.lean",
+            "line_start": 121,
+            "line_end": 145,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              117,
+              120
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          427,
+          392,
+          353,
+          337
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 38,
+          "answer_verified": false
+        },
+        "score": "0000",
+        "review": "Die Antwort wiederholt die Frage. Keine Fundstelle wird einem konkreten mathematischen Schritt zugeordnet. Die Kontrolle der Differenz im Fenster fehlt."
+      },
+      {
+        "i": 5,
+        "key": "0b64f9",
+        "q": "Explain the two geometric inputs before cancelling the common height in star_inequality.",
+        "ids": [
+          "lean:New/Main.lean:121::star_inequality",
+          "lean:New/Endgame/ShortAndEnough.lean:74::Data.abs_mainHeight_add_remainder_le",
+          "lean:New/Endgame/LongForms.lean:78::Data.exists_family_covolumeSq_le",
+          "lean:New/Endgame/LongForms.lean:63::Data.integral_forms_long",
+          "lean:New/Filling/FillingTheorem.lean:45::Data.finrank_rows_ne_zero"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die zwei geometrischen Inputs sind die Dimension `d` und die Fehlerheit `L = f a log⁴ b`. Sie werden durch Division durch `d` kürzt, um den gemeinsamen Faktor der Ungleichung zu entfernen. [1]",
+        "tokens_evaluated": 779,
+        "tokens_predicted": 57,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": true,
+            "tokens_evaluated": 629,
+            "tokens_predicted": 57,
+            "stop_type": "eos"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 705,
+            "tokens_predicted": 40,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 711,
+            "tokens_predicted": 42,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          4
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "57c5c7eeea4fc3720f1c1f386c5aab93a86fdb8957e3a2fa081e038af9afee68",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:121::star_inequality",
+            "file": "New/Main.lean",
+            "line_start": 121,
+            "line_end": 145,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              117,
+              120
+            ],
+            "references": [
+              {
+                "number": 3,
+                "line": 122
+              },
+              {
+                "number": 5,
+                "line": 123
+              },
+              {
+                "number": 2,
+                "line": 129
+              },
+              {
+                "number": 4,
+                "line": 134
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/ShortAndEnough.lean:74::Data.abs_mainHeight_add_remainder_le",
+            "file": "New/Endgame/ShortAndEnough.lean",
+            "line_start": 74,
+            "line_end": 82,
+            "sha256": "eb7eaf3c1a7a7d91978d4c85e4be3e44526250f69aabf5507b8b0281eff7d6d3",
+            "doc_lines": [
+              72,
+              73
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Endgame/LongForms.lean:63::Data.integral_forms_long",
+            "file": "New/Endgame/LongForms.lean",
+            "line_start": 63,
+            "line_end": 73,
+            "sha256": "4e40251f0b3ffa1dc4d2f90cbb212d9dc0ed5f6fdf8a0d21d49f157cce04005c",
+            "doc_lines": [
+              60,
+              62
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          315,
+          327
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 33,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die Formel für L stimmt. Dimension und Fehlermaß ersetzen keine geometrischen Abschätzungen. Laut [1] fällt die Haupthöhe weg."
+      },
+      {
+        "i": 6,
+        "key": "35954a",
+        "q": "Explain the twist and Landau steps in entireL_ne_zero_of_primeError_le.",
+        "ids": [
+          "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+          "lean:Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean:193::exists_entireL_quadTwist_ne_zero",
+          "lean:Lib/Analytic/Landau/PolarLandau.lean:88::IsPolar.landau",
+          "lean:New/Endgame/PrimeError.lean:69::isPolar_primeError",
+          "lean:Lib/Analytic/Landau/PolarLandau.lean:64::tendsto_sub_mul_logDeriv_entireL"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die Twist-Step bezieht sich auf die Existenz eines Primzes im quadratischen Twist, während der Landau-Step die Halbplane-Unterstützung für die Nullstellen der L-Funktion beweist. Die Voraussetzungen garantieren, dass die L-Funktion in der Halbplane Re s > β keine Nullstellen hat. [2], [4], [5]",
+        "tokens_evaluated": 987,
+        "tokens_predicted": 89,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 896,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 913,
+            "tokens_predicted": 46,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 919,
+            "tokens_predicted": 48,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 1,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 5,
+            "facet": 1,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          4,
+          3,
+          5
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "42d6754fd26cec9f5f5f87d4e5b51f18776f2eb6209336ebd7f5526b91877227",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+            "file": "New/Endgame/OneSidedCriterion.lean",
+            "line_start": 28,
+            "line_end": 36,
+            "sha256": "a36c9c112b0455f6e4d16a3b2c115cd33e2860b9bba5543082b91c0364ccb502",
+            "doc_lines": [
+              23,
+              27
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 31
+              },
+              {
+                "number": 4,
+                "line": 32
+              },
+              {
+                "number": 3,
+                "line": 32
+              },
+              {
+                "number": 5,
+                "line": 35
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean:193::exists_entireL_quadTwist_ne_zero",
+            "file": "Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean",
+            "line_start": 193,
+            "line_end": 206,
+            "sha256": "6813c98ba4f2072b5fe66a0e6dc206f040cd091ea8932707aa9eed1ce2dff91b",
+            "doc_lines": [
+              189,
+              192
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:Lib/Analytic/Landau/PolarLandau.lean:88::IsPolar.landau",
+            "file": "Lib/Analytic/Landau/PolarLandau.lean",
+            "line_start": 88,
+            "line_end": 136,
+            "sha256": "e35bde1b697d2574c802a39830eef54e6bddc34d44ecd644aebc0cc99d83107e",
+            "doc_lines": [
+              84,
+              87
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Endgame/PrimeError.lean:69::isPolar_primeError",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 69,
+            "line_end": 111,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              66,
+              68
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 84
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 5,
+            "id": "lean:Lib/Analytic/Landau/PolarLandau.lean:64::tendsto_sub_mul_logDeriv_entireL",
+            "file": "Lib/Analytic/Landau/PolarLandau.lean",
+            "line_start": 64,
+            "line_end": 73,
+            "sha256": "e35bde1b697d2574c802a39830eef54e6bddc34d44ecd644aebc0cc99d83107e",
+            "doc_lines": null,
+            "references": [],
+            "truncated": true
+          }
+        ],
+        "selector_input_tokens": [
+          460,
+          454,
+          446,
+          321
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 42,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die nullstellenfreie Halbebene rechts von β wird erkannt. Die Nichtnullheit des Twists und das Verschwinden der Residuen fehlen. Der Landau-Beleg [3] fehlt ebenfalls."
+      },
+      {
+        "i": 7,
+        "key": "690448",
+        "q": "Reduce New.zeros_on_line to reflection and the nonvanishing hypothesis.",
+        "ids": [
+          "lean:New/Main.lean:194::New.zeros_on_line",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+          "lean:Statements.lean:10::DirichletLZerosOnLine",
+          "lean:Statements.lean:6::DirichletLNonvanishingRightOfHalf",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "[1] Die Hypothese von New.zeros_on_line kann auf die Reflexionsformel und die Nichtvanishing-Hypothese reduziert werden, da die Nichtvanishing-Hypothese die Nichtvanishing von L(s, χ) auf der Halbgeraden 0 < Re s < 1 sicherst und die Reflexionsformel die Verzerrung der Nullstellen auf der Halbgeraden 1/2 beschreibt. [2] Die Notizen beziehen sich auf eine unprüfte Aussage, die keine Quelle belegt.",
+        "tokens_evaluated": 501,
+        "tokens_predicted": 123,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": true,
+            "tokens_evaluated": 339,
+            "tokens_predicted": 34,
+            "stop_type": "eos"
+          },
+          {
+            "name": "claim",
+            "retained": true,
+            "tokens_evaluated": 392,
+            "tokens_predicted": 34,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 433,
+            "tokens_predicted": 3,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "e08211ed38e48482853f1d4c754e6d6b70b7f8388a7761ea5cc89051510cbcc5",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:194::New.zeros_on_line",
+            "file": "New/Main.lean",
+            "line_start": 194,
+            "line_end": 196,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              192,
+              193
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 194
+              },
+              {
+                "number": 3,
+                "line": 194
+              },
+              {
+                "number": 2,
+                "line": 195
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 27,
+            "line_end": 33,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              25,
+              26
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 31
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          358
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 57,
+          "answer_verified": false
+        },
+        "score": "0000",
+        "review": "Die Hypothese wird auf den ganzen offenen Streifen ausgedehnt. Die Spiegelung zum inversen Charakter fehlt und die Aussage über [2] ist unbegründet."
+      },
+      {
+        "i": 8,
+        "key": "35e750",
+        "q": "Explain LFunction_eq_zero_re_of_isPrimitive via the general theorem and its proof.",
+        "ids": [
+          "lean:Main.lean:12::LFunction_eq_zero_re_of_isPrimitive",
+          "lean:Main.lean:10::LFunction_eq_zero_re",
+          "lean:Statements.lean:14::PrimitiveDirichletLZerosOnLine",
+          "lean:New/Main.lean:194::New.zeros_on_line",
+          "lean:New/Main.lean:174::New.grh"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "[LFunction_eq_zero_re_of_isPrimitive] beweist, dass für eine primitive Dirichlet-Charakter χ und eine Zahl N, die die Eigenschaft hat, dass χ ein Primitivcharakter ist, die L-Funktion LFunction_eq_zero_re N χ gleich Null ist. Dies folgt unmittelbar aus der Spezialisierung des allgemeinen Satzes [1], da die Voraussetzungen der Spezialisierung erfüllt sind. Die Belegung erfolgt durch die Anwendung des Satzes [1] auf die gegebenen Argumente.",
+        "tokens_evaluated": 491,
+        "tokens_predicted": 129,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 400,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 417,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 423,
+            "tokens_predicted": 3,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 0,
+            "expand": true,
+            "valid": true
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 5,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "291e8b555c9437d02d027a71cffd2bd6e70a63ef96fe41fdd095989242d5428f",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Main.lean:12::LFunction_eq_zero_re_of_isPrimitive",
+            "file": "Main.lean",
+            "line_start": 12,
+            "line_end": 13,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 3,
+                "line": 12
+              },
+              {
+                "number": 2,
+                "line": 13
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:Main.lean:10::LFunction_eq_zero_re",
+            "file": "Main.lean",
+            "line_start": 10,
+            "line_end": 10,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 4,
+                "line": 10
+              },
+              {
+                "number": 5,
+                "line": 10
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Main.lean:194::New.zeros_on_line",
+            "file": "New/Main.lean",
+            "line_start": 194,
+            "line_end": 196,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              192,
+              193
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 5,
+            "id": "lean:New/Main.lean:174::New.grh",
+            "file": "New/Main.lean",
+            "line_start": 174,
+            "line_end": 190,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              169,
+              173
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          150,
+          268,
+          342
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 59,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die Spezialisierung auf N und χ ist erkennbar. Der allgemeine Satz ist [2], nicht [1]. Die Aussage über Nullstellen wird mit der Existenz einer Nullstelle verwechselt."
+      },
+      {
+        "i": 9,
+        "key": "54c6f7",
+        "q": "How does LFunction_one_sub_eq_zero reduce to primitive characters and Euler factors?",
+        "ids": [
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:21::exists_isPrimitive_changeLevel_eq"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "[1] LFunction_one_sub_eq_zero reduziert auf primitive Charaktere durch die Annahme χ.primitiveCharacter_isPrimitive und das Lemma [3].  \n[2] Die Euler-Faktoren sind nicht null, da prod_euler_factor_ne_zero gilt, und dies wird in [2] bewiesen.",
+        "tokens_evaluated": 522,
+        "tokens_predicted": 68,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 390,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": true,
+            "tokens_evaluated": 407,
+            "tokens_predicted": 40,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 454,
+            "tokens_predicted": 3,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          3,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "911f7e820a65ecce08428c58245b4bfe3effd2cee7106f0435b69d910cfc6764",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 27,
+            "line_end": 33,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              25,
+              26
+            ],
+            "references": [
+              {
+                "number": 3,
+                "line": 29
+              },
+              {
+                "number": 2,
+                "line": 31
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 14,
+            "line_end": 17,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              12,
+              13
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:21::exists_isPrimitive_changeLevel_eq",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 21,
+            "line_end": 23,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              19,
+              20
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          225,
+          295
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 29,
+          "answer_verified": false
+        },
+        "score": "0110",
+        "review": "[2] und [3] sind passend zugeordnet. Der Niveauwechsel und die Rolle der nicht verschwindenden Faktoren beim Übertragen der Nullstelle fehlen."
+      },
+      {
+        "i": 10,
+        "key": "40e6fa",
+        "q": "Expand primeError_eq_sum using the definitions of the weighted sum and error.",
+        "ids": [
+          "lean:New/Endgame/PrimeError.lean:60::primeError_eq_sum",
+          "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+          "lean:New/Endgame/PrimeError.lean:38::primeError",
+          "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+          "lean:New/Endgame/PrimeError.lean:25::lambdaClass"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "[1] Die Definition von `primeError d M z` ist durch die Summe ∑_{ν ≤ A} λ(ν)(A/ν − A/z)⁺ gegeben, wobei `λ` die `lambdaSum` darstellt. [2] Die Summanden auf dem Schnitt der Indexbereiche müssen verglichen werden, um die Fehlerberechnung zu ermöglichen.",
+        "tokens_evaluated": 524,
+        "tokens_predicted": 86,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": true,
+            "tokens_evaluated": 304,
+            "tokens_predicted": 76,
+            "stop_type": "eos"
+          },
+          {
+            "name": "claim",
+            "retained": true,
+            "tokens_evaluated": 398,
+            "tokens_predicted": 51,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 456,
+            "tokens_predicted": 3,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          3,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "ac910ed254ac518f6e83236da5e47e19084544ab18368d19018a7a1bec61ecc8",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/PrimeError.lean:60::primeError_eq_sum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 60,
+            "line_end": 64,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              58,
+              59
+            ],
+            "references": [
+              {
+                "number": 3,
+                "line": 60
+              },
+              {
+                "number": 5,
+                "line": 61
+              },
+              {
+                "number": 4,
+                "line": 61
+              },
+              {
+                "number": 2,
+                "line": 63
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 29,
+            "line_end": 29,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              27,
+              28
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 29
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/PrimeError.lean:38::primeError",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 38,
+            "line_end": 39,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              36,
+              37
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 39
+              },
+              {
+                "number": 4,
+                "line": 39
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          255,
+          231
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 40,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Der Vergleich auf dem Schnitt der Indexbereiche ist erkannt, steht aber in [1]. λ ist lambdaClass. Normierung und Korrekturterme fehlen."
+      },
+      {
+        "i": 11,
+        "key": "548b47",
+        "q": "Explain the weights and logarithmic term of primeError.",
+        "ids": [
+          "lean:New/Endgame/PrimeError.lean:38::primeError",
+          "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+          "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+          "lean:New/Endgame/PrimeError.lean:25::lambdaClass",
+          "lean:Lib/General/NumberTheory/QuadField.lean:26::quadTwist"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "Die Weights sind λ(ν) = Λ(ν)(1 − (ν/d)), und der Logarithmus ist log x/φ(M) − Re `logDerivMean`(1). [1]",
+        "tokens_evaluated": 456,
+        "tokens_predicted": 46,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 316,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": true,
+            "tokens_evaluated": 333,
+            "tokens_predicted": 48,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 388,
+            "tokens_predicted": 3,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "996d91e4e04ae632daf009dfea7a7fa3d97c8bea6bf8314572ea0fa45bace846",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/PrimeError.lean:38::primeError",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 38,
+            "line_end": 39,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              36,
+              37
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 39
+              },
+              {
+                "number": 3,
+                "line": 39
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 29,
+            "line_end": 29,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              27,
+              28
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 29
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 33,
+            "line_end": 34,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              31,
+              32
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 34
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          224,
+          249
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 18,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Der arithmetische Faktor ist für die passende Restklasse erkannt. Die Einschränkung und das Gewicht 1/ν − 1/x fehlen. [1] zieht beide Korrekturterme ab."
+      },
+      {
+        "i": 12,
+        "key": "782206",
+        "q": "Explain abs_lambdaSum_exp_le via the bound on each term.",
+        "ids": [
+          "lean:New/Endgame/PrimeError.lean:45::abs_lambdaSum_exp_le",
+          "lean:New/Endgame/PrimeError.lean:41::lambdaClass_nonneg_and_abs_le",
+          "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+          "lean:New/Endgame/PrimeError.lean:25::lambdaClass"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "content": "[1] Die Abschätzung von $ |\\lambdaSum d M r (rexp v)| $ erfolgt durch die Dreiecksungleichung, wobei die Summe der Beträge durch die Anzahl der Terme und die maximale Einzelschranke  $ 2 \\cdot v^{\\text{exp}} \\cdot r $ geschätzt wird. [2] Die angegebene Schranke für die Einzelschranken wird in der Definition von $ \\lambdaSum $ verwendet, um die Summe zu beweisen.",
+        "tokens_evaluated": 544,
+        "tokens_predicted": 122,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 372,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 389,
+            "tokens_predicted": 40,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": true,
+            "tokens_evaluated": 395,
+            "tokens_predicted": 79,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true
+          },
+          {
+            "number": 2,
+            "facet": 1,
+            "expand": false,
+            "valid": true
+          }
+        ],
+        "visited": [
+          1,
+          3,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "fe4b40a5e2c7ede04e3b6c999da7c7a7ebf31bd5afdbeb3228bbd581412c351f",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/PrimeError.lean:45::abs_lambdaSum_exp_le",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 45,
+            "line_end": 48,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 3,
+                "line": 45
+              },
+              {
+                "number": 2,
+                "line": 48
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/PrimeError.lean:41::lambdaClass_nonneg_and_abs_le",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 41,
+            "line_end": 43,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 4,
+                "line": 41
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 29,
+            "line_end": 29,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              27,
+              28
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 29
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          230,
+          198
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 60,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Dreiecksungleichung und Abschätzung über die Anzahl stimmen. Die Schranke in [1] lautet 2·exp(v)ʳ. [2] ist keine Definition von lambdaSum."
+      }
+    ],
+    "original_multistage": [
+      {
+        "i": 1,
+        "key": "f63a88",
+        "q": "Explain why riemannZeta_eq_zero_re needs no second proof.",
+        "ids": [
+          "lean:Main.lean:6::riemannZeta_eq_zero_re",
+          "lean:Main.lean:4::riemannHypothesis",
+          "lean:Statements.lean:3::RiemannZetaZerosOnLine",
+          "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+          "lean:New/Main.lean:174::New.grh"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.12931034
+            ],
+            "4": [
+              0.02711864,
+              0.08099688,
+              0.08605341
+            ],
+            "5": [
+              0.02331962,
+              0.04761905,
+              0.02387268
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "[1] Der Satz „riemannZeta_eq_zero_re“ ist bereits der Beweisterm der Riemannschen Vermutung, ohne weitere Beweise zu benötigen. [2] Der Satz hat Typ RiemannHypothesis, was bedeutet, dass er bereits als Beweisterm angenommen wird.",
+        "tokens_evaluated": 308,
+        "tokens_predicted": 74,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": true,
+            "tokens_evaluated": 173,
+            "tokens_predicted": 42,
+            "stop_type": "eos"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 234,
+            "tokens_predicted": 38,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 240,
+            "tokens_predicted": 42,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [],
+        "visited": [
+          1,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "3a615e604d51c8da5982255e8207105dfcb56f4640a0d4d8aa725c319355aee2",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Main.lean:6::riemannZeta_eq_zero_re",
+            "file": "Main.lean",
+            "line_start": 6,
+            "line_end": 6,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 3,
+                "line": 6
+              },
+              {
+                "number": 2,
+                "line": 6
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:Main.lean:4::riemannHypothesis",
+            "file": "Main.lean",
+            "line_start": 4,
+            "line_end": 4,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 4,
+                "line": 4
+              },
+              {
+                "number": 5,
+                "line": 4
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 31,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Der Typ in [2] stimmt für riemannHypothesis. Die Richtung der Wiederverwendung ist vertauscht. [1] nennt ausdrücklich riemannHypothesis als Term."
+      },
+      {
+        "i": 2,
+        "key": "920c36",
+        "q": "Simplify riemannHypothesis into a right half-plane argument and reflection.",
+        "ids": [
+          "lean:Main.lean:4::riemannHypothesis",
+          "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+          "lean:New/Main.lean:174::New.grh",
+          "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+          "lean:New/Main.lean:149::eventually_primeError_le_rpow"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.04054054,
+              0.05309735,
+              0.03631285
+            ],
+            "3": [
+              0.04132231,
+              0.06329114,
+              0.02088773
+            ],
+            "4": [
+              0.02088773,
+              0.01164295,
+              0.03030303
+            ],
+            "5": [
+              0.02083333,
+              0.0112835,
+              0.02894737
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "[1] Direkte Anwendung von New.zeta_zeros_on_line mit New.grh als Argument. [2] Quelltext von New.zeta_zeros_on_line.",
+        "tokens_evaluated": 511,
+        "tokens_predicted": 36,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 372,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": true,
+            "tokens_evaluated": 389,
+            "tokens_predicted": 49,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 443,
+            "tokens_predicted": 3,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 2
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 2
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "d00b276370ee178b3c094d293ef34f77d685c600e65ec8969d1dcdb6859c92d5",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Main.lean:4::riemannHypothesis",
+            "file": "Main.lean",
+            "line_start": 4,
+            "line_end": 4,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 2,
+                "line": 4
+              },
+              {
+                "number": 3,
+                "line": 4
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+            "file": "New/Main.lean",
+            "line_start": 200,
+            "line_end": 204,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              198,
+              199
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Main.lean:174::New.grh",
+            "file": "New/Main.lean",
+            "line_start": 174,
+            "line_end": 190,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              169,
+              173
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 181
+              },
+              {
+                "number": 5,
+                "line": 190
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          285,
+          371
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 13,
+          "answer_verified": false
+        },
+        "score": "0110",
+        "review": "[1] belegt die direkte Anwendung. Die Antwort erklärt weder die Nullstellenfreiheit rechts noch die Spiegelung und markiert die Lücke nicht."
+      },
+      {
+        "i": 3,
+        "key": "6cd55d",
+        "q": "Explain New.grh using the prime error bound and analytic criterion.",
+        "ids": [
+          "lean:New/Main.lean:174::New.grh",
+          "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+          "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+          "lean:New/Data/Different.lean:74::coprime_N₁_d",
+          "lean:Statements.lean:6::DirichletLNonvanishingRightOfHalf"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.04599212,
+              0.03780965,
+              0.04461942
+            ],
+            "3": [
+              0.05510535,
+              0.02524544,
+              0.05570292
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "[1] Der Satz New.grh besagt, dass keine Dirichlet-L-Funktion in der Halbebene Re s > 1/2 null ist, was durch die prime error bound und die analytische Kriterien beweisen wird.  \n[2] Die Annahme der Riemannschen Vermutung führt zu der Folgerung, dass keine Dirichlet-L-Funktion in der Halbebene Re s > 1/2 null ist.",
+        "tokens_evaluated": 765,
+        "tokens_predicted": 105,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 624,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": true,
+            "tokens_evaluated": 641,
+            "tokens_predicted": 49,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 697,
+            "tokens_predicted": 28,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "51e292932b2c34c12fc7442d409d49c3033c7a7cda4b718162047089da121db3",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:174::New.grh",
+            "file": "New/Main.lean",
+            "line_start": 174,
+            "line_end": 190,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              169,
+              173
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 174
+              },
+              {
+                "number": 2,
+                "line": 181
+              },
+              {
+                "number": 4,
+                "line": 189
+              },
+              {
+                "number": 3,
+                "line": 190
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+            "file": "New/Endgame/OneSidedCriterion.lean",
+            "line_start": 28,
+            "line_end": 36,
+            "sha256": "a36c9c112b0455f6e4d16a3b2c115cd33e2860b9bba5543082b91c0364ccb502",
+            "doc_lines": [
+              23,
+              27
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+            "file": "New/Main.lean",
+            "line_start": 149,
+            "line_end": 167,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              147,
+              148
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 152
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          459,
+          341
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 51,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die rechte Halbebene stimmt. [2] setzt keine Riemannsche Vermutung voraus. Die Wahl von β und die Anwendung der Fehlerschranke fehlen."
+      },
+      {
+        "i": 4,
+        "key": "ce9868",
+        "q": "Reduce eventually_primeError_le_rpow to the choice of data, window and main inequality.",
+        "ids": [
+          "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+          "lean:New/Data/DataExist.lean:49::exists_data",
+          "lean:New/Endgame/OneSidedCriterion.lean:73::IsPolar.exists_window_sub_mul_le",
+          "lean:New/Endgame/ShortAndEnough.lean:86::Data.remainder_eq",
+          "lean:New/Main.lean:121::star_inequality"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.02816901,
+              0.0250941,
+              0.03680203
+            ],
+            "3": [
+              0.01970443,
+              0.02853261,
+              0.0474359
+            ],
+            "4": [
+              0.04330176,
+              0.06840391,
+              0.01870324
+            ],
+            "5": [
+              0.05836576,
+              0.03309693,
+              0.03680203
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "[1] Die Aussage von `eventually_primeError_le_rpow` kann durch die Voraussetzungen der Daten, der Window-Choice und die Hauptungleichung bewiesen werden. [2] Die Beziehung zwischen den Daten, dem Window und der Hauptungleichung wird in der Notiz [1] explizit genutzt.",
+        "tokens_evaluated": 913,
+        "tokens_predicted": 75,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 822,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 839,
+            "tokens_predicted": 38,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 845,
+            "tokens_predicted": 24,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          },
+          {
+            "number": 3,
+            "facet": 1,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 2
+          },
+          {
+            "number": 5,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "de0ca3ded23e176bc35d40ac503b79007a62876e78ab4e98678427e8d2a847e3",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+            "file": "New/Main.lean",
+            "line_start": 149,
+            "line_end": 167,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              147,
+              148
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 151
+              },
+              {
+                "number": 3,
+                "line": 153
+              },
+              {
+                "number": 4,
+                "line": 162
+              },
+              {
+                "number": 5,
+                "line": 165
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Data/DataExist.lean:49::exists_data",
+            "file": "New/Data/DataExist.lean",
+            "line_start": 49,
+            "line_end": 108,
+            "sha256": "2bec9ae60fca331a0f6de1181a3d0f8bd2910cda0d8bad79a70dad3eaf02fc1f",
+            "doc_lines": [
+              47,
+              48
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/OneSidedCriterion.lean:73::IsPolar.exists_window_sub_mul_le",
+            "file": "New/Endgame/OneSidedCriterion.lean",
+            "line_start": 73,
+            "line_end": 99,
+            "sha256": "a36c9c112b0455f6e4d16a3b2c115cd33e2860b9bba5543082b91c0364ccb502",
+            "doc_lines": [
+              69,
+              72
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Endgame/ShortAndEnough.lean:86::Data.remainder_eq",
+            "file": "New/Endgame/ShortAndEnough.lean",
+            "line_start": 86,
+            "line_end": 112,
+            "sha256": "eb7eaf3c1a7a7d91978d4c85e4be3e44526250f69aabf5507b8b0281eff7d6d3",
+            "doc_lines": [
+              84,
+              85
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 5,
+            "id": "lean:New/Main.lean:121::star_inequality",
+            "file": "New/Main.lean",
+            "line_start": 121,
+            "line_end": 145,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              117,
+              120
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          426,
+          392,
+          353,
+          336
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 36,
+          "answer_verified": false
+        },
+        "score": "0000",
+        "review": "Die Antwort wiederholt die Frage. [2] liefert die Daten, aber weder die Fensterabschätzung noch ihre Verbindung zur Hauptungleichung."
+      },
+      {
+        "i": 5,
+        "key": "0b64f9",
+        "q": "Explain the two geometric inputs before cancelling the common height in star_inequality.",
+        "ids": [
+          "lean:New/Main.lean:121::star_inequality",
+          "lean:New/Endgame/ShortAndEnough.lean:74::Data.abs_mainHeight_add_remainder_le",
+          "lean:New/Endgame/LongForms.lean:78::Data.exists_family_covolumeSq_le",
+          "lean:New/Endgame/LongForms.lean:63::Data.integral_forms_long",
+          "lean:New/Filling/FillingTheorem.lean:45::Data.finrank_rows_ne_zero"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.03501946,
+              0.03299492,
+              0.03259452
+            ],
+            "4": [
+              0.03830911,
+              0.03431373,
+              0.03937008
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "Die zwei geometrischen Inputs sind die Dimension $ d $ und die Einheit der Fehler $ L $. Die Dimension $ d $ beschreibt die Anzahl der Dimensionen, während $ L $ die Einheit der Fehler ist. Sie werden kombiniert, um die Ungleichung zu vereinfachen und den gemeinsamen Faktor $ h $ zu kürzen. [1]",
+        "tokens_evaluated": 724,
+        "tokens_predicted": 81,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": true,
+            "tokens_evaluated": 550,
+            "tokens_predicted": 81,
+            "stop_type": "eos"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 650,
+            "tokens_predicted": 48,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 656,
+            "tokens_predicted": 50,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 2
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          4
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "57c5c7eeea4fc3720f1c1f386c5aab93a86fdb8957e3a2fa081e038af9afee68",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:121::star_inequality",
+            "file": "New/Main.lean",
+            "line_start": 121,
+            "line_end": 145,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              117,
+              120
+            ],
+            "references": [
+              {
+                "number": 3,
+                "line": 122
+              },
+              {
+                "number": 5,
+                "line": 123
+              },
+              {
+                "number": 2,
+                "line": 129
+              },
+              {
+                "number": 4,
+                "line": 134
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/ShortAndEnough.lean:74::Data.abs_mainHeight_add_remainder_le",
+            "file": "New/Endgame/ShortAndEnough.lean",
+            "line_start": 74,
+            "line_end": 82,
+            "sha256": "eb7eaf3c1a7a7d91978d4c85e4be3e44526250f69aabf5507b8b0281eff7d6d3",
+            "doc_lines": [
+              72,
+              73
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Endgame/LongForms.lean:63::Data.integral_forms_long",
+            "file": "New/Endgame/LongForms.lean",
+            "line_start": 63,
+            "line_end": 73,
+            "sha256": "4e40251f0b3ffa1dc4d2f90cbb212d9dc0ed5f6fdf8a0d21d49f157cce04005c",
+            "doc_lines": [
+              60,
+              62
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          315,
+          326
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 55,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "d und L sind korrekt als Dimension und Fehlermaß erkannt. Sie sind keine geometrischen Abschätzungen. Laut [1] kürzt man d und die Haupthöhe fällt weg."
+      },
+      {
+        "i": 6,
+        "key": "35954a",
+        "q": "Explain the twist and Landau steps in entireL_ne_zero_of_primeError_le.",
+        "ids": [
+          "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+          "lean:Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean:193::exists_entireL_quadTwist_ne_zero",
+          "lean:Lib/Analytic/Landau/PolarLandau.lean:88::IsPolar.landau",
+          "lean:New/Endgame/PrimeError.lean:69::isPolar_primeError",
+          "lean:Lib/Analytic/Landau/PolarLandau.lean:64::tendsto_sub_mul_logDeriv_entireL"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.02182285,
+              0.01920615,
+              0.03645833
+            ],
+            "3": [
+              0.03242542,
+              0.02445302,
+              0.02051282
+            ],
+            "4": [
+              0.02313625,
+              0.04188482,
+              0.04188482
+            ],
+            "5": [
+              0.03108808,
+              0.05151915
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "Die Twist-Step bezieht sich auf die Existenz eines Primzes im quadratischen Twist, während der Landau-Step die Halbplane-Unterstützung für die Nullstellen der L-Funktion beweist. Die Voraussetzungen garantieren, dass die L-Funktion in der Halbplane re > β keine Nullstellen hat. [2], [4], [5]",
+        "tokens_evaluated": 907,
+        "tokens_predicted": 88,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 816,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 833,
+            "tokens_predicted": 48,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 839,
+            "tokens_predicted": 3,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 0
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 2
+          },
+          {
+            "number": 5,
+            "facet": 1,
+            "expand": false,
+            "valid": true,
+            "source_field": 0
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          4,
+          3,
+          5
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "42d6754fd26cec9f5f5f87d4e5b51f18776f2eb6209336ebd7f5526b91877227",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+            "file": "New/Endgame/OneSidedCriterion.lean",
+            "line_start": 28,
+            "line_end": 36,
+            "sha256": "a36c9c112b0455f6e4d16a3b2c115cd33e2860b9bba5543082b91c0364ccb502",
+            "doc_lines": [
+              23,
+              27
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 31
+              },
+              {
+                "number": 4,
+                "line": 32
+              },
+              {
+                "number": 3,
+                "line": 32
+              },
+              {
+                "number": 5,
+                "line": 35
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean:193::exists_entireL_quadTwist_ne_zero",
+            "file": "Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean",
+            "line_start": 193,
+            "line_end": 206,
+            "sha256": "6813c98ba4f2072b5fe66a0e6dc206f040cd091ea8932707aa9eed1ce2dff91b",
+            "doc_lines": [
+              189,
+              192
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:Lib/Analytic/Landau/PolarLandau.lean:88::IsPolar.landau",
+            "file": "Lib/Analytic/Landau/PolarLandau.lean",
+            "line_start": 88,
+            "line_end": 136,
+            "sha256": "e35bde1b697d2574c802a39830eef54e6bddc34d44ecd644aebc0cc99d83107e",
+            "doc_lines": [
+              84,
+              87
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Endgame/PrimeError.lean:69::isPolar_primeError",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 69,
+            "line_end": 111,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              66,
+              68
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 84
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 5,
+            "id": "lean:Lib/Analytic/Landau/PolarLandau.lean:64::tendsto_sub_mul_logDeriv_entireL",
+            "file": "Lib/Analytic/Landau/PolarLandau.lean",
+            "line_start": 64,
+            "line_end": 73,
+            "sha256": "e35bde1b697d2574c802a39830eef54e6bddc34d44ecd644aebc0cc99d83107e",
+            "doc_lines": null,
+            "references": [],
+            "truncated": true
+          }
+        ],
+        "selector_input_tokens": [
+          459,
+          454,
+          446,
+          322
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 41,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die Halbebene rechts von β ist erkannt. Die Nichtnullheit des Twists und das Verschwinden der Residuen fehlen. Der Landau-Schritt wird nicht mit [3] belegt."
+      },
+      {
+        "i": 7,
+        "key": "690448",
+        "q": "Reduce New.zeros_on_line to reflection and the nonvanishing hypothesis.",
+        "ids": [
+          "lean:New/Main.lean:194::New.zeros_on_line",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+          "lean:Statements.lean:10::DirichletLZerosOnLine",
+          "lean:Statements.lean:6::DirichletLNonvanishingRightOfHalf",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.02982732,
+              0.02083333,
+              0.03830911
+            ],
+            "5": [
+              0.03875969,
+              0.01034483,
+              0.03421053
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "[1] Beweis: Wenn die Dirichlet-L-Funktion $ L(s, \\chi) $ für alle Moduli $ \\chi $ in $ \\text{Re } s > 1/2 $ nicht null ist, dann ist die Nichtvanishing-Hypothese erfüllt. Die Reflexionsformel und die Nichtvanishing-Hypothese zusammen beweisen, dass alle Nullstellen der $ L $-Funktion in $ \\text{Re } s = 1/2 $ liegen. [2] Die Aussage von [1] kann durch die Reflexionsformel und die Nichtvanishing-Hypothese bewiesen werden.",
+        "tokens_evaluated": 428,
+        "tokens_predicted": 144,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 305,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 322,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "review",
+            "retained": true,
+            "tokens_evaluated": 328,
+            "tokens_predicted": 31,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          }
+        ],
+        "visited": [
+          1,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "e08211ed38e48482853f1d4c754e6d6b70b7f8388a7761ea5cc89051510cbcc5",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Main.lean:194::New.zeros_on_line",
+            "file": "New/Main.lean",
+            "line_start": 194,
+            "line_end": 196,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              192,
+              193
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 194
+              },
+              {
+                "number": 3,
+                "line": 194
+              },
+              {
+                "number": 2,
+                "line": 195
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 27,
+            "line_end": 33,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              25,
+              26
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 31
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          358
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 68,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die rechte Halbebene ist erkannt. [1] gilt nur für Nullstellen im offenen Streifen. [2] liefert eine Alternative, deren Gamma-Fall nicht ausgeschlossen wird."
+      },
+      {
+        "i": 8,
+        "key": "35e750",
+        "q": "Explain LFunction_eq_zero_re_of_isPrimitive via the general theorem and its proof.",
+        "ids": [
+          "lean:Main.lean:12::LFunction_eq_zero_re_of_isPrimitive",
+          "lean:Main.lean:10::LFunction_eq_zero_re",
+          "lean:Statements.lean:14::PrimitiveDirichletLZerosOnLine",
+          "lean:New/Main.lean:194::New.zeros_on_line",
+          "lean:New/Main.lean:174::New.grh"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.07857143
+            ],
+            "4": [
+              0.03987241,
+              0.05333333,
+              0.08408408
+            ],
+            "5": [
+              0.05497382,
+              0.05594406,
+              0.04391468
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "[LFunction_eq_zero_re_of_isPrimitive] beweist, dass für eine primitive Charakter χ und eine Zahl N, die L-Funktion L(N, χ) im Reellen Teilraum Null annimmt. Dies folgt aus der Allgemeinen Theorie durch Anwendung des Satzes [1], wobei die Voraussetzungen der GRH [4] und der Existenz von Nullstellen im Reellen Teilraum genutzt werden. Die Nullstellenposition wird durch das Lemma [5] bestätigt.",
+        "tokens_evaluated": 511,
+        "tokens_predicted": 116,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 420,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 437,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 443,
+            "tokens_predicted": 3,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 0,
+            "expand": true,
+            "valid": true,
+            "source_field": 0
+          },
+          {
+            "number": 4,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 0
+          },
+          {
+            "number": 5,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 2
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "291e8b555c9437d02d027a71cffd2bd6e70a63ef96fe41fdd095989242d5428f",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Main.lean:12::LFunction_eq_zero_re_of_isPrimitive",
+            "file": "Main.lean",
+            "line_start": 12,
+            "line_end": 13,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 3,
+                "line": 12
+              },
+              {
+                "number": 2,
+                "line": 13
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:Main.lean:10::LFunction_eq_zero_re",
+            "file": "Main.lean",
+            "line_start": 10,
+            "line_end": 10,
+            "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 4,
+                "line": 10
+              },
+              {
+                "number": 5,
+                "line": 10
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 4,
+            "id": "lean:New/Main.lean:194::New.zeros_on_line",
+            "file": "New/Main.lean",
+            "line_start": 194,
+            "line_end": 196,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              192,
+              193
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 5,
+            "id": "lean:New/Main.lean:174::New.grh",
+            "file": "New/Main.lean",
+            "line_start": 174,
+            "line_end": 190,
+            "sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+            "doc_lines": [
+              169,
+              173
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          150,
+          268,
+          342
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 56,
+          "answer_verified": false
+        },
+        "score": "0000",
+        "review": "Die Lage möglicher Nullstellen wird mit ihrer Existenz verwechselt. [1] ist die Spezialisierung selbst. Der allgemeine Satz [2] fehlt."
+      },
+      {
+        "i": 9,
+        "key": "54c6f7",
+        "q": "How does LFunction_one_sub_eq_zero reduce to primitive characters and Euler factors?",
+        "ids": [
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero",
+          "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:21::exists_isPrimitive_changeLevel_eq"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.07034221,
+              0.02680067,
+              0.03964194
+            ],
+            "3": [
+              0.05869565,
+              0.0623608,
+              0.07238095
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "[1] Satz LFunction_one_sub_eq_zero zeigt, dass wenn $ L(s, \\chi) = 0 $ für $ \\text{Re}(s) \\neq 0 $ und $ \\text{Re}(s) \\neq 1 $, dann entweder $ s $ ein Pol der Gamma-Faktor von $ \\chi $ ist oder $ L(1 - s, \\chi^{-1}) = 0 $. [3] Satz exists_isPrimitive_changeLevel_eq besagt, dass jedes komplexe Dirichlet-Charakter $ \\chi $ mod $ N $ mit $ N \\geq 1 $ durch einen primitive Charakter $ \\psi $ mod $ M $ induziert wird, wobei $ M $ ein Divisor von $ N $ ist. [2] Satz prod_euler_factor_ne_zero sicherstellt, dass die Produktformel der Euler-Faktoren nicht null ist. Die Verwendung von [3] und [2] ermöglicht die Reduktion auf primitive Charaktere und die Euler-Faktoren.",
+        "tokens_evaluated": 463,
+        "tokens_predicted": 228,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 372,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 389,
+            "tokens_predicted": 38,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 395,
+            "tokens_predicted": 3,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 0
+          },
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          }
+        ],
+        "visited": [
+          1,
+          3,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "911f7e820a65ecce08428c58245b4bfe3effd2cee7106f0435b69d910cfc6764",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 27,
+            "line_end": 33,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              25,
+              26
+            ],
+            "references": [
+              {
+                "number": 3,
+                "line": 29
+              },
+              {
+                "number": 2,
+                "line": 31
+              }
+            ],
+            "truncated": true
+          },
+          {
+            "number": 2,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 14,
+            "line_end": 17,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              12,
+              13
+            ],
+            "references": [],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:21::exists_isPrimitive_changeLevel_eq",
+            "file": "Lib/General/NumberTheory/ZeroSymmetry.lean",
+            "line_start": 21,
+            "line_end": 23,
+            "sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+            "doc_lines": [
+              19,
+              20
+            ],
+            "references": [],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          226,
+          294
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 119,
+          "answer_verified": false
+        },
+        "score": "0110",
+        "review": "[3] und [2] belegen den induzierenden Charakter und das nicht verschwindende Produkt. Die Übertragung der Nullstelle bleibt offen. Re s ≠ 1 ist unnötig stärker als s ≠ 1."
+      },
+      {
+        "i": 10,
+        "key": "40e6fa",
+        "q": "Expand primeError_eq_sum using the definitions of the weighted sum and error.",
+        "ids": [
+          "lean:New/Endgame/PrimeError.lean:60::primeError_eq_sum",
+          "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+          "lean:New/Endgame/PrimeError.lean:38::primeError",
+          "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+          "lean:New/Endgame/PrimeError.lean:25::lambdaClass"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.02206897,
+              0.01515152,
+              0.02112676
+            ],
+            "3": [
+              0.01392405,
+              0.03524229,
+              0.04726368
+            ],
+            "4": [
+              0.0328849,
+              0.03982301,
+              0.02610442
+            ],
+            "5": [
+              0.02811951,
+              0.00492611,
+              0.02229299
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "[1] Die Definition von `primeError d M z` ist eine gewichtete Summe in Form von `∑_{ν ≤ A} λ(ν)(A/ν − A/z)⁺`, wobei `λ(ν)` die `lambdaSum`-Funktion ist. [2] Die Aussage `PrimeError_eq_sum` ist eine gewichtete Summe, die den Fehler beschreibt, unter der Annahme, dass `λ(ν)` die `lambdaSum`-Funktion ist.",
+        "tokens_evaluated": 540,
+        "tokens_predicted": 113,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": true,
+            "tokens_evaluated": 312,
+            "tokens_predicted": 74,
+            "stop_type": "eos"
+          },
+          {
+            "name": "claim",
+            "retained": true,
+            "tokens_evaluated": 405,
+            "tokens_predicted": 60,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 472,
+            "tokens_predicted": 48,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 0
+          },
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          }
+        ],
+        "visited": [
+          1,
+          3,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "ac910ed254ac518f6e83236da5e47e19084544ab18368d19018a7a1bec61ecc8",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/PrimeError.lean:60::primeError_eq_sum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 60,
+            "line_end": 64,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              58,
+              59
+            ],
+            "references": [
+              {
+                "number": 3,
+                "line": 60
+              },
+              {
+                "number": 5,
+                "line": 61
+              },
+              {
+                "number": 4,
+                "line": 61
+              },
+              {
+                "number": 2,
+                "line": 63
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 29,
+            "line_end": 29,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              27,
+              28
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 29
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/PrimeError.lean:38::primeError",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 38,
+            "line_end": 39,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              36,
+              37
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 39
+              },
+              {
+                "number": 4,
+                "line": 39
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          255,
+          231
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 46,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Der positive Teil des Gewichts ist erkannt. λ ist lambdaClass, nicht lambdaSum. Normierung und Korrekturterme fehlen und [2] belegt die Behauptung nicht."
+      },
+      {
+        "i": 11,
+        "key": "548b47",
+        "q": "Explain the weights and logarithmic term of primeError.",
+        "ids": [
+          "lean:New/Endgame/PrimeError.lean:38::primeError",
+          "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+          "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+          "lean:New/Endgame/PrimeError.lean:25::lambdaClass",
+          "lean:Lib/General/NumberTheory/QuadField.lean:26::quadTwist"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.01317716,
+              0.00662252,
+              0.01846966
+            ],
+            "3": [
+              0.02392344,
+              0.01086957,
+              0.02212389
+            ],
+            "4": [
+              0.03076923,
+              0.00649351,
+              0.02255639
+            ],
+            "5": [
+              0.04960836,
+              0.01647059
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "Die Weights λ(ν) sind definiert als Λ(ν)(1 − (ν/d)) für ν ≡ 1 mod M, sonst 0. Die logarithmische Terme entstehen durch die Summe ∑_{ν≤x} λ(ν)(1/ν − 1/x) und die Beziehung log x/φ(M). Die Belege sind [1] und [2].",
+        "tokens_evaluated": 338,
+        "tokens_predicted": 90,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": false,
+            "tokens_evaluated": 247,
+            "tokens_predicted": 88,
+            "stop_type": "limit"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 264,
+            "tokens_predicted": 43,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 270,
+            "tokens_predicted": 59,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 2,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          },
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          }
+        ],
+        "visited": [
+          1,
+          2,
+          3
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "996d91e4e04ae632daf009dfea7a7fa3d97c8bea6bf8314572ea0fa45bace846",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/PrimeError.lean:38::primeError",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 38,
+            "line_end": 39,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              36,
+              37
+            ],
+            "references": [
+              {
+                "number": 2,
+                "line": 39
+              },
+              {
+                "number": 3,
+                "line": 39
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 29,
+            "line_end": 29,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              27,
+              28
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 29
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 33,
+            "line_end": 34,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              31,
+              32
+            ],
+            "references": [
+              {
+                "number": 5,
+                "line": 34
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          224,
+          249
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 39,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die Gewichte stimmen. Der Abzug des Logarithmusterms und der Realteil von logDerivMean fehlen. [2] zeigt lediglich Parameter."
+      },
+      {
+        "i": 12,
+        "key": "782206",
+        "q": "Explain abs_lambdaSum_exp_le via the bound on each term.",
+        "ids": [
+          "lean:New/Endgame/PrimeError.lean:45::abs_lambdaSum_exp_le",
+          "lean:New/Endgame/PrimeError.lean:41::lambdaClass_nonneg_and_abs_le",
+          "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+          "lean:New/Endgame/PrimeError.lean:25::lambdaClass"
+        ],
+        "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "settings": {
+          "n_predict": 235,
+          "temperature": 0,
+          "seed": 42,
+          "cache_prompt": false,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ]
+        },
+        "schema": "codecompass.lean_mini.v1",
+        "mode": "multistage",
+        "manifest_hash": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+        "ncm": {
+          "requested": "original",
+          "selected": "original",
+          "reason": "codec_ready",
+          "priorities": {
+            "2": [
+              0.04438642,
+              0.05788423
+            ],
+            "3": [
+              0.021398,
+              0.01734104,
+              0.0199005
+            ],
+            "4": [
+              0.02003643,
+              0.00561798,
+              0.02068966
+            ]
+          },
+          "revision": "d1acbf2acbac25a790b6c178a9aad1a7e32580a4",
+          "levels": [
+            1,
+            8,
+            16,
+            24,
+            32,
+            40,
+            52,
+            64,
+            76,
+            92,
+            108,
+            128
+          ],
+          "checkpoint": "85ce688e0161f6e1a785d549e57d8da65ea67a40543a8fc7a67934b68550eac5"
+        },
+        "warnings": [],
+        "answer_verified": false,
+        "content": "[1] Die Dreiecksungleichung besagt, dass der Betrag einer Summe ≤ Summe der Beträge. Die angegebene Schranke für jedes Einzelschrittterm ist $ 2 \\cdot v^{\\text{exp}} \\cdot r $, wodurch die Summe abschätzt wird.",
+        "tokens_evaluated": 491,
+        "tokens_predicted": 76,
+        "stop_type": "eos",
+        "stages": [
+          {
+            "name": "premise",
+            "retained": true,
+            "tokens_evaluated": 323,
+            "tokens_predicted": 75,
+            "stop_type": "eos"
+          },
+          {
+            "name": "claim",
+            "retained": false,
+            "tokens_evaluated": 417,
+            "tokens_predicted": 72,
+            "stop_type": "eos"
+          },
+          {
+            "name": "review",
+            "retained": false,
+            "tokens_evaluated": 423,
+            "tokens_predicted": 43,
+            "stop_type": "eos"
+          }
+        ],
+        "trace": [
+          {
+            "number": 3,
+            "facet": 2,
+            "expand": false,
+            "valid": true,
+            "source_field": 1
+          },
+          {
+            "number": 2,
+            "facet": 1,
+            "expand": false,
+            "valid": true,
+            "source_field": 0
+          }
+        ],
+        "visited": [
+          1,
+          3,
+          2
+        ],
+        "verification": {
+          "scope": "dependency_graph_only",
+          "checked": [
+            "source_precedence",
+            "root_closure",
+            "local_precedence",
+            "step_source_coverage"
+          ],
+          "error": null,
+          "certificate_sha256": "fe4b40a5e2c7ede04e3b6c999da7c7a7ebf31bd5afdbeb3228bbd581412c351f",
+          "status": "verified"
+        },
+        "citations": [
+          {
+            "number": 1,
+            "id": "lean:New/Endgame/PrimeError.lean:45::abs_lambdaSum_exp_le",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 45,
+            "line_end": 48,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 3,
+                "line": 45
+              },
+              {
+                "number": 2,
+                "line": 48
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 2,
+            "id": "lean:New/Endgame/PrimeError.lean:41::lambdaClass_nonneg_and_abs_le",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 41,
+            "line_end": 43,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": null,
+            "references": [
+              {
+                "number": 4,
+                "line": 41
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "number": 3,
+            "id": "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+            "file": "New/Endgame/PrimeError.lean",
+            "line_start": 29,
+            "line_end": 29,
+            "sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+            "doc_lines": [
+              27,
+              28
+            ],
+            "references": [
+              {
+                "number": 4,
+                "line": 29
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "selector_input_tokens": [
+          230,
+          198
+        ],
+        "audit": {
+          "missing_citations": false,
+          "unknown_citations": [],
+          "words": 32,
+          "answer_verified": false
+        },
+        "score": "0100",
+        "review": "Die Dreiecksungleichung stimmt. Die behauptete Einzelschranke ist nicht die in [1] angegebene Potenz 2·exp(v)ʳ."
+      }
+    ]
+  }
+}
