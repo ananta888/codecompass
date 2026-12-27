@@ -5,6 +5,8 @@ kernel (L1), the first vertical slice (repository scan → graph index →
 ranked evidence), a stdlib MCP server, and a CLI — all standalone-runnable
 and consumable as a git submodule.
 
+[Lean proof chains, evidence cards and small-model prompts](docs/lean-context.md)
+
 ## Multilingual semantic search
 
 Use the [local MiniLM setup](docs/semantic-search.md) for CPU embeddings.
