@@ -41,6 +41,13 @@ def build_parser() -> argparse.ArgumentParser:
     query_parser.add_argument("--question", required=True, help="natural-language question")
     query_parser.add_argument("--limit", type=int, default=10, help="maximum number of results (1..50)")
     mode = query_parser.add_mutually_exclusive_group()
+    mode.add_argument("--lean-recursive", action="store_true", help="require a Lean graph certificate before recursion")
+    query_parser.add_argument(
+        "--local-qwen", metavar="URL", help="opt in to a local llama.cpp model for recursive queries"
+    )
+    query_parser.add_argument(
+        "--trust-lean-project", metavar="MODULE", help="audit a prebuilt module in the trusted parent of --repo"
+    )
     mode.add_argument("--lean-chain", action="store_true", help="emit proof-chain chat messages and citations")
     mode.add_argument("--lean-prompt", action="store_true", help="emit Lean chat messages and citations")
     query_parser.add_argument("--pretty", action="store_true")
@@ -95,6 +102,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     _emit(payload, pretty=pretty)
     if args.command == "quality":
         return 0 if payload["passed"] else 1
+    if args.command == "query" and args.lean_recursive and not (payload.get("messages") or payload.get("content")):
+        return 1
     if args.command == "index" and args.strict:
         return 0 if payload["summary"]["quality"]["passed"] else 1
     return 1 if args.command == "verify" and not args.draft and not payload["accepted"] else 0
@@ -115,6 +124,31 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
     if args.command == "query":
         service = SliceQueryService(repo_root=args.repo, index_path=args.index)
         reply = service.query(args.question, limit=args.limit)
+        if (args.local_qwen or args.trust_lean_project) and not args.lean_recursive:
+            raise ValueError("Use --lean-recursive with model or project verification options")
+        if args.lean_recursive:
+            from .lean_recursive import recursive_prompt
+
+            audit = None
+            if args.trust_lean_project:
+                from pathlib import Path
+
+                from .lean_project_check import check_project
+
+                graph = reply.get("lean_chain")
+                if not graph or reply.get("stale_sources") or reply.get("ambiguous_symbols"):
+                    raise ValueError("A fresh unambiguous Lean graph is required")
+                names = [n["name"] for n in graph["nodes"] if n["number"] in graph["order"]]
+                audit = check_project(Path(args.repo).resolve().parent, args.trust_lean_project, names, trusted=True)
+                if audit["status"] != "accepted":
+                    return dict(project_audit=audit, messages=[], warnings=["project_audit_failed"])
+            if args.local_qwen:
+                from .lean_local import run_local
+
+                result = run_local(reply, args.local_qwen)
+            else:
+                result = recursive_prompt(reply)
+            return dict(result, project_audit=audit)
         if args.lean_prompt or args.lean_chain:
             from .lean_context import prompt_bundle
 
