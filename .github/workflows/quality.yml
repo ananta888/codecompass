@@ -1,0 +1,44 @@
+name: CodeCompass quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install parser adapters
+        run: python -m pip install '.[adapters]'
+      - name: Quality contracts and frozen replay
+        run: python -m unittest tests.test_quality tests.test_core_benchmark tests.test_adapters tests.test_polyglot tests.test_incremental
+      - name: Verify the current checkout
+        run: |
+          python -m codecompass_slice index --repo . --index "$RUNNER_TEMP/live.json" --strict
+          python -m codecompass_slice quality --repo . --index "$RUNNER_TEMP/live.json" --pretty
+      - name: Evaluate ranking on the archived corpus
+        run: |
+          python - <<'PY'
+          import os
+          import zipfile
+          from pathlib import Path
+          from scripts.core_benchmark import CORPUS, CORPUS_SHA, check
+          check(CORPUS, CORPUS_SHA)
+          with zipfile.ZipFile(CORPUS) as source:
+              source.extractall(Path(os.environ["RUNNER_TEMP"]) / "corpus")
+          PY
+          python -m codecompass_slice index --repo "$RUNNER_TEMP/corpus" --index "$RUNNER_TEMP/archive.json" --strict
+          python -m codecompass_slice quality --repo "$RUNNER_TEMP/corpus" --index "$RUNNER_TEMP/archive.json" \
+            --cases reports/core-questions.tsv --baseline reports/core-baseline.json --pretty | tee "$RUNNER_TEMP/quality.json"
+        shell: bash
