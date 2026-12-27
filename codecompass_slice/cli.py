@@ -41,6 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
     query_parser.add_argument("--question", required=True, help="natural-language question")
     query_parser.add_argument("--limit", type=int, default=10, help="maximum number of results (1..50)")
     mode = query_parser.add_mutually_exclusive_group()
+    query_parser.add_argument("--multistage", action="store_true", help="draft and review claims with local Qwen")
     mode.add_argument("--lean-recursive", action="store_true", help="require a Lean graph certificate before recursion")
     query_parser.add_argument(
         "--local-qwen", metavar="URL", help="opt in to a local llama.cpp model for recursive queries"
@@ -124,6 +125,8 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
     if args.command == "query":
         service = SliceQueryService(repo_root=args.repo, index_path=args.index)
         reply = service.query(args.question, limit=args.limit)
+        if args.multistage and not args.local_qwen:
+            raise ValueError("--multistage requires --local-qwen")
         if (args.local_qwen or args.trust_lean_project) and not args.lean_recursive:
             raise ValueError("Use --lean-recursive with model or project verification options")
         if args.lean_recursive:
@@ -145,7 +148,7 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
             if args.local_qwen:
                 from .lean_local import run_local
 
-                result = run_local(reply, args.local_qwen)
+                result = run_local(reply, args.local_qwen, staged=args.multistage)
             else:
                 result = recursive_prompt(reply)
             return dict(result, project_audit=audit)

@@ -24,14 +24,14 @@ def chatml(messages):
     return prompt + "<|im_start|>assistant\n<think>\n\n</think>\n\n"
 
 
-def _request(port, messages, choices=None):
+def _request(port, messages, choices=None, *, limit=235):
     data = dict(
         prompt=chatml(messages),
         temperature=0,
         seed=42,
         cache_prompt=False,
         stop=["<|im_end|>", "<|endoftext|>"],
-        n_predict=235,
+        n_predict=limit,
     )
     if choices:
         data.update(grammar="root ::= [" + "".join(choices) + "]", n_predict=1)
@@ -49,7 +49,7 @@ def _request(port, messages, choices=None):
     return {k: payload[k] for k in ("content", "tokens_evaluated", "tokens_predicted", "stop_type")}
 
 
-def run_local(reply, server, *, depth=2, budget=5):
+def run_local(reply, server, *, depth=2, budget=5, staged=False):
     port = port_from_url(server)
     costs = []
 
@@ -61,7 +61,12 @@ def run_local(reply, server, *, depth=2, budget=5):
     bundle = recursive_prompt(reply, choose=select, depth=depth, budget=budget)
     if not bundle["messages"]:
         raise RuntimeError("No verified prompt: " + str(bundle["verification"]))
-    result = _request(port, bundle["messages"])
+    if staged:
+        from .lean_multistage import multistage
+
+        result = multistage(port, bundle, reply["question"])
+    else:
+        result = _request(port, bundle["messages"])
     return dict(
         **result,
         context=bundle["context"],
