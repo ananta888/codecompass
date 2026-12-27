@@ -69,3 +69,17 @@ L1 bis L5 öffnet das Profil in Pfad und Analyse. Die fünf Stufen steuern die A
 Stufe und Vorwissen lassen sich getrennt für Projekt, Domäne und Quellordner festlegen oder von oben übernehmen. Dateien und Sätze gehören zum Profil ihres Ordners. Ein gesetzter Wert bleibt beim Ändern der übergeordneten Ebene erhalten. Die Einstellungen und Quizstände liegen im lokalen Browserspeicher, getrennt nach Projektquelle. Wer ein Browserprofil teilt, teilt auch den Lernstand. Bei externen Anfragen werden aktive Stufe und markierte Fähigkeiten mitgesendet. Die Quizstatistik bleibt lokal.
 
 Nach dem Lean-Build prüft `python smoke_learning.py` Vererbung, Wechsel zur Analyse, Neuladen und die Auswahl simulierter Stimmen.
+
+## Fish Audio S3 Pro Free
+
+Im Pfad oder in der Analyse **Stimmen** öffnen und die Sprachausgabe ausdrücklich aktivieren. Der Chat bleibt unabhängig. Für einen persönlichen OpenRouter-Schlüssel gilt nur der aktuelle Tab. Der Browser sendet den Vorlesetext an OpenRouter und Fish Audio. Die Stimmwahl verwendet öffentliche Fish-Referenzen für [Ananta](https://fish.audio/m/a569d5af70c04cc1a8228ed3116de8a9/), [Infinity](https://fish.audio/m/88b185f908c04ebea8b6ff642c8fea82/) und [Luna](https://fish.audio/m/baec97cc8d8044099a24bddb3ddacbd3/). Die Hörprobe zeigt, ob die jeweilige Referenz aktuell beim [Gratis-Endpunkt](https://openrouter.ai/fish-audio/s3-pro:free) funktioniert. Die Verfügbarkeit ist nicht garantiert.
+
+Bei Fehler, Limit oder Zeitüberschreitung übernimmt die gewählte Browserstimme ab dem betroffenen Abschnitt. Ohne geeignete Stimme springt bei aktivem Fish die Offline-Ersatzstimme ein. Bei Schlüssel-, Limit- und Serverfehlern pausieren neue Netzversuche mindestens eine Minute. Keine kostenpflichtige Ausweichroute. Stopp bricht eine laufende Anfrage ab.
+
+### Übergabe an den Betreiber von webrtc.ananta.de
+
+1. Den Viewer mit dem bestehenden Lean-Datensatz und Adapter bauen. Beim Ausliefern auf HTTPS nur nach Einrichtung des Gateways im HTML-Kopf `<meta name="cc-speech" content="session">` ergänzen. Das aktiviert die Option „Gemeinschaftszugang nutzen“. Die statische Version funktioniert unabhängig davon mit eigenem Schlüssel.
+2. Im Gateway `POST /codecompass/api/audio/speech` mit eigener Keycloak-Serversitzung (sicheres HttpOnly-Cookie), Origin-Prüfung, Rollen, Quoten und administrativer Drosselung bereitstellen. Keine Cookies oder Browser-Header an den Anbieter durchreichen. Der Client wartet maximal 45 Sekunden. Wer einen eigenen Schlüssel verwendet, ruft OpenRouter direkt auf.
+3. Nur die Felder `input` (1 bis 1200 Zeichen), `speed` (0.7 bis 1.3), `voice` (eine der drei IDs in app/fish.ts), `model` (exakt `fish-audio/s3-pro:free`) und `response_format` (mp3) akzeptieren. Serverseitig neuen Request ausschließlich an https://openrouter.ai/api/v1/audio/speech mit dem dort verwalteten OpenRouter-Secret senden. Keine Weiterleitungen, Alternativmodelle oder Protokollierung von Text und Schlüsseln. Bei fehlendem Gratis-Angebot ablehnen.
+4. MP3 als audio/mpeg mit Cache-Control no-store zurückgeben. Fehler als HTTP 401, 403, 429 (ggf. Retry-After in Sekunden) bzw. 5xx melden. Für persönliche Schlüssel in der CSP connect-src https://openrouter.ai erlauben.
+5. Mit drei Hörproben und einer Trio-Antwort die echten Stimmen prüfen. Für den Regressionstest nach dem Build mit Playwright, Chromium und ffmpeg `python smoke_fish.py` ausführen. Er nutzt simulierte HTTP-Antworten und echte MP3-Dekodierung ohne Anbieteraufrufe.
