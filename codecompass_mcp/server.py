@@ -112,6 +112,10 @@ _TOOL_SCHEMAS: tuple[dict[str, Any], ...] = (
                 "index_path": {"type": "string", "description": "Graph index JSON artifact path."},
                 "question": {"type": "string", "description": "Natural-language question."},
                 "ncm": {"type": "string", "enum": ["auto", "original", "native"]},
+                "lean_roles": {
+                    "type": "boolean",
+                    "description": "Use isolated roles on a dedicated host-configured Qwen server.",
+                },
                 "lean_mini": {
                     "type": "boolean",
                     "description": "Run the multistage Qwen harness if configured by the host.",
@@ -286,8 +290,23 @@ def _tool_query(arguments: dict[str, Any]) -> dict[str, Any]:
     service = _build_service(arguments)
     question = _required_str(arguments, "question")
     limit = arguments.get("limit")
-    default_limit = 5 if arguments.get("lean_mini") is True else 10
+    roles = arguments.get("lean_roles", False)
+    if not isinstance(roles, bool):
+        raise ValueError("invalid_lean_roles")
+    if roles and arguments.keys() - {"repo_path", "index_path", "question", "limit", "lean_roles"}:
+        raise ValueError("lean_roles accepts only repo_path, index_path, question and limit")
+    default_limit = 5 if roles or arguments.get("lean_mini") is True else 10
     reply = service.query(question, limit=int(limit) if isinstance(limit, int) else default_limit)
+    if roles:
+        import os
+
+        from codecompass_slice.lean_role_config import read_role_config
+        from codecompass_slice.lean_roles import run_roles
+
+        server = os.environ.get("CODECOMPASS_ROLE_SERVER")
+        if not server:
+            raise ValueError("Host must configure CODECOMPASS_ROLE_SERVER for isolated roles")
+        return run_roles(reply, server, config=read_role_config(os.environ.get("CODECOMPASS_ROLE_CONFIG")))
     if arguments.get("lean_mini") is True:
         import os
 
