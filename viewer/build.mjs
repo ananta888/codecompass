@@ -1,0 +1,49 @@
+import {gzipSync} from "node:zlib";
+import {build} from 'esbuild';
+import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+execFileSync(process.execPath,['node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js','-p','tsconfig.json'],{stdio:'inherit'});
+// Blob module workers fail on opaque file origins. The pinned CPU build is classic-worker compatible.
+const localWorker={name:'offline-worker',setup(b){
+ // three-forcegraph 1.44.7 calls resetCountdown on the state instead of the engine.
+ b.onLoad({filter:/three-forcegraph\.mjs$/},args=>{
+   const code=fs.readFileSync(args.path,'utf8');
+   if(!code.includes('state.resetCountdown();'))throw Error('Recheck reheat behavior');
+   return {contents:code.replace('state.resetCountdown();','state.engine.resetCountdown(); state.engine.run();')};
+ });
+ // Forward two batch-rendering options declared by the types and the underlying Three graph.
+ b.onLoad({filter:/3d-force-graph\.mjs$/},args=>{
+   const code=fs.readFileSync(args.path,'utf8');
+   if(!code.includes("'jsonUrl', 'graphData'"))throw Error('Recheck graph wrapper');
+   return {contents:code.replace("'jsonUrl', 'graphData'","'optimizeNodeRendering', 'optimizeLinkRendering', 'jsonUrl', 'graphData'")};
+ });
+ b.onLoad({filter:/wllama\/esm\/index\.js$/},args=>{
+   const code=fs.readFileSync(args.path,'utf8');
+   const key='new Worker(workerURL, { type: "module" })';
+   if(!code.includes(key))throw Error('Recheck worker API');
+   return {contents:code.replace(key,'new Worker(workerURL)')};
+ });
+}};
+const {outputFiles}=await build({entryPoints:['.build/main.js'],plugins:[localWorker],bundle:true,minify:true,write:false,legalComments:'inline',define:{ngDevMode:'false'},target:'es2022'});
+const code=outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
+const input=JSON.parse(fs.readFileSync(process.argv[2]||'example.json','utf8'));
+const packages=JSON.parse(fs.readFileSync('package-lock.json','utf8')).packages;
+const licenses=new Set();
+for(const [dir,info] of Object.entries(packages)){
+ if(!dir||info.dev||!fs.existsSync(dir))continue;
+ for(const f of fs.readdirSync(dir).filter(n=>/^licen[cs]e(\.txt|\.md)?$/i.test(n))){
+  licenses.add(fs.readFileSync(dir+'/'+f,'utf8'));
+ }
+}
+if(fs.existsSync('../docs/lean-qwen-overlays.zip')){
+ const bundle=JSON.parse(execFileSync(process.env.PYTHON||'python3',['catalog.py'],{maxBuffer:8000000}));
+ input.qwenCatalog=bundle.keys;
+ licenses.add(bundle.notices);
+}
+input.notice=[input.notice||'',...licenses].join('\n');
+const data=JSON.stringify(input).replaceAll('<','\\u003c');
+fs.mkdirSync('dist',{recursive:true});
+fs.writeFileSync('dist/index.html',fs.readFileSync('index.html','utf8').replace('WASM_HERE',()=>gzipSync(fs.readFileSync('node_modules/@wllama/wllama/esm/wasm/wllama.wasm')).toString('base64'))
+.replace('LORA_HERE',()=>process.argv[3]?gzipSync(fs.readFileSync(process.argv[3])).toString('base64'):'')
+.replace('LABEL_HERE',()=>process.argv[3]?'CodeCompass · '+(process.argv[4]||'lokal').replace(/[^a-zA-Z0-9 .-]/g,''):'')
+.replace('DATA_HERE',()=>gzipSync(data).toString('base64')).replace('SCRIPT_HERE',()=>code));

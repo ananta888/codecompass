@@ -1,0 +1,27 @@
+{
+  "name": "codecompass-viewer",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@angular/cdk": "21.2.14",
+    "@angular/common": "21.2.25",
+    "@angular/compiler": "21.2.25",
+    "@angular/core": "21.2.25",
+    "@angular/forms": "21.2.25",
+    "@angular/platform-browser": "21.2.25",
+    "@noble/hashes": "2.0.1",
+    "@wllama/wllama": "4.1.0",
+    "3d-force-graph": "1.80.0",
+    "cytoscape": "3.33.1",
+    "rxjs": "7.8.2",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@angular/compiler-cli": "21.2.25",
+    "@types/three": "0.188.0",
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "source_ref": "Bestellungen · Demoprojekt",
+  "nodes": [
+    {"id":"client","kind":"typescript_file","name":"client.ts","domain":"Web","content":"Sendet die Bestellanfrage."},
+    {"id":"list","kind":"typescript_function","name":"listOrders","domain":"Web"},
+    {"id":"api","kind":"python_file","name":"server.py","domain":"API"},
+    {"id":"orders","kind":"python_function","name":"orders","domain":"API","content":"Verarbeitet GET /orders."},
+    {"id":"counter","kind":"symbol_node","name":"count_orders","domain":"C"}
+  ],
+  "edges": [
+    {"source":"client","target":"list","type":"contains"},
+    {"source":"list","target":"orders","type":"GET /orders"},
+    {"source":"api","target":"orders","type":"contains"},
+    {"source":"orders","target":"counter","type":"calls"}
+  ]
+}

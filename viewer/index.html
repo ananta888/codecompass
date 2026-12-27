@@ -1,0 +1,17 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CodeCompass · Projektkarte</title>
+<style>
+:root{--border:#cbd5e1;--fg:#142b40;--muted:#486077;--card-bg:#fff;--surface-soft:#f1f5f9;--input-bg:#fff;--surface-raised:#fff;--radius-control:6px;--tone-primary:#09695e;--tone-error:#af1742;--tone-info:#135698;--tone-warning:#975202;--space-sm:8px}
+*{box-sizing:border-box}body{margin:0;color:var(--fg);font:14px/1.35 system-ui,sans-serif}
+cc-map,article{display:flex;flex-direction:column;height:100dvh}main,article{flex:1;min-width:0;min-height:0}main{display:flex;gap:3px;background:#d6e0ea}article{height:auto;background:white}
+header,nav,footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 14px}
+header{background:#10233b;color:#effaff}header i{color:#62e1c4;font-size:21px}header strong{font-size:17px}header span{flex:1;color:#cadeef}
+nav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:35vw}
+header button,nav button,footer button,footer select,nav input,dialog button{border:1px solid #cbd5e1;border-radius:6px;padding:7px 10px;background:white;color:#163750;font-weight:550;cursor:pointer;max-width:100%}
+button:disabled{opacity:.5}header button{background:#223c57;border-color:#41617b;color:white}header button[aria-pressed=true],nav button:hover,footer button:hover{background:#99f6e4;color:#082f38}
+.lookup{position:relative;max-width:100%}.hits{position:absolute;z-index:99;top:100%;left:0;background:#fff;max-height:50vh;overflow:auto;width:min(380px,65vw);box-shadow:0 12px 30px #0003}.hits button{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
+dialog{max-width:min(90vw,640px);border:none;border-radius:12px}pre{white-space:pre-wrap}dialog::backdrop{background:#0f172a99}
+[role=alert]{margin:0;padding:4px 12px;color:#971c45}footer select{flex:1;min-width:130px}
+@media(max-width:850px){cc-map{min-height:100dvh;height:auto}main{flex-direction:column}article{height:80dvh;flex:none;min-height:540px}zeta-layer{min-height:540px}header,nav,footer{padding:5px;gap:4px}header span{font-size:11px}nav span{display:none}.lookup{width:100%}.lookup input{width:100%}}
+.layers{display:flex;align-items:center;gap:10px;padding:5px 12px;flex-wrap:wrap;background:#fff7e6;color:#633f2c;font-size:13px}.layers label{cursor:pointer}.layers input{accent-color:#c14e18}.layers button,nav select{padding:6px;border:1px solid #b1c6d6;border-radius:7px;cursor:pointer;background:white}.layers .sun{background:linear-gradient(115deg,#ffd26b,#ff9c52);font-weight:bold;padding:7px 14px;border:none}.hideLabels .cc-label{display:none}
+cc-chat[hidden]{display:none!important}@media(max-width:850px){cc-chat{width:100%!important}}
+</style></head><body><cc-map>Projektkarte wird geladen …</cc-map><script type="application/octet-stream" id="payload">DATA_HERE</script><script type="application/octet-stream" id="wasm">WASM_HERE</script><script type="application/octet-stream" id="adapter" data-label="LABEL_HERE">LORA_HERE</script><script>SCRIPT_HERE</script></body></html>
