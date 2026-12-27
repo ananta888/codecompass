@@ -65,12 +65,41 @@ class Access(unittest.TestCase):
                 body = dict(provider=provider,model=sorted(g.CHAT_MODELS[provider])[0],stream=False,
                             max_tokens=64,messages=[dict(role="user",content="Hallo")])
                 self.assertEqual(self.call("chat/completions",["guest"],"POST",body=body)[0],status)
-            self.assertEqual(self.call("decision",["guest"],"POST")[0],403)
-            self.assertEqual(self.call("audio/speech",["guest"],"POST")[0],403)
+            self.assertEqual(self.call("decision",["guest"],"POST")[0],503)
+            self.assertEqual(self.call("audio/speech",["guest"],"POST")[0],503)
             self.assertEqual(self.call("chat/completions",None,"POST",body=body)[0],401)
         self.assertEqual(self.provider.call_count,20)
         (g.DATA/"guest-trial.enabled").unlink()
         self.assertEqual(self.call("chat/completions",["guest"],"POST",subject="b",body=body)[0],403)
+
+    def test_new_participant_all_inference_same_budget(self):
+        claims = dict(active=True,iss=g.ISSUER,aud=[g.AUDIENCE],azp=g.CLIENT,
+                      sub='new-participant',exp=time.time()+60,resource_access={})
+        self.assertEqual(self.call('decision',['guest'],'POST')[0],403)
+        (g.DATA/'guest-trial.enabled').touch()
+        config=dict(g.DEFAULTS,chat_enabled=True,fish_enabled=True,jev_enabled=True,
+                    user_daily_microusd=200000, user_chars=40000,
+                    user_overrides={'new-participant':{'daily_microusd':200000}})
+        decision={'state':'2+3=5','question':'Stimmt das?'}
+        speech={'model':g.MODEL,'voice':next(iter(g.VOICES)),'input':'Hallo','speed':1,'response_format':'mp3'}
+        chat=dict(provider='DeepSeek',model='deepseek-flash',stream=False,max_tokens=20,messages=[dict(role='user',content='Hallo')])
+        with patch.object(g,'kc_post',return_value=claims), patch.object(g,'cfg',return_value=config), patch.object(g,'price_current'), patch.object(g,'secret',return_value='dummy'), patch.object(g,'paid_jev',return_value=({'answer':0.99},1)), patch.object(g,'fish',return_value=b'ID3fixture'):
+            roles=g.token_claim('fixture')['cc_roles']
+            self.assertEqual(roles,['guest'])
+            for path,body in [('chat/completions',chat),('decision',decision),('audio/speech',speech)]:
+                self.assertEqual(self.call(path,roles,'POST',claims['sub'],body)[0],200)
+                self.assertEqual(self.call(path,None,'POST',body=body)[0],401)
+                self.assertEqual(self.call(path,roles,'POST',claims['sub'],body,origin=False)[0],403)
+            cap=g.inference_config(claims)
+            self.assertEqual(cap['user_daily_microusd'],100000)
+            self.assertEqual(cap['user_overrides'][claims['sub']]['daily_microusd'],100000)
+            with g.db() as conn:
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM usage WHERE subject=?",(claims['sub'],)).fetchone()[0],3)
+            for path in ['admin','admin/config','admin/usage']:
+                self.assertEqual(self.call(path,roles)[0],403)
+            (g.DATA/'guest-trial.enabled').unlink()
+            for path,body in [('chat/completions',chat),('decision',decision),('audio/speech',speech)]:
+                self.assertEqual(self.call(path,roles,'POST',claims['sub'],body)[0],403)
 
     def test_participant_cap(self):
         if g.DEFAULTS["authenticated_default_user"]:

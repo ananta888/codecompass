@@ -90,6 +90,16 @@ def init():
         c.execute("CREATE INDEX IF NOT EXISTS usage_month ON usage(month)")
         c.execute("CREATE INDEX IF NOT EXISTS usage_group_idx ON usage_groups(group_id,id)")
 
+def inference_config(claims):
+    """Authenticated participant capability, independent of administrative roles."""
+    c=cfg()
+    if claims["cc_roles"]==["guest"]:
+        if not (DATA/"guest-trial.enabled").is_file():raise APIError(403,"role_denied")
+        c={**c,"user_daily_microusd":min(c["user_daily_microusd"],100000)}
+        c["user_overrides"]={k:{**v,**({"daily_microusd":min(v["daily_microusd"],100000)} if "daily_microusd" in v else {})} for k,v in c["user_overrides"].items()}
+    elif not set(claims["cc_roles"])&{"user","teacher","premium","admin"}:raise APIError(403,"role_denied")
+    return c
+
 def groups_for(claim):
     g=claim.get("groups",[])
     return sorted(set(["all-authenticated"]+[x for x in g if isinstance(x,str) and 0<len(x)<=200][:30]))
@@ -377,15 +387,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 o=c.get("user_overrides",{}).get(claims["sub"],{})
                 limits["requests"]=min(limits["requests"],o.get("requests",limits["requests"]))
                 limits["daily_microusd"]=min(limits["daily_microusd"],o.get("daily_microusd",limits["daily_microusd"]),100000 if claims["cc_roles"]==["guest"] else 200000)
-            self.reply(200,{"limits":limits,"authenticated":bool(claims),"roles":claims["cc_roles"] if claims else ["guest"],"community_enabled":c["fish_enabled"] and bool(secret("openrouter.key")),"chat_enabled":c["chat_enabled"],"guest_chat_enabled":(DATA/"guest-trial.enabled").is_file(),"jev_enabled":c["jev_enabled"],"factor":c["factor"]});return
+            self.reply(200,{"limits":limits,"authenticated":bool(claims),"roles":claims["cc_roles"] if claims else ["guest"],"community_enabled":c["fish_enabled"] and bool(secret("openrouter.key")),"chat_enabled":c["chat_enabled"],"guest_chat_enabled":(DATA/"guest-trial.enabled").is_file(),"guest_inference_enabled":(DATA/"guest-trial.enabled").is_file(),"jev_enabled":c["jev_enabled"],"factor":c["factor"]});return
         if method=="POST" and path==PREFIX+"/auth/logout":
             self.require_origin();sid=cookie_value(self.headers.get("Cookie"),"cc_session")
             with LOCK:SESSIONS.pop(sid,None)
             self.reply(200,{"ok":True},headers=[("Set-Cookie",cookie("cc_session","",PREFIX+"/",0))]);return
         if method=="POST" and path==PREFIX+"/audio/speech":
             self.require_origin();claims=self.session()
-            if not set(claims["cc_roles"])&{"user","teacher","premium","admin"}:raise APIError(403,"role_denied")
-            c=cfg()
+            c=inference_config(claims)
             if not c["fish_enabled"] or not secret("openrouter.key"):raise APIError(503,"community_disabled")
             body=speech_body(self.body());rid=reserve(claims["sub"],groups_for(claims),len(body["input"].encode()),0,"fish_free",c)
             start=time.monotonic()
@@ -397,11 +406,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         if method=="POST" and path in (PREFIX+"/chat/completions",PREFIX+"/decision"):
             self.require_origin();claims=self.session()
-            guest=claims["cc_roles"]==["guest"]
-            if guest:
-                if path!=PREFIX+"/chat/completions" or not (DATA/"guest-trial.enabled").is_file():raise APIError(403,"role_denied")
-            elif not set(claims["cc_roles"])&{"user","teacher","premium","admin"}:raise APIError(403,"role_denied")
-            c=cfg()
+            c=inference_config(claims)
             if path.endswith("/decision"):
                 price_current()
                 if not c["jev_enabled"]:raise APIError(503,"jev_disabled")
@@ -412,9 +417,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 provider,body,size,cost=chat_body(self.body())
                 if body["model"] not in FREE_CHAT_MODELS:price_current()
                 fn=lambda:paid_chat(provider,body)
-            if guest:
-                c={**c,"user_daily_microusd":min(c["user_daily_microusd"],100000)}
-                c["user_overrides"]={k:{**v,**({"daily_microusd":min(v["daily_microusd"],100000)} if "daily_microusd" in v else {})} for k,v in c["user_overrides"].items()}
             rid=reserve(claims["sub"],groups_for(claims),size,cost,provider,c);start=time.monotonic()
             try:
                 reply,actual=fn();record_usage(rid,actual)
