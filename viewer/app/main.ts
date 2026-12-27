@@ -19,9 +19,28 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 <button (click)="prefs.close()" aria-label="Fertig">Fertig</button></div>
 @if(settingsVoice){
 <h2>Wer spricht?</h2>
+<section style="background:#fff1c8">
+<b>Fish Audio · S3 Pro Free</b>
+<p>Für alle drei Figuren. Vorlesetext und Hörproben gehen über OpenRouter an Fish Audio. Nur das Gratis-Modell, keine kostenpflichtige Umschaltung.</p>
+@if(voice.online()){
+@if(voice.fish.shared){<button (click)="voice.disconnect()">Gemeinschaftsstimme deaktivieren</button>}
+@else{<button (click)="voice.disconnect()">Fish deaktivieren und Schlüssel löschen</button>}
+}@else{
+@if(voice.fish.sharedAvailable){
+<button (click)="voice.community()">Gemeinschaftszugang nutzen</button>
+<small>Über den angemeldeten Serverzugang. Je nach Kontingent mit Wartezeit.</small>}
+<label>OpenRouter-Schlüssel für Sprache
+<input #key48 type="password" aria-label="OpenRouter-Sprachschlüssel" autocomplete="off" spellcheck="false" style="width:100%;font-size:16px;padding:8px;margin:6px 0" placeholder="sk-or-…" (keydown.enter)="voice.connect(key48)"></label>
+<button (click)="voice.connect(key48)">Fish für diesen Tab aktivieren</button>}
+<small>Separat vom Chat, nur im Arbeitsspeicher. Bei Limit oder Fehler liest die gewählte Browserstimme weiter. Fehlt sie, nutzen wir die Offline-Ersatzstimme.</small>
+@if(voice.pending()){<p role="status">Fish Audio lädt …</p>}
+@if(voice.error()){<p role="status">{{voice.error()}}</p>}
+</section>
 <p>Automatisch bevorzugt lokale Stimmen mit Qualitätsangaben wie „Premium“. Bei „Online“ erhält der Sprachdienst den vorgelesenen Text.</p>
 @for(name of names;track name;let i=$index){
 <section><b>{{name}}</b>
+<small>Fish · {{voice.fishVoices[i][0]}}</small>
+@if(voice.online()){<small>Bei Ausfall</small>}
 <select [attr.aria-label]="'Stimme '+name" #v [value]="voice.prefs[i].id" (change)="voice.set(i,v.value,voice.prefs[i].rate)">
 <option value="">Automatisch · {{localName()}}</option>
 @for(item of voice.voices();track $index){
@@ -31,7 +50,6 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 <div class="rate46"><label>Tempo {{voice.prefs[i].rate}}×<input type="range" min="0.7" max="1.3" step="0.05" [attr.aria-label]="'Tempo '+name" [value]="voice.prefs[i].rate" (input)="voice.set(i,v.value,+$any($event.target).value)"></label>
 <button (click)="voice.say(samples[i],i)" [attr.aria-label]="'Hörprobe '+name">▷ Hörprobe</button></div></section>}
 @if(voice.enabled()){<button (click)="voice.stop()">■ Stopp</button>}
-@if(voice.error()){<p role="status">{{voice.error()}}</p>}
 }@else{
 <h2>{{editPath.at(-1)||'Alle Domänen'}}</h2>
 <div class="scopes46">
@@ -200,7 +218,9 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
  @if(selected.content){<p class="explain">{{selected.content}}</p>}
  }
  @if(mode==='guide'&&guide.leaf){<button class="continue" (click)="nextLeaf()">{{guide.leaf===guide.here.children.at(-1)?'Zur Dateiliste':'Nächster Eintrag →'}}</button>}
- <cc-chat #agent [learning]="learn.prompt(scope())" [inspect]="mode==='analysis'" [refs]="mode==='analysis'?ins.refs:[]" (inspectTopic)="analysis($event)" (suggest)="ins.suggest($event)" (readAloud)="voice.say($event)" (roleSelected)="syncRole($event)" [catalog]="catalog" [hidden]="!chat&&mode!=='guide'&&mode!=='analysis'" [node]="mode==='analysis'?ins.context:viewer.state.selectedNode()" [extra]="mode==='analysis'?ins.evidence:[]"/>
+ @if(voice.pending()){<small role="status">Fish Audio lädt …</small>}
+ @if(voice.enabled()&&mode!=='guide'&&mode!=='analysis'){<button (click)="voice.stop()">■ Stopp</button>}
+ <cc-chat #agent [learning]="learn.prompt(scope())" [inspect]="mode==='analysis'" [refs]="mode==='analysis'?ins.refs:[]" (inspectTopic)="analysis($event)" (suggest)="ins.suggest($event)" (readAloud)="voice.turns($event)" (roleSelected)="syncRole($event)" [catalog]="catalog" [hidden]="!chat&&mode!=='guide'&&mode!=='analysis'" [node]="mode==='analysis'?ins.context:viewer.state.selectedNode()" [extra]="mode==='analysis'?ins.evidence:[]"/>
 </div>
 </app-graph-viewer>
 @if(viewer.state.selectedNode(); as n){
@@ -357,7 +377,7 @@ class MapApp{
   if(this.agent.role!==role)void this.agent.change(role);
   if(this.mode==='guide'&&this.voice.enabled())this.repeat()
  }
- @HostListener('window:pagehide') quit(){this.voice.stop()}
+ @HostListener('window:pagehide') quit(){this.voice.disconnect()}
  preview(i:number){
   if(i<0||i>=this.guide.visible.length)return;
   const start=Math.floor(i/this.guide.batch)*this.guide.batch;
