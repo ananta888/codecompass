@@ -19,6 +19,7 @@ from ananta_codecompass.ranking import RankingCandidate, RankingInput, SourceRan
 from ananta_codecompass.ranking.contracts import RankedCandidate
 
 from .evidence import extract_snippet, read_excerpt
+from .lean_evidence import evidence
 from .manifest import language_for_path
 
 QUERY_RESULT_SCHEMA = "codecompass.slice.query_result.v1"
@@ -94,6 +95,7 @@ class SliceQueryService:
             "profile_id": ranking.profile_id,
             "repository_revision": ranking.repository_revision,
             "results": results,
+            "lean_evidence": evidence(self._repo_root,self._store,normalized,bounded_limit),
             "warnings": [],
             "diagnostics": {
                 "bounded": True,

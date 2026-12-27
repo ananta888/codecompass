@@ -108,7 +108,13 @@ def lean_records(sources: dict[str, str]) -> list[dict[str, Any]]:
             elif _BOUNDARY.match(text):
                 current = None
             if current:
-                current.tokens.update(_TOKEN.findall(text))
+                for token in _TOKEN.findall(text):
+                    current.tokens.add(token)
+                    # In D.some_lemma.elim, the proof is an intermediate field.
+                    fields = token.split(".")
+                    for i, field_name in enumerate(fields[1:-1], 1):
+                        if len(field_name) >= 5:
+                            current.tokens.add(".".join(fields[:i+1]))
         for target in sorted(imports[path]):
             records.append(_graph_edge_record(file_node_id(path), file_node_id(target),
                                               "imports", 1.0))

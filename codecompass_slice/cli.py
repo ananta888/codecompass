@@ -20,6 +20,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="codecompass-slice", description="CodeCompass vertical slice CLI")
     subcommands = parser.add_subparsers(dest="command", required=True)
 
+    from .verify import add_arguments
+    add_arguments(subcommands.add_parser("verify", help="check a restricted integer function against a contract"))
+
     index_parser = subcommands.add_parser("index", help="build the graph index for a repository")
     _add_repository_arguments(index_parser)
     index_parser.add_argument("--pretty", action="store_true", help="pretty-print the JSON result")
@@ -77,10 +80,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     if payload is None:
         return 0
     _emit(payload, pretty=pretty)
-    return 0
+    return 1 if args.command == "verify" and not args.draft and not payload["accepted"] else 0
 
 
 def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
+    if args.command == "verify":
+        from .verify import execute
+        return execute(args)
     if args.command == "index":
         result = RepositoryIndexer(repo_root=args.repo, index_path=args.index).index()
         return result.as_payload()
