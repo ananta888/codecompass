@@ -222,3 +222,27 @@ a572b7ea31991f4277d8260f9b50a17302c1b0a98475edb3d33fd7775f4eb941.
 R15 API, Keycloak and Meet IDs and data unchanged. Rollback uses
 codecompass-sso-web:20261227-r15 and existing R15 API, web-only controlled
 compose upgrade. No database changes.
+
+### R17 Pair browser agents (2026-12-27)
+
+Viewer-only R17 image codecompass-pair:20261227-r17 (e7d56ed10542),
+public HTML SHA256
+110c3275e61cabbe0e558523a8ff8fc6aaabc2adf29f23c74446b802d0e9e684.
+API R15/Keycloak/Meet backend unchanged; rollback to R16 web.
+Existing Meet R1e's explicit two-person authenticated encrypted membership
+links the local viewer, not a Hub ticket. Consent, no model selection
+unless explicit, local load button, bounded request/answer/nonce, visible
+reported execution timing, manual generate and approve, no paid replacement.
+Separate device acceptance remains open; same-machine Chromium + Firefox
+transport and real receiver-side Qwen .6B tested locally, requester model
+not loaded. Simple arithmetic correct 56.023 s, integral quality failed;
+do not infer mathematical accuracy or speedup. See viewer/MEET.md.
+
+R17b web-only CSP correction: actual public Firefox authenticated agent Pair
+transport was established, but WASM blob fetch returned a network error
+under the deployed R17 policy. Permit only blob: additionally in
+connect-src (existing worker-src blob: and exact provider hosts retained).
+Image codecompass-pair:20261227-r17b (a08f4b122a94), same HTML SHA as R17,
+same API/Keycloak/Meet backend, public new CSP and health verified.
+Public browser-local model rerun in progress; no quality or physical-device
+claim from the failed first public attempt.

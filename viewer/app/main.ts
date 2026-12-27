@@ -329,6 +329,7 @@ class MapApp{
  lab=signal<{key:string,topic:string,source?:LabSource}|null>(null);labMeasurement=signal('');
  labKey(){return this.mode+':'+(this.mode==='analysis'?this.ins.topic?.node_id:this.mode==='guide'?this.guide.selected.node.node_id:this.viewer?.state.selectedNode()?.id||'')}
  activeLab(){const l=this.lab();return l?.key===this.labKey()?l:null}
+ @HostListener('window:codecompass-meet-attached') showPairLab(){this.chat=true;this.discuss=true}
  closeLab(){this.voice.stop();this.lab.set(null);this.labMeasurement.set('')}
  openLab(topic:LabTopic){this.voice.stop();this.labMeasurement.set('');this.lab.set({key:this.labKey(),topic:(typeof topic==='string'?topic:topic.title).slice(0,200),source:typeof topic==='string'?undefined:topic});this.discuss=true;this.chat=true;requestAnimationFrame(()=>document.querySelector('cc-function-lab')?.scrollIntoView({block:'start'}))}
  studyFeedback(){const r=this.studyResult();return r&&r.id===this.ins.topic?.node_id&&r.level===this.level()?r.text:''}

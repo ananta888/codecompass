@@ -164,23 +164,27 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 @if(!provider && !busy() && !ready()){<p>{{cfg.model==='dory' ? 'Bitte Dory verbinden.' : cfg.model==='qwen' && file ? 'Bitte Adapterdatei wählen oder LoRA wechseln.' : 'Bitte die heruntergeladene GGUF-Datei für '+modelName()+' auswählen.'}}</p>}
 @if(meet.peer()){
 <fieldset class="remote"><legend>Meet · {{meet.peer()}}</legend>
+@if(meet.pairMode()){<button [disabled]="busy()" (click)="preparePairModel()">Browser-Modell einrichten</button><small>Lokales Modell: {{!provider&&ready()?modelName()+(engine?' · geladen':' · Datei gewählt'):'noch nicht eingerichtet'}}</small>
+@if(!provider&&ready()&&!engine){<button [disabled]="busy()" (click)="warmPairModel()">Browser-Modell laden</button>}}
 @if(!meet.enabled()){
 <small>Teile einzelne Aufgaben mit diesem Gerät. Nur eingegebene Texte und bestätigte Antworten verlassen den Browser. Die Berechnung braucht Strom.</small>
-<button (click)="meet.enabled.set(true)">Zusammenarbeit erlauben</button>
+<button (click)="meet.enable()">Zusammenarbeit erlauben</button>
 }@else{
 <button (click)="meet.disable()">Freigabe beenden</button>
+@if(meet.pairMode()&&!meet.participating()){<small>Warte auf die ausdrückliche Freigabe des anderen Pair-Geräts.</small>}
 @if(meet.offer();as job){
 <small>{{job.id==='local'?'Eigene Prüfung':'Andere Person fragt · ungeprüft'}}</small><output>{{job.text}}</output>
-<button [disabled]="busy()||!!provider||!ready()||cfg.model==='dory'" (click)="meet.compute()">Mit {{cfg.name}} lokal bearbeiten</button>
+<button [disabled]="busy()||!!provider||!ready()||cfg.model==='dory'||!meet.participating()" (click)="meet.compute()">Mit {{cfg.name}} lokal bearbeiten</button>
 @if(!ready()||provider){<small>Browser-Qwen auswählen und eine Modelldatei laden.</small>}
-@if(meet.draft()){<output>{{meet.draft()}}</output><button (click)="meet.reply()">{{job.id==='local'?'Rückmeldung als Folgefrage senden':'Antwort freigeben'}}</button>}
+@if(meet.draft()){<output>{{meet.draft()}}</output><button [disabled]="meet.sending()" (click)="meet.reply()">{{job.id==='local'?'Rückmeldung als Folgefrage senden':'Antwort freigeben'}}</button>}
 }
 @if(meet.waiting()||meet.offer()){<button (click)="meet.stop()">Auftrag abbrechen</button>}
 @else{
 @if(meet.response()){<output class="received">{{meet.response()}}</output>
+@if(meet.execution();as execution){<small>Ausführung laut Pair-Gerät: {{execution.model}} · Browser-Qwen · {{execution.warm?'bereits geladen':'Kaltstart'}} · {{execution.elapsedMs}} ms</small>}
 <button [disabled]="busy()||!!provider||!ready()||cfg.model==='dory'" (click)="meet.review()">Vom eigenen Agenten prüfen lassen</button>}
 <textarea #roomText aria-label="Meet-Aufgabe" maxlength="700" placeholder="Nur öffentliche Inhalte teilen"></textarea>
-<button (click)="meet.ask(roomText.value)">Aufgabe senden</button>
+<button [disabled]="!meet.participating()||meet.sending()" (click)="meet.ask(roomText.value)">Aufgabe senden</button>
 }
 <small>{{meet.note()}}</small>}
 </fieldset>}
@@ -244,6 +248,14 @@ export class Chat implements OnDestroy{
   if(!this.provider)return 'Browser · '+this.modelName()+(this.ready()?' · bereit':' · Modelldatei fehlt');
   return (this.routeName()==='free'?'Gratis':this.remote?.shared?'Budget':'Eigener Schlüssel')+' · '+this.provider+' · '+(this.remoteModel||'Modell wählen');
  }
+ async warmPairModel(){
+  if(this.provider||!this.ready()||this.busy()||this.cfg.model==='dory')return;
+  this.busy.set(true);
+  try{await this.ensureQwen();this.status.set('Browser-Modell geladen · bereit')}
+  catch(e){this.status.set('Browser-Modell konnte nicht geladen werden: '+String(e))}
+  finally{this.busy.set(false);this.cd.markForCheck()}
+ }
+ async preparePairModel(){if(this.provider)await this.selectRoute('browser');this.advanced=true;this.analysisVisible=false;this.openSettings();this.cd.markForCheck()}
  openSettings(){const d=this.aiSettings?.nativeElement;if(d&&!d.open)d.showModal()}
  async selectRoute(route:string){
   if(this.busy())return;
@@ -535,23 +547,24 @@ export class Chat implements OnDestroy{
  }
  readonly meet=new MeetAgent(async(text,signal)=>{
   if(!this.ready()||this.provider||this.busy()||this.cfg.model==='dory')throw Error('offline');
+  const started=performance.now(),warm=!!this.engine,model=this.modelName();
   this.busy.set(true);
   try{
    await this.ensureQwen();
    if(signal.aborted||!this.engine)return '';
    const engine=this.engine;
    this.status.set('Meet · Berechnung auf diesem Gerät');
-   const prompt='<|im_start|>system\n'+this.cfg.task+' Nur ein Satz auf Deutsch. Keine Werkzeuge.<|im_end|>\n<|im_start|>user\n'+text.replaceAll('<|','‹|')+'<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n';
+   const prompt='<|im_start|>system\n'+'Du bist '+this.cfg.name+'. Beantworte die Frage direkt auf Deutsch in einem kurzen Satz. Gib die Lösung, keine Aufgabenliste oder Wiederholung. Keine Werkzeuge.<|im_end|>\n<|im_start|>user\n'+text.replaceAll('<|','‹|')+'<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n';
    const stream=await engine.createCompletion({prompt,stream:true,max_tokens:64,temperature:0,abortSignal:signal,stop:['<|im_end|>']});
    let out='';
    for await(const part of stream){if(signal.aborted)break;out+=part.choices[0]?.text??''}
-   return out;
+   return {text:out,execution:{backend:'browser-qwen' as const,model,warm,elapsedMs:Math.round(performance.now()-started)}};
   }finally{this.busy.set(false);this.status.set('Meet · Berechnung beendet')}
  });
  @HostListener('window:codecompass-meet',['$event'])
  connectMeet(event:Event){
   const link=(event as CustomEvent<RoomLink>).detail;
-  if(link?.ticket&&typeof link.authorized==='function')this.meet.attach(link)
+  if(link&&('ticket' in link||'membership' in link)&&typeof link.authorized==='function'&&this.meet.attach(link)){requestAnimationFrame(()=>document.querySelector('cc-chat .remote')?.scrollIntoView({block:'start'}));window.dispatchEvent(new CustomEvent('codecompass-meet-attached'))}
  }
  @HostListener('window:pagehide') leaveMeet(){this.meet.close()}
  ngOnDestroy(){this.meet.close();this.clearKey();this.cancel?.abort();void this.engine?.exit()}

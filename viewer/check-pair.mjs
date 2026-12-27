@@ -1,0 +1,38 @@
+import {build} from 'esbuild';
+import assert from 'node:assert/strict';
+globalThis.window=globalThis;
+const r=await build({entryPoints:['app/meet.ts'],bundle:true,format:'esm',write:false});
+const {MeetAgent}=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].contents).toString('base64'));
+const delay=(ms=0)=>new Promise(r=>setTimeout(r,ms));
+const idA='1234567890abcdef',idB='abcdef1234567890';
+let cbA,cbB,wireA=[],wireB=[],rejectA=false,calls=0,resolveLate;
+const ca=new AbortController(),cb=new AbortController();
+const expiry=Date.now()+60000;
+const a=new MeetAgent(async()=>{throw Error('requester must not compute')});
+const b=new MeetAgent(async text=>{calls++;if(text==='late')return new Promise(r=>resolveLate=r);
+ return {text:'−2',execution:{backend:'browser-qwen',model:'synthetic test only',warm:true,elapsedMs:1}}});
+const link=(own,other,ctl,send,read)=>({room:'pair-test',membership:{validation:'meet-overlay-membership-v1',localPeerId:own,remotePeerId:other,membershipEpoch:2,routeEpoch:3,expiresAtMs:expiry},data:{bufferedAmount:0,sendOpaque:send},receive:read,revoked:ctl.signal,authorized:()=>!ctl.signal.aborted});
+a.attach(link(idA,idB,ca,async bytes=>{wireA.push(bytes);if(rejectA)return false;await delay();cbB?.(bytes);return true},f=>{cbA=f;return()=>cbA=undefined}));
+b.attach(link(idB,idA,cb,async bytes=>{wireB.push(bytes);await delay();cbA?.(bytes);return true},f=>{cbB=f;return()=>cbB=undefined}));
+try{
+ a.enable();await delay(30);assert.equal(a.participating(),false);
+ await a.ask('must be blocked');assert.equal(b.offer(),null);assert.equal(calls,0);
+ b.enable();await delay(50);assert.equal(a.participating(),true);assert.equal(b.participating(),true);
+ rejectA=true;await a.ask('unreachable');assert.equal(a.waiting(),'');assert.match(a.note(),/fehlgeschlagen/);assert.equal(b.offer(),null);rejectA=false;
+ await a.ask('integral swap');await delay(20);assert.equal(b.offer().text,'integral swap');assert.equal(calls,0);
+ await b.compute();assert.equal(calls,1);assert.equal(b.draft(),'−2');assert.equal(a.response(),'');
+ await b.reply();await delay(20);assert.equal(a.response(),'−2');assert.equal(a.execution().backend,'browser-qwen');
+ const stale=wireB.find(x=>JSON.parse(new TextDecoder().decode(x)).type==='answer');
+ await delay(1050);
+ await a.ask('late');await delay(20);const computing=b.compute();
+ await delay(10);assert.equal(calls,2);
+ b.disable();await delay(50);assert.equal(a.participating(),false);assert.equal(a.waiting(),'');assert.equal(a.response(),'');
+ resolveLate({text:'must not appear',execution:{backend:'browser-qwen',model:'synthetic',warm:true,elapsedMs:1}});await computing;
+ assert.equal(b.draft(),'');cbA(stale);assert.equal(a.response(),'');
+ b.enable();await delay(50);assert.equal(a.participating(),true);
+ cbA(stale);assert.equal(a.response(),'');
+ const oldAsk=wireA.find(x=>JSON.parse(new TextDecoder().decode(x)).type==='ask');
+ cbB(oldAsk);assert.equal(b.offer(),null);
+ ca.abort();assert.equal(a.peer(),'');assert.equal(a.enabled(),false);
+ console.log('Pair consent, no automatic inference, failed transport, explicit approval, opt-out, stale answer and revoke PASS (synthetic inference fixture)');
+}finally{a.close();b.close()}
