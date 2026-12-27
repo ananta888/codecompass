@@ -1,5 +1,7 @@
 import {gzipSync} from "node:zlib";
 import {build} from 'esbuild';
+import {transformAsync} from '@babel/core';
+import angularLinker from '@angular/compiler-cli/linker/babel';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 execFileSync(process.execPath,['node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js','-p','tsconfig.json'],{stdio:'inherit'});
@@ -24,7 +26,15 @@ const localWorker={name:'offline-worker',setup(b){
    return {contents:code.replace(key,'new Worker(workerURL)')};
  });
 }};
-const {outputFiles}=await build({entryPoints:['.build/main.js'],plugins:[localWorker],bundle:true,minify:true,write:false,legalComments:'inline',define:{ngDevMode:'false'},target:'es2022'});
+const linkAngular={name:'angular-aot-linker',setup(b){
+ b.onLoad({filter:/node_modules\/@angular\/.*\.m?js$/},async args=>{
+  const code=fs.readFileSync(args.path,'utf8');
+  if(!code.includes('ɵɵngDeclare'))return;
+  const result=await transformAsync(code,{filename:args.path,plugins:[angularLinker],configFile:false,babelrc:false,sourceMaps:false});
+  return {contents:result.code,loader:'js'};
+ });
+}};
+const {outputFiles}=await build({entryPoints:['.build/main.js'],plugins:[localWorker,linkAngular],bundle:true,minify:true,write:false,legalComments:'inline',define:{ngDevMode:'false'},target:'es2022'});
 const code=outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
 const input=JSON.parse(fs.readFileSync(process.argv[2]||'example.json','utf8'));
 const packages=JSON.parse(fs.readFileSync('package-lock.json','utf8')).packages;

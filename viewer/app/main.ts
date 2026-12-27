@@ -1,4 +1,4 @@
-import '@angular/compiler';
+import {depthKey,depthLesson} from './guided-depth';
 import {Inspector} from './inspect';
 import {Learning} from './learning';
 import {lesson} from './activities';
@@ -27,7 +27,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 @else{<button (click)="voice.disconnect()">Fish deaktivieren und Schlüssel löschen</button>}
 }@else{
 @if(voice.fish.sharedAvailable){
-<a href="/codecompass/api/auth/login">Mit Ananta-Konto anmelden</a><button (click)="voice.community()">Gemeinschaftszugang nutzen</button>
+<a href="/codecompass/api/auth/login">Mit Ananta-Konto anmelden</a> <a href="/codecompass/api/admin">Administration</a><button (click)="voice.community()">Gemeinschaftszugang nutzen</button>
 <small>Gemeinschaft standardmäßig 5× gebremst und limitiert; eigene Schlüssel ohne künstliche Wartezeit. Nur Gratis-Fish.</small>}
 <label>OpenRouter-Schlüssel für Sprache
 <input #key48 type="password" aria-label="OpenRouter-Sprachschlüssel" autocomplete="off" spellcheck="false" style="width:100%;font-size:16px;padding:8px;margin:6px 0" placeholder="sk-or-…" (keydown.enter)="voice.connect(key48)"></label>
@@ -52,6 +52,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 @if(voice.enabled()){<button (click)="voice.stop()">■ Stopp</button>}
 }@else{
 <h2>{{editPath.at(-1)||'Alle Domänen'}}</h2>
+@if(hosted){<section><b>Lernprofil · Konto</b><a href="/codecompass/api/auth/login">Anmelden</a><button (click)="learn.storeRemote()">Auf Server speichern</button><button (click)="learn.loadRemote()">Vom Server laden</button><p aria-live="polite">{{learn.remoteStatus()}}</p><small>Nur Lernstufen, Fähigkeiten und Quizfortschritt; keine Schlüssel oder Chat-Inhalte.</small></section>}
 <div class="scopes46">
 @for(part of scopeNames();track $index;let j=$index){
 <button (click)="editDepth=j" [attr.aria-pressed]="editDepth===j">{{part}}</button>}
@@ -166,7 +167,20 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 <small>{{ins.context.domainId}} · {{ins.topic.node_type}} · {{ins.context.file}}</small>
 <h2>{{ins.context.label}}</h2>
 <p>{{ins.context.content}}</p>
-@if(ins.topic.attributes['Lean']){<details open><summary>Lean-Quelltext</summary><pre>{{ins.topic.attributes['Lean']}}</pre></details>}
+<section class="refs40" style="background:#fff1c8;border:1px solid #e8dfd6;border-radius:12px">
+ <b>Verstehen statt nur Quelltext · L{{level()+1}}</b>
+ @if(ins.topic.node_id===depthKey){
+ <p>{{depthLesson(level()).intro}}</p>
+ @for(step of depthLesson(level()).steps;track step.actor){<details><summary>{{step.actor}} · Lernschritt</summary><p>{{step.text}}</p><button (click)="voice.say(step.text,['Ananta','Infinity','Luna'].indexOf(step.actor))">▷ Anhören</button></details>}
+ <details><summary>Luna · Verständnisfrage</summary><p>{{depthLesson(level()).question}}</p>
+ @for(ans of depthLesson(level()).answers;track ans;let j=$index){<button (click)="depthAnswer(j)">{{ans}}</button>}
+ <p aria-live="polite">{{depthFeedback()}}</p></details>
+ <small>Quelltextgestützte Lernhilfe; keine zusätzliche formale Lean-Verifikation.</small>
+ }@else{<p>Was behauptet der Eintrag? Welche Voraussetzungen sind nötig? Wie führen die Verweise zum Ergebnis? Wähle eine Figur für eine Erklärung passend zu deinem Lernniveau.</p>}
+ <button (click)="explainAgent(0)">Ananta · Beweisschritte</button><button (click)="explainAgent(1)">Infinity · Beispiel</button><button (click)="explainAgent(3)">Luna · Prüfung</button>
+ @if(atlas.nodes.has(ins.topic.node_id)){<button (click)="viewIn3d(ins.topic.node_id)">Diesen Eintrag in 3D öffnen ↗</button>}
+ </section>
+@if(ins.topic.attributes['Lean']){<details><summary>Lean-Quelltext</summary><pre>{{ins.topic.attributes['Lean']}}</pre></details>}
 <div class="tools40"><strong>CodeCompass</strong><select aria-label="Analysewerkzeug" [value]="ins.filter" (change)="ins.filter=$any($event.target).value;ins.search(ins.query)">
 <option value="all">Verknüpfungen</option>
 <option value="→">Ausgehend →</option>
@@ -179,7 +193,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 @for(hit of ins.results.slice(0,ins.count);track $index){
 <div class="hit40">
 <button (click)="ins.open(hit.item.node_id)"><small>{{hit.relation}} · {{hit.item.attributes['file']}}</small>{{hit.item.attributes['name']}}</button>
-<button [disabled]="!ins.chosen.includes(hit.item)&&ins.chosen.length>=3" (click)="ins.toggle(hit.item)" [attr.aria-pressed]="ins.chosen.includes(hit.item)">{{ins.chosen.includes(hit.item)?'✓ Beleg':'+ Beleg'}}</button>
+<button (click)="viewIn3d(hit.item.node_id)" aria-label="Verweis in 3D öffnen">3D ↗</button><button [disabled]="!ins.chosen.includes(hit.item)&&ins.chosen.length>=3" (click)="ins.toggle(hit.item)" [attr.aria-pressed]="ins.chosen.includes(hit.item)">{{ins.chosen.includes(hit.item)?'✓ Beleg':'+ Beleg'}}</button>
 </div>}
 @if(ins.count<ins.results.length){<button (click)="ins.count+=10">Weitere anzeigen ↓</button>}
 <p>Die Verweise stammen aus dem Index. Eine Verbindung allein bestätigt keinen Beweis.</p>
@@ -276,6 +290,7 @@ class MapApp{
  }
  @ViewChild(Chat) agent!:Chat;
  names=['Ananta','Infinity','Luna'];images:string[]=(initial as any).trio;
+ readonly hosted=document.querySelector('meta[name="cc-hosted"]')!==null;
  learn=new Learning(this.atlas.raw.source_ref);
  settingsVoice=false;editPath:string[]=[];editDepth=0;
  samples=['Ich bin Ananta. Gehen wir den Beweis gemeinsam durch.','Ich bin Infinity. Stell dir vor, du faltest ein Blatt genau in der Mitte.','Ich bin Luna. Wie weit ist null Komma drei von der Mitte entfernt?'];
@@ -300,6 +315,10 @@ class MapApp{
  pins:Branch[]=[];offset=0;focus=0;
  guide=new Guide(this.atlas);
  ins=new Inspector(this.atlas,this.guide);
+ depthKey=depthKey;depthLesson=depthLesson;depthFeedback=signal('');
+ depthAnswer(j:number){this.learn.attempt(this.scope(),j===0);this.depthFeedback.set((j===0?'Richtig! ':'Noch einmal: ')+depthLesson(this.level()).feedback)}
+ viewIn3d(id:string){if(this.atlas.nodes.has(id)){this.mode='map';this.chat=true;this.discuss=false;this.go(id)}}
+ explainAgent(role:number){this.discuss=true;this.chat=true;this.agent.prepareExplanation(role)}
  copied=signal(false);
  async copyTopic(){try{await navigator.clipboard.writeText(this.ins.link);this.copied.set(true);setTimeout(()=>this.copied.set(false),1600)}catch{window.prompt('Direktlink',this.ins.link)}}
  analysis(id?:string){
@@ -307,7 +326,7 @@ class MapApp{
   const domain=this.guide.root.children.find(x=>x.node.attributes['name']===previous?.label);
   const target=id||(this.mode==='guide'?this.guide.selected.node.node_id:this.mode==='analysis'?this.ins.topic?.node_id:
     (this.current[0]==='domains'&&domain?domain.node.node_id:previous?.id))||(this.atlas.nodes.has(start)?start:this.guide.root.node.node_id);
-  this.voice.stop();this.discuss=false;this.mode='analysis';this.ins.open(target);
+  this.voice.stop();this.discuss=false;this.mode='analysis';this.ins.open(target);this.depthFeedback.set('');
   if(!this.agent.busy())this.companion(this.pet);
   window.scrollTo(0,0)
  }
@@ -344,7 +363,8 @@ class MapApp{
   if(!g.path.length)return 'Zieh an der Fläche. Tippe auf eine Zahl oder wähle eine Domäne aus der Liste. Die gelben Punkte zeigen Nullstellen.';
   if(g.leaf){
    const text=String(a['content']||'').trim();
-   if(a['Karte'])return text;
+   if(g.leaf.node.node_id===depthKey)return depthLesson(this.level()).intro;
+    if(a['Karte'])return text;
    return 'Hier siehst du '+(g.leaf.node.node_type==='def'?'eine Definition':'einen Quelltexteintrag')+' aus '+a['file']+'. Schau dir den Originaltext an. Eine einfache Lernkarte fehlt hier noch.'
   }
   const n=g.here.children.length;

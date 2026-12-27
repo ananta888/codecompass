@@ -1,3 +1,4 @@
+import {signal} from '@angular/core';
 import type {Node} from './atlas';
 export const levels=['Einstieg','Grundlagen','Fortgeschritten I','Fortgeschritten II','Profi'];
 const goals=[
@@ -15,6 +16,7 @@ export class Learning {
  private entries=new Map<string,Entry>();
  private key:string;
  temporary=false;
+ remoteStatus=signal('');
  constructor(project:string){
   this.key='cc.learn.1:'+project;
   try{
@@ -28,6 +30,33 @@ export class Learning {
     this.entries.set(key,e)
    }
   }catch{this.temporary=true}
+ }
+ private async remoteUrl(){
+  const raw=new TextEncoder().encode(this.key);
+  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',raw));
+  return '/codecompass/api/profile?dataset='+Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+ }
+ async storeRemote(){
+  try{
+   const entries=[...this.entries].map(([key,v])=>({scope:JSON.parse(key),...(v.level!==undefined?{level:v.level}:{}),...(v.skills?{skills:v.skills}:{}),...(v.scores?{scores:v.scores}:{})}));
+   const r=await fetch(await this.remoteUrl(),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries}),cache:'no-store'});
+   if(!r.ok)throw Error('HTTP '+r.status);this.remoteStatus.set('Lernstand sicher am Server gespeichert.');
+  }catch(e){this.remoteStatus.set('Speichern fehlgeschlagen: '+String(e))}
+ }
+ async loadRemote(){
+  try{
+   const r=await fetch(await this.remoteUrl(),{credentials:'same-origin',cache:'no-store'});
+   if(!r.ok)throw Error('HTTP '+r.status);
+   const v=await r.json();if(!Array.isArray(v.entries))throw Error('Noch kein gespeicherter Lernstand');
+   for(const e of v.entries){
+    if(!Array.isArray(e.scope))continue;const key=JSON.stringify(e.scope),entry:Entry={};
+    if(Number.isInteger(e.level)&&levels[e.level])entry.level=e.level;
+    if(Array.isArray(e.skills))entry.skills=abilities.map((_,i)=>i).filter(i=>e.skills.includes(i));
+    if(e.scores&&typeof e.scores==='object')entry.scores=e.scores;
+    this.entries.set(key,entry)
+   }
+   this.save();this.remoteStatus.set('Server-Lernstand in dieses Browserprofil übernommen.');
+  }catch(e){this.remoteStatus.set('Laden fehlgeschlagen: '+String(e))}
  }
  private save(){
   try{localStorage.setItem(this.key,JSON.stringify([...this.entries]));this.temporary=false}

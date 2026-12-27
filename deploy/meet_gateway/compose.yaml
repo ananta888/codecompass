@@ -11,15 +11,15 @@ services:
     pids_limit: 64
     networks: [existing]
     volumes:
-      - /opt/ananta/codecompass/data:/data
-      - /opt/ananta/codecompass/secrets:/run/cc-secrets:ro
+      - /opt/ananta/codecompass/data:/data:Z
+      - /opt/ananta/codecompass/secrets:/run/cc-secrets:ro,Z
     healthcheck:
       test: ["CMD","python3","-c","import urllib.request,json; d=json.load(urllib.request.urlopen('http://127.0.0.1:8080/codecompass/api/health',timeout=3)); assert d['service']=='codecompass-api' and d['status']=='ready'"]
       interval: 20s
       timeout: 5s
       retries: 3
   codecompass-web:
-    image: ${CODECOMPASS_IMAGE:?pin the tested local image}
+    image: ${CODECOMPASS_WEB_IMAGE:?pin the tested web image}
     container_name: codecompass-web
     command: ["python3","/app/web.py"]
     init: true

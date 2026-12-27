@@ -1,7 +1,7 @@
 import type {Turn} from './fish';
 import {FormsModule} from '@angular/forms';
 import {Remote,Provider,defaults,personas} from "./remote";
-import {Output,EventEmitter,HostListener,ChangeDetectorRef,inject,Component,Input,OnDestroy,signal} from '@angular/core';
+import {Output,EventEmitter,HostListener,ChangeDetectorRef,inject,Component,Input,OnDestroy,signal,ViewChild,ElementRef} from '@angular/core';
 import type {GraphNode} from './graph.model';
 import {Dory} from './dory';
 import {binary,load,untie,hash} from './runner';
@@ -15,17 +15,28 @@ const roles=[
 ].map(r=>({...r,limit:160,topP:.95,model:'qwen',overlay:'',adapter:undefined as File|undefined}));
 const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 @Component({selector:'cc-chat',standalone:true,imports:[FormsModule],template:`
-<label class="agentPick">Anbieter <select aria-label="Anbieter" [disabled]="busy()" [ngModel]="provider" (ngModelChange)="selectProvider($event)">
-<option value="">Lokal</option><option>DeepSeek</option><option>OpenRouter</option></select></label>
+<label class="agentPick">Anbieter auswählen · Browser / DeepSeek / OpenRouter <select aria-label="Anbieter" [disabled]="busy()" [ngModel]="provider" (ngModelChange)="selectProvider($event)">
+<option value="">Browser-Qwen</option><option>DeepSeek</option><option>OpenRouter</option></select></label>
 @if(provider){
 <fieldset [disabled]="busy()" class="remote">
 <label>Modell-ID <input aria-label="Modell-ID" [ngModel]="remoteModel" (ngModelChange)="remoteModel=$event" maxlength="120" spellcheck="false"></label>
 @for(active of [provider];track active){@if(!remote){
 <label>Eigener API-Schlüssel für {{provider}} <input #api type="password" aria-label="API-Schlüssel" autocomplete="off" spellcheck="false" (keydown.enter)="connectKey(api)"></label>
 <button (click)="connectKey(api)">Für diesen Tab übernehmen</button>
-}@else{<button (click)="clearKey()">Schlüssel entfernen</button>}}
+@if(hosted){<a href="/codecompass/api/auth/login">Anmelden</a><button (click)="connectCommunity()">Gemeinschaftszugang nutzen</button><small>Standardmäßig 5× gebremst; Tages- und Monatslimit. Eigener Schlüssel ohne künstliche Bremse.</small>}
+}@else{<button (click)="clearKey()">{{remote.shared?'Gemeinschaft trennen':'Schlüssel entfernen'}}</button>}}
 <small>Nur im Arbeitsspeicher. Nutze einen eigenen Schlüssel mit Ausgabenlimit. Beim Senden gehen Frage, Lernstufe, markiertes Vorwissen, gewählte Belege und ggf. Entwurf an {{provider}}{{provider==='OpenRouter'?' und dessen Modellanbieter':''}}. Kosten je Anfrage. Die Trio-Runde gibt Antworten an die nächste Rolle weiter.</small>
 </fieldset>}
+@if(hosted){<details class="remote"><summary>TypeSafe JEV · strukturierte Entscheidung / Bild</summary>
+<p>JEV entscheidet Ja/Nein mit Wahrscheinlichkeit. Anders als ein Chat erzeugt es keine freie Textbegründung. Texte und ausgewählte Bilder werden nur beim Klick an TypeSafe übermittelt.</p>
+<label>Bezug / Text <textarea #jevState aria-label="JEV Bezug" rows="2" maxlength="1500"></textarea></label>
+<label>Ja/Nein-Frage <input #jevQ aria-label="JEV Frage" maxlength="400"></label>
+<label>Optionales Bild (max. 768 px automatisch) <input #jevFile aria-label="JEV Bild" type="file" accept="image/png,image/jpeg" (change)="chooseJev(jevFile)"></label>
+<label>Eigener TypeSafe-Schlüssel (nur dieser Tab) <input #jevInput type="password" aria-label="JEV Schlüssel" autocomplete="off"></label>
+<button (click)="connectJev(jevInput)">Eigenen Schlüssel übernehmen</button><button (click)="clearJev()">Schlüssel entfernen</button>
+<a href="/codecompass/api/auth/login">Gemeinschaft anmelden</a>
+<button [disabled]="jevBusy()" (click)="decideJev(jevState.value,jevQ.value)">Entscheidung prüfen</button>
+<output aria-live="polite">{{jevResult()}}</output></details>}
 <label class="agentPick">Agent <select aria-label="Rolle" [disabled]="busy()" [ngModel]="role" (ngModelChange)="change(+$event);roleSelected.emit(+$event)">@for(r of roles; track r.name;let j=$index){<option [value]="j">{{actors[j][0]}} · {{r.name}}</option>}</select></label>
 @if(!provider){<details #setup [open]="!ready()" class="setup"><summary>{{cfg.name}} · {{modelName()}} · {{ready()?'Einstellungen':'Modell wählen'}}</summary>
 <fieldset [disabled]="busy()">
@@ -92,6 +103,12 @@ p,small{font-size:14px;line-height:1.45}p[role=status]{color:#136359;font-weight
 `]})
 export class Chat implements OnDestroy{
  private cd=inject(ChangeDetectorRef);
+ @ViewChild('q') questionInput?:ElementRef<HTMLTextAreaElement>;
+ prepareExplanation(role:number){
+  void this.change(role);
+  const el=this.questionInput?.nativeElement;
+  if(el){el.value=['Erkläre die Aussage, Voraussetzungen und Beweisschritte verständlich.','Erkläre mit einem passenden Beispiel und trenne Analogie und Beweis.','Prüfe Annahmen und Zwischenschritte; was folgt noch nicht?'][[0,1,3].indexOf(role)]||'Erkläre diesen Eintrag verständlich.';el.focus()}
+ }
  @Output() readAloud=new EventEmitter<Turn[]>();
  reading:Turn[]=[];
  author=0;
@@ -112,8 +129,14 @@ export class Chat implements OnDestroy{
   this.remote=new Remote(this.provider,key);
   this.status.set('Schlüssel übernommen. Noch keine Anfrage gesendet.');
  }
+ connectCommunity(){
+   if(!this.hosted||!this.provider)return;
+   this.remote=new Remote(this.provider,'',true);
+   this.status.set('Gemeinschaft gewählt. Server-Rechte und Limits werden geprüft.');
+  }
  @HostListener('window:pagehide') clearKey(){
   if(this.remote)this.cancel?.abort();
+   this.jevKey='';
   this.remote?.clear();this.remote=undefined;
   this.status.set('Schlüssel entfernt.');
  }
@@ -161,6 +184,44 @@ export class Chat implements OnDestroy{
  }
  @Input() catalog:Record<string,string>={};
  roles=roles.map(r=>({...r,overlay:document.getElementById('adapter')?.dataset['label']?'embedded':''}));role=1;
+ private jevKey='';
+ private jevImage?:{format:'jpeg',data_base64:string};
+ jevBusy=signal(false);jevResult=signal('');
+ connectJev(input:HTMLInputElement){this.jevKey=input.value.trim();input.value='';this.jevResult.set(this.jevKey?'Eigener Key im Tab':'Kein Key');}
+ clearJev(){this.jevKey='';this.jevImage=undefined;this.jevResult.set('')}
+ async chooseJev(input:HTMLInputElement){
+  this.jevImage=undefined;const file=input.files?.[0];if(!file)return;
+  try{
+   if(file.size>5000000)throw Error('Bild zu groß');
+   const img=await createImageBitmap(file);const f=Math.min(1,768/Math.max(img.width,img.height));
+   const canvas=document.createElement('canvas');const width=Math.max(1,Math.floor(img.width*f)),height=Math.max(1,Math.floor(img.height*f));canvas.width=Math.max(280,width);canvas.height=Math.max(280,height);
+   const ctx=canvas.getContext('2d');if(!ctx)throw Error('Bildverarbeitung nicht verfügbar');
+   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,(canvas.width-width)/2,(canvas.height-height)/2,width,height);img.close();
+   const data=canvas.toDataURL('image/jpeg',.65).split(',')[1];
+   if(!data||data.length>256000)throw Error('Bild zu groß');
+   this.jevImage={format:'jpeg',data_base64:data};this.jevResult.set('Bild ausgewählt. Noch nichts gesendet.');
+  }catch(e){this.jevResult.set(String(e))}
+ }
+ async decideJev(state:string,question:string){
+  if(this.jevBusy()||!question.trim())return;
+  this.jevBusy.set(true);this.jevResult.set('JEV prüft …');
+  try{
+   const own=!!this.jevKey;const image=this.jevImage;
+   let url='/codecompass/api/decision',body:unknown={state,question,...(image?{image}:{})};
+   const headers:Record<string,string>={'Content-Type':'application/json'};
+   if(own){
+    url='https://api.typesafe.ai/v1/systemone';headers['Authorization']='Bearer '+this.jevKey;
+    const asset='cc_image_'+crypto.randomUUID();
+    body={model:'jev-1.16.0',state:image?{text:state,image:asset}:state,questions:{answer:{type:'noul',instructions:question}},...(image?{assets:{[asset]:{type:'image',...image}}}:{})};
+    if(image)headers['TypeSafe-Danger-Zone-Images']='true';
+   }
+   const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),credentials:own?'omit':'same-origin',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)});
+   if(!r.ok)throw Error('JEV HTTP '+r.status);
+   const d=await r.json();const x=own?d.answers?.answer?.noul:d.probability_yes;
+   if(typeof x!=='number'||x<0||x>1)throw Error('Ungültige Entscheidung');
+   this.jevResult.set('Ja-Wahrscheinlichkeit: '+(x*100).toFixed(1)+' % · kein Beweis');
+  }catch(e){this.jevResult.set(String(e))}finally{this.jevBusy.set(false)}
+ }
  readonly hosted=document.querySelector('meta[name="cc-hosted"]')!==null;
  file?:File;mini?:File;model?:File;dory?:Dory;doryKeys:string[]=[];
  get cfg(){return this.roles[this.role]}

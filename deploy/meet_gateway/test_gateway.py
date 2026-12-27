@@ -41,3 +41,30 @@ class TestGateway(unittest.TestCase):
   with patch.object(g,"kc_post",return_value=good):self.assertEqual(g.token_claim("dummy")["cc_roles"],["user"])
   with patch.object(g,"kc_post",return_value={**good,"aud":["webrtc"]}):
    with self.assertRaises(g.APIError):g.token_claim("dummy")
+
+from unittest.mock import patch
+import base64,struct,zlib
+class PaidContractTests(TestGateway):
+ def test_chat_model_and_budget(self):
+  data={"provider":"DeepSeek","model":"deepseek-flash","stream":False,"max_tokens":20,"messages":[{"role":"user","content":"Hallo"}]}
+  provider,body,size,cost=g.chat_body(data)
+  self.assertEqual(provider,"DeepSeek");self.assertGreater(cost,0);self.assertEqual(body["thinking"],{"type":"disabled"})
+  with self.assertRaises(g.APIError):g.chat_body({**data,"model":"deepseek-v4-pro"})
+  with self.assertRaises(g.APIError):g.chat_body({**data,"tools":[]})
+  data.update(provider="OpenRouter",model="deepseek/deepseek-v4.1-flash-1214")
+  self.assertEqual(g.chat_body(data)[1]["provider"]["max_price"]["request"],0)
+ def test_jev_image_bound(self):
+  def chunk(t,x):return struct.pack('!I',len(x))+t+x+struct.pack('!I',zlib.crc32(t+x)&0xffffffff)
+  raw=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('!IIBBBBB',320,320,8,2,0,0,0))+chunk(b'IDAT',zlib.compress((b'\x00'+b'\xff\x00\x00'*320)*320))+chunk(b'IEND',b'')
+  d={"state":"Bild","question":"Ist das Bild rot?","image":{"format":"png","data_base64":base64.b64encode(raw).decode()}}
+  body,size,cost=g.jev_body(d)
+  self.assertEqual(body["model"],g.JEV_MODEL);self.assertTrue(body["assets"]);self.assertGreater(cost,0)
+  with self.assertRaises(g.APIError):g.jev_body({**d,"image":{"format":"png","data_base64":"AAAA"}})
+ def test_overrides_and_overrun(self):
+  c={**g.DEFAULTS,"user_overrides":{"x":{"requests":0}}}
+  g.validate_config(c)
+  with self.assertRaises(g.APIError):g.reserve("x",["g"],1,0,"fish",c)
+  r=g.reserve("y",["g"],1,10,"test",c)
+  with self.assertRaises(g.APIError):g.record_usage(r,11)
+  self.assertTrue((g.DATA/"paid-disabled").exists())
+  with self.assertRaises(g.APIError):g.price_current()

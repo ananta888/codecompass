@@ -1,67 +1,97 @@
-# Meet CodeCompass gateway (Fish Audio release)
+# CodeCompass on the existing Meet host
 
-This is the deployment-specific first release of the requested API, not a local inference runtime.
-It reuses the existing CodeCompass Angular viewer (including the Fish Audio UI from
-0f40bb0/6958705), and the existing Meet Caddy and Keycloak realm.
+The CodeCompass deployment is a separate Angular viewer, web service and API
+gateway on the existing Caddy/HTTPS and Keycloak realm `ananta`.
+No GPU, local inference server, Docker-in-Docker or Meet restart is required.
 
-- Public URL /codecompass/; API prefix /codecompass/api/.
-- Dedicated Keycloak codecompass-browser confidential BFF client, S256 PKCE,
-  exact callback /codecompass/api/auth/callback, codecompass-api audience,
-  five API client roles. Session is opaque Secure/HttpOnly/SameSite=Lax and
-  short-lived, access token never delivered to browser or persisted.
-- /auth/login and /auth/session; /audio/speech accepts only the three allowed
-  voice IDs and fish-audio/s3-pro:free, MP3 and bounded text and speed. Provider
-  fixed, no redirect or paid fallback. Own keys remain in the browser tab as
-  implemented by the viewer.
-- Shared Fish default off until an OpenRouter key is installed and explicitly
-  enabled via /admin/config. User role required; admin configuration and usage
-  require admin role. API session introspection checks issuer, audience, azp,
-  expiry and scoped roles. Owner cost ceilings: USD 1/day, USD 10/month, default
+## Public paths and identity
+
+- SPA /codecompass/ and API /codecompass/api/; dedicated Caddy matchers preserve
+  the existing WebRTC catch-all and rendezvous routes.
+- Keycloak codecompass-browser confidential BFF client, S256 PKCE, exact callback
+  /codecompass/api/auth/callback, codecompass-api audience, five client roles.
+  Session is opaque Secure/HttpOnly/SameSite=Lax, access token only in server
+  memory; users may reauthenticate through SSO when short access tokens expire.
+- Authenticated visitors with no explicit CodeCompass role receive the configurable
+  ordinary user role; explicit guest remains restricted. The admin role is never
+  inferred or self-assigned. Assign it only through the existing Keycloak admin.
+- Admin UI /codecompass/api/admin; API config/usage require admin, with JSON
+  validation, global/day/month/user/group ceilings and more restrictive per-ID
+  overrides. Config version files and SQL tables are backwards-compatible.
+
+## Providers and budget
+
+- Browser Qwen and LoRA unchanged; hosted mode hides local Dory-server mode.
+- DeepSeek and OpenRouter direct BYOK keep their key in tab memory; no artificial
+  wait. Community chat uses authenticated /chat/completions, a small allowlist
+  and server-only secrets. DeepSeek Flash and OpenRouter V4.1 Flash are enabled
+  only under verified cost ceilings, no arbitrary model routing or tool calls.
+- TypeSafe JEV 1.16 is a structured yes/no decision with confidence, not a chat
+  model. /decision accepts a bounded text question and an optional PNG/JPEG
+  (280–768px, size limited), opt-in image header, no URL or arbitrary assets.
+  The viewer resizes/pads small images; own key mode goes directly to TypeSafe.
+- Fish /audio/speech accepts only three fixed German reference voices and exact
+  fish-audio/s3-pro:free; no paid alternative, no redirects. Existing browser
+  voice fallback, cooldown, stop and Trio readout preserved.
+- Owner ceilings in this deployment are USD 1/day and USD 10/month, default
   USD 0.1/user/day and USD 0.3/group/day. SQLite atomic reservations enforce
-  aggregate/user/group token-proxy (input bytes), requests, parallelism and
-  cost ceilings. Shared speech scales observed upstream response time by
-  configurable factor (default 5), within client time budget. No actual
-  provider charges are allowed for this release.
-- /profile?dataset=… persists allowlisted learning data per authenticated
-  subject. This release's viewer keeps its existing local profile and does not
-  yet synchronize it to this endpoint. Do not copy all browser storage.
-- /admin/config, /admin/usage are administrator JSON endpoints; full admin
-  UI, individual quota overrides and authenticated paid DeepSeek/OpenRouter/JEV
-  chat/vision adapters are pending. JEV is a typed decision API, not a chat
-  completion endpoint. Server secret mounts may hold these keys but no paid
-  provider is enabled by their presence.
-- Hosted mode disables the Dory local-server option; only browser Qwen or
-  externally selected visitor APIs. CSP pins inline executable script hashes and
-  blocks arbitrary/localhost endpoints. The static viewer is not embed-enabled;
-  Meet sharing and synchronized presentation remain a separate milestone.
+  aggregate/user/group input bytes, requests, parallelism and cost ceilings.
+  Reserve worst-case charge before paid calls; retain conservative reservation
+  even on failures and record provider-reported or conservatively estimated
+  amount separately. Paid overrun locks the paid paths. Prices were reviewed
+  against official DeepSeek, OpenRouter and TypeSafe sources on Dec 27;
+  paid paths fail closed after Jan 3 until a new explicit pricing review.
+  Upstream OpenRouter max_price restricts paid token prices; its workspace
+  balance/credit cap is separate from application limits. A configurable
+  factor (default 5) paces community responses, up to the browser time budget.
+- /profile?dataset persists per authenticated subject. Viewer explicit save/load
+  transfers only levels, skills and quiz scores for a hashed dataset ID, not
+  whole browser storage, API keys, chat history or private projects. www and
+  webrtc remain separate browser origins; import the desired profile explicitly.
 
-## Build and test
+## Build and rollback
 
 Use the known public Lean map/LoRA from the existing published artifact (extract
-only the payload/adapter, never private content), or the documented Lean build
-path in viewer/README.md. Build from the checked-out revision with `npm ci`,
-`node check.mjs`, `npm run build -- MAP ADAPTER LABEL`. For the hosted artifact
-add `<base href="/codecompass/"><meta name="cc-speech" content="session"><meta name="cc-hosted" content="true">` inside head. Keep this final HTML in an isolated
-Docker build context alongside gateway.py, web.py and Dockerfile (no secrets).
-Build locally in WSL. Run unit tests via `python3 -B -m unittest -v` in this
-directory and the viewer Fish smoke test via documented Chromium/ffmpeg.
-The smoke uses intercepted provider responses; it does not establish real
-provider voice availability.
+only the public payload/adapter), or documented Lean build path. Build from
+checked-out revision with `npm ci`, `node check.mjs`, `npm run build -- MAP ADAPTER LABEL`.
+Angular partial libraries are linked at build time (AOT); no unsafe-eval is
+allowed. Add `<base href="/codecompass/"><meta name="cc-speech" content="session"><meta name="cc-hosted" content="true">` inside head for hosting. Docker
+web.py computes script hashes, serves precompressed HTML if present, blocks
+local/arbitrary endpoints. Keep only the final HTML (and gzip), gateway.py,
+web.py, admin.html and Dockerfile in isolated build context; never include secrets.
 
-Deploy exact tested image on existing host using separate `docker compose -p codecompass`,
-existing Caddy network, dedicated protected data and secret directories. Use
-`provision_keycloak.py` only with authorized server-side access; it is scoped to
-new CodeCompass clients, refuses drift, and never prints credentials. Assign
-roles through the existing Keycloak admin to the verified intended accounts.
-Secret files mounted read-only and readable only by the dedicated service UID:
-keycloak-client.key, openrouter.key, deepseek.key, typesafe.key. Never transfer
-credential material through GitHub, chat, logs or build context. Only available
-provider keys are mounted; absent OpenRouter disables shared speech.
-Use the separate Meet repo routing operator and protected backup after actual
-upstream readiness. Record Caddy/Meet health before and after. No Meet restart
-or GPU access. If endpoint fails, restore previous routing and stop only the
-CodeCompass candidate services; preserve app data. Actual paid model adapters
-must reserve the worst-case provider charge before any call and settle against
-verified provider usage; no unknown-priced routes.
+Build off-host in WSL using the existing node runtime; tested static revisions
+can add a small image layer from the already installed base, no new model
+downloads. Pin the verified image; separate project `docker compose -p codecompass`
+with existing network, root-owned secrets directory read-only to UID10001,
+private SELinux `:Z` mount labels. No host ports. Use `provision_keycloak.py`
+only with authorized server-side access; it refuses drift and never logs keys.
+Preserve existing Meet containers; use routing operator from Meet deployment
+branch for one-time Caddy activation. Before app upgrade create SQLite backup
+and verify integrity; rollback to prior image tags and preserve app data.
+No secret contents in Git, build files, logs or chat.
+
+## Release evidence and limitations
+
+- 8 Caddy route/rollback tests, 15 gateway tests, real Caddy 2.11 validation,
+  both candidate services healthy and Meet baseline unchanged.
+- Fish live upstream: all three voices returned different valid MP3 headers;
+  real authenticated public browser decoded Ananta and Infinity, Luna returned
+  an upstream error on one attempt. Intercepted mobile Chromium smoke validates
+  all three MP3 decodes, Trio order, abort, fallback, 429 cooldown and key clearing.
+- Real paid acceptance (tiny prompts, reserved): DeepSeek and OpenRouter
+  returned 5; JEV texto correct; blind red/blue 320px images returned .99/.01
+  probability on the same red question. Those are narrow functional tests,
+  not a broad model-quality score.
+- Mobile emulation: 390px viewport, no horizontal overflow, provider options,
+  explicit profile/voice actions, curated DepthBounds learning example L1–L5,
+  quiz and source navigation. Real Fairphone rendering and other browsers
+  remain separate device acceptance.
+- Existing corpus has terse one-sentence explanations for thousands of
+  lemmas, including DepthBounds 5689; the selected lemma has a curated,
+  source-grounded study path, not a newly verified Lean proof or trained
+  model. General agent prompts and interactive references apply more widely.
+  Rich multi-level explanations for the entire corpus and Meet room sharing/
+  presenter-follow are tracked separately in issue #1; no false claim of completion.
 
 Coordination: https://github.com/ananta888/codecompass/issues/1
