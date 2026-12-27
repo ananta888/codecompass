@@ -11,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ananta_codecompass.graph_store import CodeCompassGraphStore
 from codecompass_slice.indexer import RepositoryIndexer
+from codecompass_slice.lean_evidence import evidence
 from codecompass_slice.manifest import scan_repository
 
 REV = "72fead102f663d5c7a407964a13dc0cf9d977207"
@@ -35,6 +36,18 @@ CASES = [
      ["New.zeros_on_line", "LFunction_one_sub_eq_zero", "DirichletLNonvanishingRightOfHalf"]),
     ("Explain LFunction_eq_zero_re_of_isPrimitive via the general theorem and its proof.",
      ["LFunction_eq_zero_re_of_isPrimitive", "LFunction_eq_zero_re", "New.zeros_on_line", "New.grh"]),
+]
+
+
+EXTRA = [
+    ("How does LFunction_one_sub_eq_zero reduce to primitive characters and Euler factors?",
+     ["LFunction_one_sub_eq_zero", "exists_isPrimitive_changeLevel_eq", "prod_euler_factor_ne_zero"]),
+    ("Expand primeError_eq_sum using the definitions of the weighted sum and error.",
+     ["primeError_eq_sum","primeError","lambdaSum","lambdaClass"]),
+    ("Explain the weights and logarithmic term of primeError.",
+     ["primeError","lambdaSum","logDerivMean","lambdaClass"]),
+    ("Explain abs_lambdaSum_exp_le via the bound on each term.",
+     ["abs_lambdaSum_exp_le","lambdaSum","lambdaClass_nonneg_and_abs_le"]),
 ]
 
 
@@ -109,7 +122,7 @@ class Retrieval:
         return lexical[:K], [seed] + sorted(candidates, key=priority)[:K - 1]
 
 
-def evaluate(root, index):
+def evaluate(root, index, cases=CASES):
     if scan_repository(root).manifest_hash != MANIFEST:
         raise SystemExit(f"Expected clean grh-compact/src at lsernau/grh-lean@{REV}")
     result = RepositoryIndexer(repo_root=root, index_path=index).index()
@@ -122,18 +135,19 @@ def evaluate(root, index):
         ids[key.split("::")[-1]].append(key)
     report = {"revision": REV, "manifest": result.manifest_hash, "k": K,
               "passages": len(chunks), "cases": [], "metrics": {}}
-    for prompt, names in CASES:
+    for prompt, names in cases:
         baseline, expanded = engine.rank(prompt)
         if any(len(ids[name]) != 1 for name in names):
             raise ValueError(f"Missing or ambiguous target in {names}")
         gold = [ids[name][0] for name in names]
         row = {"question": prompt, "targets": gold}
-        for method, keys in [("bm25", baseline), ("graph", expanded)]:
+        ranked = [row["id"] for row in evidence(root, store, prompt, K)]
+        for method, keys in [("bm25", baseline), ("graph", expanded), ("evidence", ranked)]:
             missing = sorted(set(gold) - set(keys))
             row[method] = {"recall": 1 - len(missing) / len(gold), "missing": missing,
                            "context": [{"id": key, "text": chunks[key]} for key in keys]}
         report["cases"].append(row)
-    for method in ("bm25", "graph"):
+    for method in ("bm25", "graph", "evidence"):
         values = [row[method]["recall"] for row in report["cases"]]
         report["metrics"][method] = {"macro_recall": sum(values) / len(values),
                                       "complete_cases": values.count(1)}
@@ -143,16 +157,17 @@ def evaluate(root, index):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("src", type=Path, help="Pinned grh-compact/src directory")
-    parser.add_argument("--blind", choices=["bm25", "graph"], help="Emit only questions and retrieved evidence")
+    parser.add_argument("--blind", choices=["bm25", "graph", "evidence"], help="Emit only questions and retrieved evidence")
+    parser.add_argument("--extra",action="store_true",help="Run four separate transfer questions")
     parser.add_argument("--check", action="store_true", help="Fail unless graph recall improves")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        report = evaluate(args.src, Path(tmp) / "index.json")
+        report = evaluate(args.src, Path(tmp) / "index.json", EXTRA if args.extra else CASES)
     output = report
     if args.blind:
         output = [{"question": row["question"], "context": row[args.blind]["context"]}
                   for row in report["cases"]]
     print(json.dumps(output, ensure_ascii=False, indent=2))
     metrics = report["metrics"]
-    if args.check and metrics["graph"]["macro_recall"] <= metrics["bm25"]["macro_recall"]:
+    if args.check and metrics["evidence"]["macro_recall"] <= metrics["bm25"]["macro_recall"]:
         raise SystemExit("Graph expansion did not improve macro recall")
