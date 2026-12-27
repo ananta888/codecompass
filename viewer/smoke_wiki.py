@@ -67,9 +67,16 @@ with sync_playwright() as pw:
         wiki.locator(".edge").first.click()
         expect(wiki.locator(".title").first).to_have_text("Koeffizient")
         page.get_by_label("Wikipedia automatisch nutzen").check()
+        if page.get_by_label("KI-Einstellungen öffnen").count():
+            page.get_by_label("KI-Einstellungen öffnen").click()
+            page.get_by_role("button", name="Eigene Schlüssel", exact=True).click()
         page.get_by_label("Anbieter", exact=True).select_option("DeepSeek")
+        if not page.get_by_label("API-Schlüssel", exact=True).count():
+            page.get_by_role("button",name="Eigener API-Schlüssel",exact=True).click()
         page.get_by_label("API-Schlüssel", exact=True).fill("sk-fake-wiki-test")
         page.get_by_text("Für diesen Tab übernehmen").click()
+        if page.get_by_label("KI-Einstellungen schließen").is_visible():
+            page.get_by_label("KI-Einstellungen schließen").click()
         page.get_by_text("Trio · bis zu 3 Anfragen").click()
         expect(page.locator("cc-chat [role=status]")).to_contain_text("Fertig")
         assert len(calls) == 3
