@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "from": {"file": "server.py", "symbol": "orders"},
+      "to": {"file": "orders.c", "symbol": "count_orders"},
+      "contract": "ctypes orders.so count_orders(void)"
+    }
+  ]
+}
