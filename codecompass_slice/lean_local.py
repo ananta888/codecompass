@@ -49,7 +49,7 @@ def _request(port, messages, choices=None, *, limit=235):
     return {k: payload[k] for k in ("content", "tokens_evaluated", "tokens_predicted", "stop_type")}
 
 
-def run_local(reply, server, *, depth=2, budget=5, staged=False):
+def run_local(reply, server, *, depth=2, budget=5, staged=False, ncm="native", plan=None):
     port = port_from_url(server)
     costs = []
 
@@ -58,7 +58,7 @@ def run_local(reply, server, *, depth=2, budget=5, staged=False):
         costs.append(result["tokens_evaluated"])
         return result["content"]
 
-    bundle = recursive_prompt(reply, choose=select, depth=depth, budget=budget)
+    bundle = recursive_prompt(reply, choose=select, depth=depth, budget=budget, ncm=ncm, plan=plan)
     if not bundle["messages"]:
         raise RuntimeError("No verified prompt: " + str(bundle["verification"]))
     if staged:
@@ -68,6 +68,12 @@ def run_local(reply, server, *, depth=2, budget=5, staged=False):
     else:
         result = _request(port, bundle["messages"])
     return dict(
+        schema="codecompass.lean_mini.v1",
+        mode="multistage" if staged else "recursive",
+        manifest_hash=reply["manifest_hash"],
+        ncm=bundle["ncm"],
+        warnings=bundle["warnings"],
+        answer_verified=False,
         **result,
         context=bundle["context"],
         trace=bundle["trace"],

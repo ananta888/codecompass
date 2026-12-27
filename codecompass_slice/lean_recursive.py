@@ -79,7 +79,7 @@ def _focus(node):
     return [node["doc"] or node["statement"], node["guide"], *(c["text"] for c in node["comments"][:4])]
 
 
-def recursive_prompt(reply, *, choose=None, depth=2, budget=5):
+def recursive_prompt(reply, *, choose=None, depth=2, budget=5, ncm="native", plan=None):
     """choose(messages, allowed_digits) can open subtrees, within depth and node limits."""
     if not 0 <= depth <= 4 or not 1 <= budget <= 10:
         raise ValueError("depth must be 0..4 and budget 1..10")
@@ -104,6 +104,17 @@ def recursive_prompt(reply, *, choose=None, depth=2, budget=5):
         return base
     root = chain["nodes"][0]
     tree = {n["number"]: hierarchy(n) for n in chain["nodes"]}
+    from .lean_ncm import plans
+
+    plan = plans([reply], ncm)[0] if plan is None else plan
+    base["ncm"] = plan
+    for key, scores in plan["priorities"].items():
+        item = tree[int(key)]
+        if len(item["facets"]) != len(scores):
+            raise ValueError("NCM field mismatch")
+        order = sorted(range(len(scores)), key=lambda i: -scores[i])
+        item["facets"] = [item["facets"][j] for j in order]
+        item["field_order"] = order
     base["levels"] = list(tree.values())
     question = reply["question"]
     lines = [tree[1]["label"], *(_short(t, 430) for t in _focus(root) if t)]
@@ -117,6 +128,9 @@ def recursive_prompt(reply, *, choose=None, depth=2, budget=5):
         visited.append(i)
         item = tree[i]
         facet, expand = _pick(tree, item, question, tree[parent]["label"], choose, base["trace"])
+        if choose and item.get("facets"):
+            decision = base["trace"][-1]
+            decision["source_field"] = item.get("field_order", range(len(item["facets"])))[decision["facet"]]
         lines.append(item["label"] + " — " + _short(facet, 330))
         if expand:
             for j in item["children"]:

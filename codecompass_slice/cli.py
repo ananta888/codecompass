@@ -53,6 +53,16 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--lean-prompt", action="store_true", help="emit Lean chat messages and citations")
     query_parser.add_argument("--pretty", action="store_true")
 
+    mini = subcommands.add_parser("mini", help="run the integrated multistage Lean harness on local Qwen")
+    _add_repository_arguments(mini)
+    mini.add_argument("--question", required=True)
+    mini.add_argument("--limit", type=int, default=5)
+    mini.add_argument("--pretty", action="store_true")
+    mini.add_argument("--ncm", choices=["native", "original", "auto"], default="auto")
+    mini.add_argument("--server", dest="local_qwen", default="http://127.0.0.1:18755")
+    mini.add_argument("--trust-lean-project", metavar="MODULE")
+    mini.set_defaults(lean_recursive=True, multistage=True)
+
     node_parser = subcommands.add_parser("node", help="show one graph node with its incident edges")
     _add_repository_arguments(node_parser)
     node_parser.add_argument("--node-id", required=True, help="graph node identifier")
@@ -103,7 +113,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     _emit(payload, pretty=pretty)
     if args.command == "quality":
         return 0 if payload["passed"] else 1
-    if args.command == "query" and args.lean_recursive and not (payload.get("messages") or payload.get("content")):
+    if (
+        args.command in {"query", "mini"}
+        and args.lean_recursive
+        and not (payload.get("messages") or payload.get("content"))
+    ):
         return 1
     if args.command == "index" and args.strict:
         return 0 if payload["summary"]["quality"]["passed"] else 1
@@ -122,7 +136,7 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
     if args.command == "index":
         result = RepositoryIndexer(repo_root=args.repo, index_path=args.index).index(incremental=not args.full)
         return result.as_payload()
-    if args.command == "query":
+    if args.command in {"query", "mini"}:
         service = SliceQueryService(repo_root=args.repo, index_path=args.index)
         reply = service.query(args.question, limit=args.limit)
         if args.multistage and not args.local_qwen:
@@ -148,7 +162,7 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
             if args.local_qwen:
                 from .lean_local import run_local
 
-                result = run_local(reply, args.local_qwen, staged=args.multistage)
+                result = run_local(reply, args.local_qwen, staged=args.multistage, ncm=getattr(args, "ncm", "native"))
             else:
                 result = recursive_prompt(reply)
             return dict(result, project_audit=audit)
