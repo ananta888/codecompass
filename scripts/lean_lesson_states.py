@@ -51,10 +51,12 @@ def extract(file, port, model, dest):
         if h.ndim != 2 or len(h) != len(tokens) or not np.isfinite(h).all():
             raise ValueError("invalid hidden states")
         if not states:
-            v = hidden(prompt)
+            # Keep batch geometry fixed and alter every future token.
+            replacement = [1 if token != 1 else 2 for token in answer]
+            v = hidden(prompt + replacement)[: len(prompt)]
             err = np.linalg.norm(v - h[: len(prompt)]) / np.linalg.norm(v)
             print("prefix relative error", err, flush=True)
-            if not err < 0.015:
+            if not err < 1e-4:
                 raise ValueError("causal check failed")
         states.extend(h[len(prompt) - 1 : -1])
         labels.extend(answer)

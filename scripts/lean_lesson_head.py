@@ -46,6 +46,13 @@ def train(model, file, dest, previous=None):
     # No validation or test token can add a trainable output row.
     trainmask = np.isin(tags, stages[:2])
     columns = np.unique(y[trainmask])
+    if previous:
+        with np.load(previous, allow_pickle=False) as old:
+            if str(old["model"]) != sha:
+                raise ValueError("Wrong previous model")
+            columns = np.union1d(columns, old["columns"])
+            if columns.min() < 0 or columns.max() >= vocab:
+                raise ValueError("Bad previous vocabulary")
     # Keep only trainable logits, true-class scores and frozen partition.
     # Streaming prevents allocating positions x entire vocabulary in RAM.
     base = np.empty((len(x), len(columns)), dtype=np.float32)
@@ -92,6 +99,16 @@ def train(model, file, dest, previous=None):
             a = state["A"] * (scale / state["scale"])
             b[:, lookup[state["columns"]]] = state["B"]
 
+    def validation_loss(a, b):
+        subset = tags == "validation"
+        delta = z[subset] @ a @ b
+        vals = base[subset] + delta
+        norm = np.logaddexp(other[subset], logsumexp(vals, axis=1))
+        truth = target[subset].copy()
+        hit = real[subset]
+        truth[hit] += delta[hit, index[subset][hit]]
+        return float((norm - truth).mean())
+
     def evaluate(a, b, mask):
         add = z @ a @ b
         logits = base + add
@@ -127,7 +144,7 @@ def train(model, file, dest, previous=None):
                 m[j] = 0.9 * m[j] + 0.1 * g
                 s[j] = 0.999 * s[j] + 0.001 * g * g
                 p -= 0.02 * (m[j] / (1 - 0.9**epoch)) / (np.sqrt(s[j] / (1 - 0.999**epoch)) + 1e-8)
-            loss = evaluate(a, b, tags == "validation")["nll"]
+            loss = validation_loss(a, b)
             if not np.isfinite(loss):
                 raise ValueError("nonfinite validation")
             if best is None or loss < best[0]:
