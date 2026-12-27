@@ -1,5 +1,7 @@
 # CodeCompass
 
+[7.088 Lean-Sätze auf Deutsch mit Quellen und Lernaufgaben](docs/lean-complete.md)
+
 Graph intelligence for code repositories: a shared, dependency-free graph
 kernel (L1), the first vertical slice (repository scan → graph index →
 ranked evidence), a stdlib MCP server, and a CLI — all standalone-runnable
