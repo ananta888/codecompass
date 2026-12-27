@@ -1,6 +1,6 @@
 # Five-role Lean harness
 
-This opt-in experiment uses a single set of Qwen weights. Each role has a dedicated llama.cpp sequence, an independent system prompt and a separate view of the same indexed sources. See the [measured results](lean-roles-results.md) before choosing it for a task.
+This opt-in experiment defaults to a single set of Qwen weights. The [Dory 2.0 comparison](lean-dory.md) uses two model servers. Each role has a dedicated llama.cpp sequence, an independent system prompt and a separate view of the same indexed sources. See the [measured results](lean-roles-results.md) before choosing it for a task.
 
 ## Run locally
 
@@ -172,6 +172,6 @@ In the host routes JSON, a role can have a primary model and one secondary. For 
 
 - `fallback` uses A in round zero, then B for all revisions. `alternate` uses A, B, A, B. The first retry requires no approved answer. Switching is driven by the round, including format failures, not an HTTP error. An identical repeated draft stops the loop.
 - The planner runs once. Other roles can switch independently. Evidence selection stays fixed within the question. A secondary gets the same role slot number on its own server. Both servers are checked before generating. Model identity, adapter selection and erase failures abort the transaction.
-- With `template: server` the local endpoint must render messages via `/apply-template` and support raw `/completion` requests with digit grammars and non-thinking output. Set that role's `thinking` to 0. Check model-specific stop tokens and control markers before using a new template. The alternate server must meet the same isolation and telemetry requirements. Dory compatibility remains untested. The one-slot launch sometimes shown for Dory cannot be used as-is.
+- With `template: server` the local endpoint must render messages via `/apply-template` and support raw `/completion` requests with digit grammars and non-thinking output. Set that role's `thinking` to 0. Check model-specific stop tokens and control markers before using a new template. The alternate server must meet the same isolation and telemetry requirements. For Dory use the dedicated `template: dory2` profile and runner documented above. The one-slot launch sometimes shown for Dory cannot be used as-is.
 
 For an experiment, change one role at a time. If the verifier alone has an unconditional rejection bias, switching only the creator leaves the same bottleneck in place.
