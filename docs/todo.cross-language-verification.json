@@ -1,0 +1,765 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ananta888/ananta/a4c8b17e977c7e9e0abaa06d3e428cc8dde302a0/todos/todo.track.schema.json",
+  "version": 1,
+  "owner": "ananta888/codecompass",
+  "track": "cross-language-verification-v1",
+  "updated": "2026-12-27",
+  "purpose": "Symbolic execution, test generation and formal verification for existing languages.",
+  "goal": "Analyze equivalent pure integer functions in Python, C and JavaScript, expose replayable counterexamples and check Lean proofs of the normalized model.",
+  "scope": {
+    "input": "One integer x, explicit int32 interval, ordered comparisons, affine returns and up to 16 paths.",
+    "trusted": [
+      "Source-to-model translation",
+      "Installed tools and runtimes",
+      "Independent contract review"
+    ],
+    "excluded": [
+      "Whole-language semantics",
+      "Proof of compilation to machine code",
+      "Heap, concurrency, exceptions and loops",
+      "Autonomous LLM code deployment",
+      "Rechecking the full Riemann proof"
+    ]
+  },
+  "references": [
+    "https://github.com/anthropics/rattle",
+    "https://klee-se.org/",
+    "https://crosshair.readthedocs.io/",
+    "https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact"
+  ],
+  "validation": {
+    "base": "296aa84fd245ffb5ad98a81ffc1e30950ab91452",
+    "ananta": "a4c8b17e977c7e9e0abaa06d3e428cc8dde302a0",
+    "commands": [
+      "CC_VERIFY_ALL=1 python scripts/run_tests.py",
+      "python scripts/check_slice_boundaries.py",
+      "python scripts/riemann_rag.py $SRC --check",
+      "python scripts/riemann_rag.py $SRC --extra --check"
+    ],
+    "retrieval_metric": "macro recall at five declaration IDs",
+    "retrieval_results": {
+      "base": {
+        "bm25": {
+          "macro_recall": 0.3125,
+          "complete_cases": 0
+        },
+        "graph": {
+          "macro_recall": 0.9270833333333334,
+          "complete_cases": 6
+        },
+        "evidence": {
+          "macro_recall": 1.0,
+          "complete_cases": 8
+        }
+      },
+      "extra": {
+        "bm25": {
+          "macro_recall": 0.2916666666666667,
+          "complete_cases": 0
+        },
+        "graph": {
+          "macro_recall": 0.8125,
+          "complete_cases": 2
+        },
+        "evidence": {
+          "macro_recall": 1.0,
+          "complete_cases": 4
+        }
+      }
+    }
+  },
+  "status_scale": [
+    "todo",
+    "in_progress",
+    "partial",
+    "blocked",
+    "done"
+  ],
+  "priority_scale": [
+    "P0",
+    "P1",
+    "P2"
+  ],
+  "risk_scale": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Contracts and language semantics",
+      "task_ids": [
+        "CCV-001",
+        "CCV-002",
+        "CCV-003",
+        "CCV-004",
+        "CCV-005",
+        "CCV-006"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "M2",
+      "title": "Symbolic execution and regression data",
+      "task_ids": [
+        "CCV-007",
+        "CCV-008",
+        "CCV-009",
+        "CCV-010",
+        "CCV-011",
+        "CCV-012",
+        "CCV-013",
+        "CCV-014",
+        "CCV-015"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "M3",
+      "title": "Formal model and correction loop",
+      "task_ids": [
+        "CCV-016",
+        "CCV-017",
+        "CCV-018",
+        "CCV-019"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "M4",
+      "title": "CodeCompass graph and evidence retrieval",
+      "task_ids": [
+        "CCV-020",
+        "CCV-021",
+        "CCV-022",
+        "CCV-023",
+        "CCV-024"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "M5",
+      "title": "Release validation",
+      "task_ids": [
+        "CCV-025",
+        "CCV-026"
+      ],
+      "status": "done"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "CCV-001",
+      "title": "Define a versioned contract and explicit domain",
+      "milestone": "M1",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [],
+      "artifacts": [
+        "codecompass_slice/verify_model.py",
+        "docs/verification.md",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Require a nonempty int32 interval and ordered result clauses",
+        "Reject ambiguous default clauses and unknown contract fields"
+      ],
+      "evidence": "ModelTests.test_invalid_contracts"
+    },
+    {
+      "id": "CCV-002",
+      "title": "Build shared ordered path representation",
+      "milestone": "M1",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-001"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_model.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Model first-match guards and an unconditional exit",
+        "Restrict arithmetic to signed literals, x, negation and constant offsets"
+      ],
+      "evidence": "ModelTests.test_equivalent_ir_and_values"
+    },
+    {
+      "id": "CCV-003",
+      "title": "Lower Python functions through the AST",
+      "milestone": "M1",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-002"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_model.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Accept guarded returns and optional int annotations",
+        "Reject calls, defaults and loops"
+      ],
+      "evidence": "ModelTests.test_reject_unsupported"
+    },
+    {
+      "id": "CCV-004",
+      "title": "Lower C functions and account for signed overflow",
+      "milestone": "M1",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-002"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_model.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Accept the supported int function signature",
+        "Flag negation of INT_MIN and suppress unsafe replay"
+      ],
+      "evidence": "SolverTests.test_unreachable_and_overflow"
+    },
+    {
+      "id": "CCV-005",
+      "title": "Lower JavaScript integer functions",
+      "milestone": "M1",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-002"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_model.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Keep operands within exact integer arithmetic",
+        "Reject newline after return and legacy octal syntax"
+      ],
+      "evidence": "ModelTests.test_reject_unsupported"
+    },
+    {
+      "id": "CCV-006",
+      "title": "Draft a reviewable behavior contract",
+      "milestone": "M1",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        "CCV-003",
+        "CCV-004",
+        "CCV-005"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify.py",
+        "codecompass_slice/cli.py",
+        "docs/verification.md"
+      ],
+      "acceptance_criteria": [
+        "Emit review_required with a separate proposal",
+        "Keep generated behavior outside the verification verdict"
+      ],
+      "evidence": "CLI walkthrough on bug.py returned review_required"
+    },
+    {
+      "id": "CCV-007",
+      "title": "Check path feasibility with Z3",
+      "milestone": "M2",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-003",
+        "CCV-004",
+        "CCV-005"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_model.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Exclude earlier taken guards from each later exit",
+        "Report unreachable paths independently"
+      ],
+      "evidence": "SolverTests.test_unreachable_and_overflow"
+    },
+    {
+      "id": "CCV-008",
+      "title": "Search for contract violations",
+      "milestone": "M2",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-007"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_model.py",
+        "codecompass_slice/verify.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Solve for actual result unequal to specified result on each path",
+        "Return a concrete witness when satisfiable"
+      ],
+      "evidence": "SolverTests.test_repair_does_not_change_contract"
+    },
+    {
+      "id": "CCV-009",
+      "title": "Enforce inconclusive outcomes",
+      "milestone": "M2",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-008"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_model.py",
+        "codecompass_slice/verify.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Limit each Z3 query",
+        "Treat unknown, failed tools and timeouts as nonacceptance"
+      ],
+      "evidence": "SolverTests.test_unknown_is_not_success"
+    },
+    {
+      "id": "CCV-010",
+      "title": "Generate boundary and solver examples",
+      "milestone": "M2",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "medium",
+      "depends_on": [
+        "CCV-008"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_model.py",
+        "codecompass_slice/verify.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Include endpoints and in-domain neighbors of guards",
+        "Deduplicate and order vectors"
+      ],
+      "evidence": "SolverTests.test_identity_across_languages"
+    },
+    {
+      "id": "CCV-011",
+      "title": "Exercise properties using Hypothesis",
+      "milestone": "M2",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        "CCV-010"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_tools.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Generate integer examples within the declared bounds",
+        "Detect the negative-branch mutation"
+      ],
+      "evidence": "SolverTests.test_full_toolchains_and_mutations"
+    },
+    {
+      "id": "CCV-012",
+      "title": "Run symbolic Python checks through CrossHair",
+      "milestone": "M2",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        "CCV-008"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_tools.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Translate the contract to a Python postcondition",
+        "Distinguish confirmation from a counterexample"
+      ],
+      "evidence": "CrossHair confirmed magnitude and reported a false postcondition on the mutant"
+    },
+    {
+      "id": "CCV-013",
+      "title": "Compile widened C harness and generate KLEE tests",
+      "milestone": "M2",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-004",
+        "CCV-008",
+        "CCV-010"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_tools.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Generate LLVM bitcode with clang and run the Z3 backend",
+        "Decode ktest inputs and classify assertion failures"
+      ],
+      "evidence": "KLEE 3.3 completed both magnitude paths. Mutant produced an assertion failure."
+    },
+    {
+      "id": "CCV-014",
+      "title": "Replay and validate contract-bound vectors",
+      "milestone": "M2",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-010",
+        "CCV-011",
+        "CCV-013"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify.py",
+        "codecompass_slice/verify_tools.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Reject altered oracles and mismatched contract hashes",
+        "Allow regression transfer from C to JavaScript"
+      ],
+      "evidence": "SolverTests.test_contract_bound_regressions and CLI walkthrough"
+    },
+    {
+      "id": "CCV-015",
+      "title": "Check correspondence on trusted native fixtures",
+      "milestone": "M2",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-014"
+      ],
+      "artifacts": [
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Run reviewed Python, C and JavaScript fixtures independently",
+        "Require all 603 results to equal the absolute value oracle"
+      ],
+      "evidence": "SolverTests.test_native_fixtures_against_contract"
+    },
+    {
+      "id": "CCV-016",
+      "title": "Emit Lean 4 model theorems",
+      "milestone": "M3",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-002",
+        "CCV-008"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_tools.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "State the theorem for every input in the contract domain",
+        "Include signed result bounds in C mode"
+      ],
+      "evidence": "SolverTests.test_full_toolchains_and_mutations"
+    },
+    {
+      "id": "CCV-017",
+      "title": "Validate proof and audit Lean axioms",
+      "milestone": "M3",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-016"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_tools.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Require clean Lean exit and an allowed axiom set",
+        "Reject the invalid branch even if Lean emits placeholder diagnostics"
+      ],
+      "evidence": "Lean 4.19.0 accepted the three correct models and rejected all three mutants"
+    },
+    {
+      "id": "CCV-018",
+      "title": "Gate single-edit suggestions on the original contract",
+      "milestone": "M3",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P1",
+      "risk": "high",
+      "depends_on": [
+        "CCV-009",
+        "CCV-014",
+        "CCV-017"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify_repair.py",
+        "codecompass_slice/verify.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Check old witnesses and run the selected backends again",
+        "Preserve the failing source verdict and return a separate proposal"
+      ],
+      "evidence": "SolverTests.test_repair_does_not_change_contract and five-backend C mutant run"
+    },
+    {
+      "id": "CCV-019",
+      "title": "Provide agent handoff without applying edits",
+      "milestone": "M3",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        "CCV-006",
+        "CCV-018"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify.py",
+        "codecompass_slice/cli.py",
+        "docs/verification.md"
+      ],
+      "acceptance_criteria": [
+        "Expose source and contract hashes, statuses and counterexamples as JSON",
+        "Document independent review and external candidate checks"
+      ],
+      "evidence": "CLI draft, verify and suggest walkthrough"
+    },
+    {
+      "id": "CCV-020",
+      "title": "Export a standalone verification graph",
+      "milestone": "M4",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "medium",
+      "depends_on": [
+        "CCV-010",
+        "CCV-013",
+        "CCV-017"
+      ],
+      "artifacts": [
+        "codecompass_slice/verify.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Link subject, contract, checks, paths and examples",
+        "Make counterexamples navigable using the existing node interface"
+      ],
+      "evidence": "SolverTests.test_cli_and_graph"
+    },
+    {
+      "id": "CCV-021",
+      "title": "Expose evidence through existing read adapters",
+      "milestone": "M4",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        "CCV-020"
+      ],
+      "artifacts": [
+        "docs/verification.md",
+        "codecompass_slice/query_service.py"
+      ],
+      "acceptance_criteria": [
+        "Document CLI and MCP node lookup",
+        "Keep process execution outside MCP handlers"
+      ],
+      "evidence": "CLI node and neighborhood walkthrough, MCP node smoke test"
+    },
+    {
+      "id": "CCV-022",
+      "title": "Recover chained Lean member references",
+      "milestone": "M4",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [],
+      "artifacts": [
+        "codecompass_slice/lean_symbols.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Retain the intermediate lemma in a chained field access",
+        "Keep heuristic labeling"
+      ],
+      "evidence": "ModelTests.test_field_chain_and_short_ambiguous_prompt"
+    },
+    {
+      "id": "CCV-023",
+      "title": "Rank bounded proof evidence in production queries",
+      "milestone": "M4",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        "CCV-022"
+      ],
+      "artifacts": [
+        "codecompass_slice/lean_evidence.py",
+        "codecompass_slice/query_service.py",
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Prefer a unique explicit declaration over shorter collisions",
+        "Provide source excerpts, parent IDs and heuristic flags"
+      ],
+      "evidence": "Production query for star_inequality returns both geometric inputs"
+    },
+    {
+      "id": "CCV-024",
+      "title": "Compare three retrieval methods on pinned evidence",
+      "milestone": "M4",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        "CCV-023"
+      ],
+      "artifacts": [
+        "scripts/riemann_rag.py",
+        "README.md"
+      ],
+      "acceptance_criteria": [
+        "Preserve the original eight questions and report four additional questions separately",
+        "Keep gold labels out of blind output"
+      ],
+      "evidence": "Original and transfer runs reached 8/8 and 4/4 complete target sets for lean_evidence"
+    },
+    {
+      "id": "CCV-025",
+      "title": "Document reproducible local and full stack workflows",
+      "milestone": "M5",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        "CCV-015",
+        "CCV-019",
+        "CCV-021",
+        "CCV-024"
+      ],
+      "artifacts": [
+        "docs/verification.md",
+        "README.md"
+      ],
+      "acceptance_criteria": [
+        "Document optional installation, model boundaries and output interpretation",
+        "Exercise the documented shell example"
+      ],
+      "evidence": "Walkthrough produced a failing mutant, evidence index, passing JS regression and passing C check"
+    },
+    {
+      "id": "CCV-026",
+      "title": "Run the full suite with upstream parity",
+      "milestone": "M5",
+      "status": "done",
+      "progress_percent": 100,
+      "priority": "P0",
+      "risk": "high",
+      "depends_on": [
+        "CCV-025"
+      ],
+      "artifacts": [
+        "tests/test_verification.py"
+      ],
+      "acceptance_criteria": [
+        "Run with CC_VERIFY_ALL=1 and matching ANANTA_ROOT",
+        "Require zero failures and no parity violations"
+      ],
+      "evidence": "77 tests passed with no skips. Boundary scan passed."
+    }
+  ],
+  "critical_path_tasks": [
+    "CCV-001",
+    "CCV-002",
+    "CCV-004",
+    "CCV-007",
+    "CCV-008",
+    "CCV-010",
+    "CCV-013",
+    "CCV-014",
+    "CCV-018",
+    "CCV-019",
+    "CCV-025",
+    "CCV-026"
+  ],
+  "tasks_status_summary": {
+    "total": 26,
+    "by_status": {
+      "todo": 0,
+      "in_progress": 0,
+      "partial": 0,
+      "blocked": 0,
+      "done": 26
+    },
+    "progress_percent_done": 100,
+    "by_priority": {
+      "P0": 16,
+      "P1": 10
+    },
+    "by_risk": {
+      "high": 15,
+      "medium": 10,
+      "low": 1
+    },
+    "critical_path": {
+      "total": 12,
+      "done": 12,
+      "remaining": 0
+    },
+    "milestones": {
+      "total": 5,
+      "todo": 0,
+      "in_progress": 0,
+      "blocked": 0,
+      "done": 5
+    }
+  }
+}
