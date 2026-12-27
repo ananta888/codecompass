@@ -14,3 +14,26 @@ assert.equal(graph.around('a').edges.length,2);
 assert.throws(()=>normalize({nodes:[{id:'a'},{id:'a'}],edges:[]},'dup'));
 assert.throws(()=>normalize({nodes:[{id:'a'}],edges:[{source:'a',target:'b'}]},'bad'));
 console.log('OK');
+
+const {demos,demoKind,experiments,isDiscrete,explanation}=await compile('function-demos');
+const expected={Summe:['sum',3,4],Subtraktion:['difference',1,1],Multiplikation:['product',2,-2],Betrag:['absolute',3,3],Sinus:['sine',0,1],Exponentialfunktion:['exponential',2,.5],Differentialrechnung:['derivative',3,2],Integralrechnung:['integral',2,-2],'Komplexe Zahl':['complex',Math.sqrt(5),Math.sqrt(5)],Division:['ratio',4,2],Potenz:['power',2.25,-3.375]};
+for(const [title,[key,before,after]] of Object.entries(expected)){
+ assert.equal(demoKind(title),key);
+ const d=demos[key],e=experiments[key];
+ assert.ok(Math.abs(d.f(...e.from)-before)<1e-10);
+ assert.ok(Math.abs(d.f(...e.to)-after)<1e-10);
+ assert.ok(explanation[key].length>25&&!explanation[key].includes('=>'));
+}
+assert.equal(demoKind('Riemann-Integral'),'square');
+assert.equal(demoKind('Nullstelle'),'square');
+assert.equal(demoKind('Integralrechnung in Riemann-Flächen'),'square');
+assert.equal(isDiscrete('power'),true);
+assert.equal(isDiscrete('sine'),false);
+for(const [kind,d] of Object.entries(demos)) {
+ const e=experiments[kind];
+ for(const p of [d.start,e.from,e.to]){
+  assert.ok(p[0]>=d.x[0]&&p[0]<=d.x[1]&&p[1]>=d.y[0]&&p[1]<=d.y[1]);
+  assert.ok(Number.isFinite(d.f(...p)));
+ }
+}
+console.log('15 function experiments: verified mappings, bounds and numerical comparisons');

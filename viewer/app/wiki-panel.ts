@@ -1,3 +1,4 @@
+import type {LabSource} from './function-demos';
 import {Component,computed,input,signal,output} from '@angular/core';
 import {binary,hash} from './runner';
 import {Article,Hit,WikiIndex,rankTitles} from './math-wiki';
@@ -50,7 +51,7 @@ async function validated(blob:Blob,item:Manifest['shards'][number]){
 <button class="title" (click)="explore(h.article.title)">{{h.article.title}}</button>
 @if(h.via){<small>Verknüpft mit {{h.via}}</small>}
 <small>{{h.section.heading}}</small>
-<button class="edge" [disabled]="busy()" (click)="explainGraph.emit(h.article.title)">3D-Lernreise ↗</button>
+<button class="edge" [disabled]="busy()" (click)="openLab(h)">3D-Lernreise ↗</button>
 <div>{{h.section.text.slice(0,320)}}{{h.section.text.length>320?' …':''}}</div>
 <small><a target="_blank" rel="noopener noreferrer" [href]="h.article.url">Revision {{h.article.revision}} ↗</a>
  · {{h.article.attribution}} · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">{{h.article.license}}</a></small>
@@ -84,7 +85,7 @@ input[type=checkbox]{min-height:0;accent-color:#11635b}
 .edge{font-size:14px;margin:4px 4px 0 0}
 `]})
 export class WikiPanel{
- topic=input('');context=input('');question=input('');busy=input(false);maxSelected=input(2);explainGraph=output<string>();
+ topic=input('');context=input('');question=input('');busy=input(false);maxSelected=input(2);explainGraph=output<LabSource>();
  index=signal(new WikiIndex([]));
  note=signal('');loading=signal(false);
  auto=signal(false);
@@ -111,6 +112,7 @@ export class WikiPanel{
  });
  constructor(){if(this.embedded)void this.restore()}
  setQuery(text:string){this.search.set({topic:this.topic(),text})}
+ openLab(h:Hit){this.explainGraph.emit({title:h.article.title,revision:h.article.revision,url:h.article.url,heading:h.section.heading,via:h.via})}
  chosen(h:Hit){return this.selected().some(x=>x.article.title===h.article.title)}
  clearSelection(){if(!this.busy()){this.auto.set(false);this.pinned.set({topic:this.topic(),hits:[]})}}
  remove(h:Hit){

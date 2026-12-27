@@ -108,3 +108,20 @@ Nach dem Build: `node check-remote-context.mjs` (simulierter Anbieter; kein API-
 prüft die realen vollständigen Wiki-Daten mit 20 Quellen auf Desktop und die
 interaktive Summe-Lernreise; PUBLIC_TEST=1 nutzt das öffentliche HTML/den
 öffentlichen Wiki-Index, Modellantworten bleiben simuliert.
+
+R16: Die 3D-Lernreise enthält jetzt 14 thematische Experimente plus eine
+klar gekennzeichnete allgemeine quadratische Übung. Neu: Subtraktion,
+Multiplikation, Betrag/Abstand, Sinus/Phase, Exponentialfunktion,
+Differenzenquotient/Grenzwert, bestimmtes Integral, komplexer Betrag,
+Quotient und diskrete ganzzahlige Potenzen. Ein geführter Vergleich zeigt
+zwei mathematisch bestimmte Messpunkte (blau vorher, rot nachher) und
+erklärt den Unterschied; der ausgewählte Agent erzählt. Bei geöffnetem
+Wiki-Artikel erscheint seine tatsächliche Revision, Abschnitt und ggf.
+Artikelnetz-Verbindung. Der Quelleninhalt geht weiterhin nur über die
+explizite Quellenwahl an einen KI-Anbieter. Ein ungeprüftes Thema bleibt
+als allgemeines Beispiel gekennzeichnet. Die Simulation ist kein Lean-Beweis.
+
+`node check.mjs` prüft die Zuordnung, Definitionsbereiche, diskreten Parameter
+und Zahlenwerte der Experimente. `smoke_wiki_selection.mjs` prüft zusätzlich
+die echte Wiki-Revision im Labor sowie den Integral-Vergleich (2 → −2),
+unveränderte Quellenauswahl, Summe und Quiz in Chrome und Firefox.

@@ -1,3 +1,4 @@
+import type {LabSource} from './function-demos';
 import {loginUrl,sessionWithSSO} from './sso';
 import {MeetAgent,RoomLink} from './meet';
 import {WikiPanel} from './wiki-panel';
@@ -358,7 +359,7 @@ export class Chat implements OnDestroy{
  @Input() refs:{label:string,id:string}[]=[];
  @Output() suggest=new EventEmitter<string>();
  @Output() inspectTopic=new EventEmitter<string>();
- @Output() explainGraph=new EventEmitter<string>();
+ @Output() explainGraph=new EventEmitter<LabSource>();
  @Input() simulationContext='';
  lastSources:{label:string,id:string}[]=[];
  @ViewChild(WikiPanel) wiki?:WikiPanel;

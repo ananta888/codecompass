@@ -202,3 +202,23 @@ R15 web and API health verified; exact public HTML SHA256
 Images codecompass-sso-api:20261227-r15 and codecompass-sso-web:20261227-r15.
 Rollback web R14, API R9; consistent SQLite backup /opt/ananta/codecompass/rollback/r15-sso/gateway.sqlite3 integrity ok.
 Meet and Keycloak containers unchanged.
+
+### R16 Expanded source-linked 3D learning experiments (2026-12-27)
+
+14 topic-matched examples plus one explicitly labeled generic fallback.
+Ten new examples (difference, product, absolute distance, sine phase,
+exponential base, derivative difference quotient, oriented integral,
+complex magnitude, ratio, and discrete integer power). Explicit guided
+before/after measurement with two visible points, mathematical narrative
+and quiz; actual Wiki title, heading, revision and relation remain visible.
+No unselected article excerpt is sent; no automatic API request or
+provider/role/budget changes. Both browser models and API paths retained.
+Numeric checks and exact source-revision/Integral (+2 → −2) plus Summe
+measurements, quiz, 20-source desktop cap and mocked outgoing provider
+payload passed Candidate Chromium mobile/desktop and Firefox mobile.
+Web-only image codecompass-journey:20261227-r16
+(09cadc96a496), exact HTML SHA256
+a572b7ea31991f4277d8260f9b50a17302c1b0a98475edb3d33fd7775f4eb941.
+R15 API, Keycloak and Meet IDs and data unchanged. Rollback uses
+codecompass-sso-web:20261227-r15 and existing R15 API, web-only controlled
+compose upgrade. No database changes.

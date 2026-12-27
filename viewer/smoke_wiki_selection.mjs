@@ -59,6 +59,17 @@ for(const [engine,width] of [[chromium,390],[chromium,1320],[firefox,390]]){
  const sum=await search('Summe');await sum.getByRole('button',{name:'3D-Lernreise ↗',exact:true}).click();
  const lab=page.locator('cc-function-lab');await lab.getByText('f(x, y) = x + y',{exact:true}).waitFor();
  await lab.locator('.measurement').filter({hasText:'Höhe = 3'}).waitFor();
+ const revision=await sum.getByRole('link',{name:/Revision/}).getAttribute('href');
+ assert.equal(await lab.locator('.source a').getAttribute('href'),revision);
+ const integral=await search('Integralrechnung');
+ await integral.getByRole('button',{name:'3D-Lernreise ↗',exact:true}).click();
+ await lab.getByText('Orientiertes Integral',{exact:true}).waitFor();
+ await lab.getByRole('button',{name:'Grenzen vertauschen',exact:true}).click();
+ await lab.locator('.comparison').filter({hasText:'Vorher: 2 · Nachher: -2'}).waitFor();
+ await lab.locator('.measurement').filter({hasText:'Höhe = -2'}).waitFor();
+ await count(n,20);
+ await (await search('Summe')).getByRole('button',{name:'3D-Lernreise ↗',exact:true}).click();
+ await lab.getByText('f(x, y) = x + y',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Infinity',exact:true}).click();
  await lab.getByText('Infinity · 3D-Lernreise',{exact:true}).waitFor();
  await lab.getByRole('button',{name:'x + 1 ausprobieren',exact:true}).click();

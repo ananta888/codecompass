@@ -1,3 +1,4 @@
+import type {LabTopic,LabSource} from './function-demos';
 import {loginUrl} from './sso';
 import {depthKey,depthLesson} from './guided-depth';
 import {entryStudy} from './guided-entry';
@@ -239,7 +240,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
  @if(mode==='guide'&&guide.leaf){<button class="continue" (click)="nextLeaf()">{{guide.leaf===guide.here.children.at(-1)?'Zur Dateiliste':'Nächster Eintrag →'}}</button>}
  @if(voice.pending()){<small role="status">Fish Audio lädt …</small>}
  @if(voice.enabled()&&mode!=='guide'&&mode!=='analysis'){<button (click)="voice.stop()">■ Stopp</button>}
- @if(activeLab();as selectedLab){<cc-function-lab [topic]="selectedLab" [actor]="names[pet]" [portrait]="images[pet]" [level]="level()" (tell)="voice.say($event,pet)" (measured)="labMeasurement.set($event)" (attempted)="learn.attempt(scope(),$event)" (closed)="closeLab()"/>}
+ @if(activeLab();as selectedLab){<cc-function-lab [topic]="selectedLab.topic" [source]="selectedLab.source" [actor]="names[pet]" [portrait]="images[pet]" [level]="level()" (tell)="voice.say($event,pet)" (measured)="labMeasurement.set($event)" (attempted)="learn.attempt(scope(),$event)" (closed)="closeLab()"/>}
  <cc-chat #agent [learning]="learn.prompt(scope())" [inspect]="mode==='analysis'" [refs]="mode==='analysis'?ins.refs:[]" (inspectTopic)="analysis($event)" (suggest)="ins.suggest($event)" (readAloud)="voice.turns($event)" (roleSelected)="syncRole($event)" (explainGraph)="openLab($event)" [simulationContext]="activeLab()?labMeasurement():''" [catalog]="catalog" [hidden]="!chat&&mode!=='guide'&&mode!=='analysis'" [node]="mode==='analysis'?ins.context:viewer.state.selectedNode()" [extra]="mode==='analysis'?ins.evidence:[]"/>
 </div>
 </app-graph-viewer>
@@ -325,11 +326,11 @@ class MapApp{
  ins=new Inspector(this.atlas,this.guide);
  depthKey=depthKey;depthLesson=depthLesson;entryStudy=entryStudy;
  studyResult=signal<{id:string,level:number,text:string}|null>(null);
- lab=signal<{key:string,topic:string}|null>(null);labMeasurement=signal('');
+ lab=signal<{key:string,topic:string,source?:LabSource}|null>(null);labMeasurement=signal('');
  labKey(){return this.mode+':'+(this.mode==='analysis'?this.ins.topic?.node_id:this.mode==='guide'?this.guide.selected.node.node_id:this.viewer?.state.selectedNode()?.id||'')}
- activeLab(){const l=this.lab();return l?.key===this.labKey()?l.topic:''}
+ activeLab(){const l=this.lab();return l?.key===this.labKey()?l:null}
  closeLab(){this.voice.stop();this.lab.set(null);this.labMeasurement.set('')}
- openLab(topic:string){this.voice.stop();this.labMeasurement.set('');this.lab.set({key:this.labKey(),topic:String(topic).slice(0,200)});this.discuss=true;this.chat=true;requestAnimationFrame(()=>document.querySelector('cc-function-lab')?.scrollIntoView({block:'start'}))}
+ openLab(topic:LabTopic){this.voice.stop();this.labMeasurement.set('');this.lab.set({key:this.labKey(),topic:(typeof topic==='string'?topic:topic.title).slice(0,200),source:typeof topic==='string'?undefined:topic});this.discuss=true;this.chat=true;requestAnimationFrame(()=>document.querySelector('cc-function-lab')?.scrollIntoView({block:'start'}))}
  studyFeedback(){const r=this.studyResult();return r&&r.id===this.ins.topic?.node_id&&r.level===this.level()?r.text:''}
  answerStudy(j:number){const study=entryStudy(this.ins.topic,this.level(),this.ins.all);const ok=j===study.correct;this.learn.attempt(this.scope(),ok);this.studyResult.set({id:this.ins.topic.node_id,level:this.level(),text:(ok?'Richtig! ':'Noch einmal: ')+study.feedback})}
 
