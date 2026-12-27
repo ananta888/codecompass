@@ -1,0 +1,87 @@
+"""Offline regression checks against deploy/meet_gateway at ac22324. No network."""
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
+    import gateway as g
+
+
+class Access(unittest.TestCase):
+    def setUp(self):
+        stack = self.enterContext
+        root = stack(tempfile.TemporaryDirectory())
+        stack(patch.object(g, 'DATA', Path(root)))
+        stack(patch.object(g, 'upstream', side_effect=AssertionError('unexpected network')))
+        self.provider = stack(patch.object(g, 'paid_chat', return_value=({}, 1)))
+        g.init()
+
+    def call(self, path, roles=None, method='GET', subject='a', body=None, origin=True):
+        h = object.__new__(g.Handler)
+        h.path = g.PREFIX + '/' + path
+        h.headers = {'Origin': g.ORIGIN} if origin else {}
+        if roles is not None:
+            h.session = lambda: {'cc_roles': roles, 'sub': subject}
+        h.reply = Mock()
+        h.body = lambda *args: body
+        try:
+            h.dispatch(method)
+        except g.APIError as exc:
+            return exc.status, None
+        return h.reply.call_args.args[:2]
+
+    def test_denials(self):
+        for path in ('audio/speech','chat/completions','decision'):
+            for roles, origin, status in [(None,True,401),(['guest'],True,403),(['user'],False,403)]:
+                self.assertEqual(self.call(path,roles,'POST',origin=origin)[0],status)
+        for path, method in [('admin','GET'),('admin/config','GET'),('admin/config','POST'),('admin/usage','GET')]:
+            for roles in (['teacher'],['user'],['guest'],['premium']):
+                self.assertEqual(self.call(path,roles,method)[0],403)
+        self.assertEqual(self.call('admin/config',['admin'])[0],200)
+        self.assertEqual(self.call('admin/config',['admin'],'POST',origin=False)[0],403)
+        self.provider.assert_not_called()
+
+    def test_profile(self):
+        path = 'profile?dataset=identical'
+        body = {'entries':[{'scope':['algebra'],'level':1}]}
+        self.assertEqual(self.call(path)[0],401)
+        self.assertEqual(self.call(path,['guest'],'POST',body=body)[0],200)
+        self.assertEqual(self.call(path,['guest'])[1],body)
+        self.assertEqual(self.call(path,['admin'],subject='b')[1],{'entries':[]})
+        self.assertEqual(self.call(path,['user'],'POST',origin=False)[0],403)
+
+    def test_optional_guest_patch(self):
+        if g.DEFAULTS["authenticated_default_user"]:
+            self.skipTest("original gateway without guest patch")
+        (g.DATA/"guest-trial.enabled").touch()
+        config = dict(g.DEFAULTS,chat_enabled=True)
+        with patch.object(g,"cfg",return_value=config), patch.object(g,"price_current"):
+            for i, status in enumerate([200,200,200,429]):
+                provider = "DeepSeek" if i%2 else "OpenRouter"
+                body = dict(provider=provider,model=sorted(g.CHAT_MODELS[provider])[0],stream=False,
+                            max_tokens=64,messages=[dict(role="user",content="Hallo")])
+                self.assertEqual(self.call("chat/completions",["guest"],"POST",body=body)[0],status)
+            self.assertEqual(self.call("decision",["guest"],"POST")[0],403)
+            self.assertEqual(self.call("audio/speech",["guest"],"POST")[0],403)
+            self.assertEqual(self.call("chat/completions",None,"POST",body=body)[0],401)
+        self.assertEqual(self.provider.call_count,3)
+
+    def test_default_and_restricted_policy(self):
+        claims = dict(active=True,iss=g.ISSUER,aud=[g.AUDIENCE],azp=g.CLIENT,
+                      sub='a',exp=time.time()+60,resource_access={'other':{'roles':['admin']}})
+        for fallback, expected in [(True,200),(False,403)]:
+            config = dict(g.DEFAULTS,authenticated_default_user=fallback,chat_enabled=True)
+            with patch.object(g,'kc_post',return_value=claims), patch.object(g,'cfg',return_value=config), patch.object(g,'price_current'):
+                roles = g.token_claim('fixture')['cc_roles']
+                body = dict(provider='DeepSeek',model='deepseek-flash',stream=False,max_tokens=64,
+                            messages=[{'role':'user','content':'Hallo'}])
+                self.assertEqual(self.call('chat/completions',roles,'POST',body=body)[0],expected)
+        self.provider.assert_called_once()
+
+
+if __name__ == '__main__':
+    unittest.main()

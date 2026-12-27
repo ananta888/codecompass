@@ -1,0 +1,155 @@
+[
+  {
+    "key": "0b64f9",
+    "q": "Explain the two geometric inputs before cancelling the common height in star_inequality.",
+    "i": 5,
+    "context": "[1] Ziel star_inequality\nLineare Beziehungen kombinieren. Gemeinsamen positiven Faktor einer Ungleichung kürzen.\nVerweise: [3] [5] [2] [4]\nKommentar: The main inequality for admissible data D: m·rem ≤ (log b)²·𝓑, where rem is the remainder `Data.remainder` and 𝓑 = f·a·(log b)³ is `Data.budget`. The inequality (⋆): upper bound for weighted non-split primes.\nAussage: {P} {D : Data P} : D.m * D.remainder ≤ D.logB ^ 2 * D.budget\nTerm: D.exists_family_covolumeSq_le.elim fun n ⟨y, i, big, ⟨δ, index, I⟩, short⟩ ↦ by have d0 : (0 : ℝ) < D.rowDim := mod_cast … 4 * D.x ^ 99 + 10 * log (1 + D.b ^ 2) * D.budget := by linarith…\n\n[2] Hilfssatz Data.abs_mainHeight_add_remainder_le\nKommentar: Crude bound: |h_main| + m·|rem| ≤ b² x⁹⁹, with h_main = `Data.mainHeight` and rem = `Data.remainder`.\n\n[3] Hilfssatz Data.exists_family_covolumeSq_le\nKommentar: There are n ≥ (1 − 4/b²)D independent rows, D = dim(rows), of index at most 5D log(1 + b²) fa log³ b, whose untwisted lifts have squared covolume at most exp(n(h_main − m·rem + fa log⁴ b)) at all σ ∈ Aut ℂ.\n\n[4] Hilfssatz Data.integral_forms_long\nKommentar: Integral forms are long: if n ≥ (1 − 4/b²)D independent rows, D = dim(rows), have index at most δ and their untwisted lifts have squared covolume ≤ e^V at all σ ∈ Aut ℂ, then D(h_main − 3fa log⁴ b) ≤ V + 2δ.\n\n[5] Hilfssatz Data.finrank_rows_ne_zero\nKommentar: For admissible data D, the space of rows has nonzero finite dimension over ℂ. Translates of the columns fill the rows.",
+    "ids": [
+      "lean:New/Main.lean:121::star_inequality",
+      "lean:New/Endgame/ShortAndEnough.lean:74::Data.abs_mainHeight_add_remainder_le",
+      "lean:New/Endgame/LongForms.lean:78::Data.exists_family_covolumeSq_le",
+      "lean:New/Endgame/LongForms.lean:63::Data.integral_forms_long",
+      "lean:New/Filling/FillingTheorem.lean:45::Data.finrank_rows_ne_zero"
+    ]
+  },
+  {
+    "key": "782206",
+    "q": "Explain abs_lambdaSum_exp_le via the bound on each term.",
+    "i": 12,
+    "context": "[1] Ziel abs_lambdaSum_exp_le\nDreiecksungleichung: Betrag der Summe ≤ Summe der Beträge. Summe durch Anzahl mal Einzelschranke abschätzen. Potenzen über die Ordnung ihrer Basen vergleichen.\nVerweise: [3] [2]\nAussage: r v : |lambdaSum d M r (rexp v)| ≤ 2 * rexp v\nSchritte: grw [lambdaSum, abs_div, abs_sum_le_sum_abs, sum_le_card_nsmul _ _ (2 * v.exp ^ r)] <;> simp +contextual [abs_div, le_floor_iff, exp_nonneg, mul_le_mul, div_le_of_le_mul₀, field, lambdaClass_nonneg_and_abs_le, pow_le_pow_left₀, floor_le]\n\n[2] Hilfssatz lambdaClass_nonneg_and_abs_le\nVerweise: [4]\nAussage: ν : 0 ≤ lambdaClass d M ν ∧ |lambdaClass d M ν| ≤ 2 * ν\n\n[3] Definition lambdaSum\nVerweise: [4]\nKommentar: The sum y^{−r} ∑_{1≤ν≤y} λ(ν) ν^{r−1}, with λ = `lambdaClass`: for r = 0 it is ∑ λ(ν)/ν, for r = 1 it is y⁻¹ ∑ λ(ν).\n\n[4] Definition lambdaClass\nKommentar: The weight λ(ν) = Λ(ν)(1 − (ν/d)) for ν ≡ 1 mod M, and 0 otherwise; Λ is von Mangoldt's function and (ν/d) the Legendre symbol.",
+    "ids": [
+      "lean:New/Endgame/PrimeError.lean:45::abs_lambdaSum_exp_le",
+      "lean:New/Endgame/PrimeError.lean:41::lambdaClass_nonneg_and_abs_le",
+      "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+      "lean:New/Endgame/PrimeError.lean:25::lambdaClass"
+    ]
+  },
+  {
+    "key": "35e750",
+    "q": "Explain LFunction_eq_zero_re_of_isPrimitive via the general theorem and its proof.",
+    "i": 8,
+    "context": "[1] Ziel LFunction_eq_zero_re_of_isPrimitive\nSpezialisierung durch Anwendung von LFunction_eq_zero_re auf die angegebenen Argumente. Anonyme Argumente werden nicht explizit weitergereicht.\nVerweise: [3] [2]\nAussage: PrimitiveDirichletLZerosOnLine\nTerm: fun N _ χ _ ↦ LFunction_eq_zero_re N χ\n\n[2] Hilfssatz LFunction_eq_zero_re\nDirekte Anwendung von New.zeros_on_line mit New.grh als Argument.\nVerweise: [4] [5]\nAussage: DirichletLZerosOnLine\nTerm: New.zeros_on_line New.grh\n\n[3] Definition PrimitiveDirichletLZerosOnLine\nDefinition, keine zusätzliche Beweisannahme.\nAussage: Prop\nWert: ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2\n\n[4] Hilfssatz New.zeros_on_line\nKommentar: Assume h: no Dirichlet L-function vanishes in Re s > 1/2 (the pole at s = 1 excepted). Then GRH holds: for χ of any modulus, every zero of L(s, χ) with 0 < Re s < 1 has Re s = 1/2.\n\n[5] Hilfssatz New.grh\nKommentar: The generalised Riemann hypothesis for Dirichlet L-functions, in half-plane form: for every N ≥ 1 and every Dirichlet character χ mod N, L(s, χ) ≠ 0 when Re s > 1/2, the pole s = 1 of the principal character excepted. No Dirichlet L-function vanishes in Re s > 1/2.",
+    "ids": [
+      "lean:Main.lean:12::LFunction_eq_zero_re_of_isPrimitive",
+      "lean:Main.lean:10::LFunction_eq_zero_re",
+      "lean:Statements.lean:14::PrimitiveDirichletLZerosOnLine",
+      "lean:New/Main.lean:194::New.zeros_on_line",
+      "lean:New/Main.lean:174::New.grh"
+    ]
+  },
+  {
+    "key": "35954a",
+    "q": "Explain the twist and Landau steps in entireL_ne_zero_of_primeError_le.",
+    "i": 6,
+    "context": "[1] Ziel entireL_ne_zero_of_primeError_le\nVerweise: [2] [4] [3] [5]\nKommentar: One-sided criterion: let β > 1/2 and a be a unit mod M such that every prime d ≡ a is ≡ 7 mod 8, prime to M, with R_M(x) ≤ x^{β−1} for large x (`primeError`). Then `entireL` χ has no zero in Re s > β for any χ mod M. One-sided bound for non-split primes gives a zero-free half-plane.\nAussage: {M} [NeZero M] {a : ZMod M} {β} (hβ : 1 / 2 < β) (ha : IsUnit a) (h : ∀ d : Primes, d = a → (d.1 % 8 = 7 ∧ M.Coprime d) ∧ ∀ᶠ x in atTop, primeError d M x ≤ x ^ (β - 1)) ρ (hρ : β < ρ.re) (χ : DirichletCharacter ℂ M) : entireL χ ρ ≠ 0\nSchritte: let…\n\n[2] Hilfssatz exists_entireL_quadTwist_ne_zero\nKommentar: Let β > 1/2, y real, and a a unit mod N whose primes are ≡ 7 mod 8 and prime to N. For some prime d ≡ a, no L̃(s, ξ·(·/d)), ξ mod N, vanishes on re s ≥ β, |im s| ≤ y; L̃ is `entireL`. Known result: Zero density for quadratic twists by mean values over real characters.\n\n[3] Hilfssatz IsPolar.landau\nKommentar: Landau's lemma. Let E satisfy `IsPolar` with residues r, and let β > 0. If re r(x) ≥ 0 for all real x > β and E(v) ≤ e^{(β−1)v} for large v, then r(ρ) = 0 whenever re ρ > β. Known result: Landau's lemma on Dirichlet integrals of one sign.\n\n[4] Hilfssatz isPolar_primeError\nVerweise: [5]\nKommentar: For d ≡ 7 mod 8 prime to M, v ↦ R_M(e^v) is polar (`IsPolar`) with residue at s equal to ∑_ξ (ord_s L̃(ξ) − ord_s L̃(ξ(·/d))) / (φ(M) s(1 − s)), ξ over the characters mod M, L̃ = `entireL`.\n\n[5] Hilfssatz tendsto_sub_mul_logDeriv_entireL\nSchließlich geltende Bedingungen gemeinsam verwenden.\nAussage: (analyticOrderNatAt (entireL χ) s = 0 ↔ entireL χ s ≠ 0) ∧ Tendsto (fun z ↦ (z - s) * logDeriv (entireL χ) z) (𝓝[≠] s) (𝓝 (analyticOrderNatAt (entireL χ) s + 0))\nTerm: have ⟨g, a, b, e⟩ := (analyticAt_entireL ..).analyticOrderAt_ne_top.1 (entireL_ne_zero χ le_rfl congr($((analyticOrderAt_eq_top_iff_eq_zero s (by fun_prop)).1 ·) 1)) ⟨by simp [e.eq_of_nhds, b], .congr' (mem_inf_principal.2 (by filter_upwards [e.deriv, e, a.continuousAt.eventually_ne b, a.eventually_analyticAt] cases analyticOrderNatAt…",
+    "ids": [
+      "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+      "lean:Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean:193::exists_entireL_quadTwist_ne_zero",
+      "lean:Lib/Analytic/Landau/PolarLandau.lean:88::IsPolar.landau",
+      "lean:New/Endgame/PrimeError.lean:69::isPolar_primeError",
+      "lean:Lib/Analytic/Landau/PolarLandau.lean:64::tendsto_sub_mul_logDeriv_entireL"
+    ]
+  },
+  {
+    "key": "54c6f7",
+    "q": "How does LFunction_one_sub_eq_zero reduce to primitive characters and Euler factors?",
+    "i": 9,
+    "context": "[1] Ziel LFunction_one_sub_eq_zero\nVerweise: [3] [2]\nKommentar: Symmetry of the zeros: if L(s, χ) = 0, re s ≠ 0 and s ≠ 1, then either s is a pole of the gamma factor of χ (where Mathlib gives it the value 0), or L(1 − s, χ⁻¹) = 0.\nAussage: s (h0 : s.re ≠ 0) (h1 : s ≠ 1) (hs : LFunction χ s = 0) : χ.gammaFactor s = 0 ∨ LFunction χ⁻¹ (1 - s) = 0\nSchritte: obtain ⟨M, f, ψ, _, h, rfl⟩ := exists_isPrimitive_changeLevel_eq χ have := ψ.changeLevel_eq_cast_of_dvd f (-1) simp_all … M, @eq_comm ℂ 1, DirichletCharacter.Even, IsPrimitive.completedLFunction_one_sub (ψ.conductor_inv.trans h)]; lia\n\n[2] Hilfssatz prod_euler_factor_ne_zero\nKommentar: For a Dirichlet character χ, a natural number M and Re s ≠ 0, the product of the Euler factors 1 − χ(p)p^{−s} over the primes p dividing M is not zero.\n\n[3] Hilfssatz exists_isPrimitive_changeLevel_eq\nKommentar: Every complex Dirichlet character χ mod N, with N ≥ 1, is induced by a primitive character ψ mod M for some divisor M ≥ 1 of N.",
+    "ids": [
+      "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+      "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero",
+      "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:21::exists_isPrimitive_changeLevel_eq"
+    ]
+  },
+  {
+    "key": "40e6fa",
+    "q": "Expand primeError_eq_sum using the definitions of the weighted sum and error.",
+    "i": 10,
+    "context": "[1] Ziel primeError_eq_sum\nSummanden auf dem Schnitt der Indexbereiche vergleichen.\nVerweise: [3] [5] [4] [2]\nKommentar: For 0 < z ≤ A, `primeError d M z` in terms of the sum ∑_{ν ≤ A} λ(ν)(A/ν − A/z)⁺, where λ is `lambdaClass d M`.\nAussage: (A : ℕ) {z : ℝ} (u : 0 < z) (h : z ≤ A) : primeError d M z = ∑ ν ∈ Icc 1 A, lambdaClass d M ν * (A / ν - A / z)⁺ / A - z.log / φ M - re (logDerivMean d M 1)\nSchritte: have := u.trans_le h simp [primeError, lambdaSum, sum_div, ← sum_sub_distrib]; apply sum_congr_of_eq_on_inter <;> simp +contextual [le_floor_iff u.le, field] <;> rify <;> grind\n\n[2] Definition lambdaSum\nVerweise: [5]\nKommentar: The sum y^{−r} ∑_{1≤ν≤y} λ(ν) ν^{r−1}, with λ = `lambdaClass`: for r = 0 it is ∑ λ(ν)/ν, for r = 1 it is y⁻¹ ∑ λ(ν).\n\n[3] Definition primeError\nVerweise: [2] [4]\nKommentar: The remainder R_M(x) = ∑_{ν≤x} λ(ν)(1/ν − 1/x) − log x/φ(M) − Re `logDerivMean`(1), where λ(ν) = Λ(ν)(1 − (ν/d)) for ν ≡ 1 mod M, else 0.\n\n[4] Definition logDerivMean\nKommentar: The function φ(M)⁻¹(∑_ξ (L̃′/L̃(s, ξ·(·/d)) − L̃′/L̃(s, ξ)) − 1), summed over the characters ξ mod M, where L̃ is `entireL`.\n\n[5] Definition lambdaClass\nKommentar: The weight λ(ν) = Λ(ν)(1 − (ν/d)) for ν ≡ 1 mod M, and 0 otherwise; Λ is von Mangoldt's function and (ν/d) the Legendre symbol.",
+    "ids": [
+      "lean:New/Endgame/PrimeError.lean:60::primeError_eq_sum",
+      "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+      "lean:New/Endgame/PrimeError.lean:38::primeError",
+      "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+      "lean:New/Endgame/PrimeError.lean:25::lambdaClass"
+    ]
+  },
+  {
+    "key": "ce9868",
+    "q": "Reduce eventually_primeError_le_rpow to the choice of data, window and main inequality.",
+    "i": 4,
+    "context": "[1] Ziel eventually_primeError_le_rpow\nSchließlich geltende Bedingungen gemeinsam verwenden.\nVerweise: [2] [3] [4] [5]\nKommentar: One-sided bound: for parameters N₀, d as in `Parameters` and 0 < ε < 1/100, the remainder R_{N₀}(x) (`primeError`) is at most x^{8ε − 1/2} for all large x.\nAussage: (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 ∧ ε < 1 / 100) : ∀ᶠ x in atTop, primeError P.d P.N₀ x ≤ x ^ (8 * ε + 2⁻¹ - 1)\nSchritte: filter_upwards [h.elim (exists_data P), tendsto_log_atTop.const_mul_atTop (r := 1e6) (by bound) ((isPolar_primeError … / D'.m / D'.a / #D.thick + exp (-(1e6 * D.logX)) := by grw [star_inequality, w]…\n\n[2] Hilfssatz exists_data\nKommentar: Let 0 < ε < 1/100. For all large x there are admissible data with scale x, log x₁ = x^{ε/6} ≥ (10⁶ log x)², log log b = ε log x, and at least 3^c 2^s / log b thick places.\n\n[3] Hilfssatz IsPolar.exists_window_sub_mul_le\nKommentar: If E and E' are polar (`IsPolar`), then for all large t and every X in [0, e^t] there is u in [t, t²] with E(u) − X E'(u) ≤ e^{−t}. A good second scale in every long window.\n\n[4] Hilfssatz Data.remainder_eq\nKommentar: The remainder in terms of prime sums: rem = a·(#thick·(R_{N₀}(x) − R_{N₀}(x₁)) + #tops·R₁(x₁)), where R_M = `primeError` and #thick, #tops count the thick places and the tops.\n\n[5] Hilfssatz star_inequality\nKommentar: The main inequality for admissible data D: m·rem ≤ (log b)²·𝓑, where rem is the remainder `Data.remainder` and 𝓑 = f·a·(log b)³ is `Data.budget`. The inequality (⋆): upper bound for weighted non-split primes.",
+    "ids": [
+      "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+      "lean:New/Data/DataExist.lean:49::exists_data",
+      "lean:New/Endgame/OneSidedCriterion.lean:73::IsPolar.exists_window_sub_mul_le",
+      "lean:New/Endgame/ShortAndEnough.lean:86::Data.remainder_eq",
+      "lean:New/Main.lean:121::star_inequality"
+    ]
+  },
+  {
+    "key": "f63a88",
+    "q": "Explain why riemannZeta_eq_zero_re needs no second proof.",
+    "i": 1,
+    "context": "[1] Ziel riemannZeta_eq_zero_re\nDirekte Wiederverwendung: riemannHypothesis ist selbst der Beweisterm. Kein zweiter Beweis.\nVerweise: [3] [2]\nAussage: RiemannZetaZerosOnLine\nTerm: riemannHypothesis\n\n[2] Hilfssatz riemannHypothesis\nDirekte Anwendung von New.zeta_zeros_on_line mit New.grh als Argument.\nVerweise: [4] [5]\nAussage: RiemannHypothesis\nTerm: New.zeta_zeros_on_line New.grh\n\n[3] Definition RiemannZetaZerosOnLine\nDefinition, keine zusätzliche Beweisannahme.\nAussage: Prop\nWert: ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * ((n : ℂ) + 1)) → s ≠ 1 → s.re = 1 / 2\n\n[4] Hilfssatz New.zeta_zeros_on_line\nVerweise: [3]\nKommentar: Assume h: no Dirichlet L-function vanishes in Re s > 1/2 (the pole at s = 1 excepted). Then the Riemann hypothesis holds: every zero s ≠ 1 of ζ other than −2, −4, … has Re s = 1/2.\n\n[5] Hilfssatz New.grh\nKommentar: The generalised Riemann hypothesis for Dirichlet L-functions, in half-plane form: for every N ≥ 1 and every Dirichlet character χ mod N, L(s, χ) ≠ 0 when Re s > 1/2, the pole s = 1 of the principal character excepted. No Dirichlet L-function vanishes in Re s > 1/2.",
+    "ids": [
+      "lean:Main.lean:6::riemannZeta_eq_zero_re",
+      "lean:Main.lean:4::riemannHypothesis",
+      "lean:Statements.lean:3::RiemannZetaZerosOnLine",
+      "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+      "lean:New/Main.lean:174::New.grh"
+    ]
+  },
+  {
+    "key": "690448",
+    "q": "Reduce New.zeros_on_line to reflection and the nonvanishing hypothesis.",
+    "i": 7,
+    "context": "[1] Ziel New.zeros_on_line\nVerweise: [4] [3] [2]\nKommentar: Assume h: no Dirichlet L-function vanishes in Re s > 1/2 (the pole at s = 1 excepted). Then GRH holds: for χ of any modulus, every zero of L(s, χ) with 0 < Re s < 1 has Re s = 1/2.\nAussage: (h : DirichletLNonvanishingRightOfHalf) : DirichletLZerosOnLine\nTerm: fun N _ ↦ by grind [h N, Complex.one_re, Complex.sub_re, → LFunction_one_sub_eq_zero, Complex.ext_iff, DirichletCharacter.gammaFactor, Complex.Gammaℝ_ne_zero_of_re_pos]\n\n[2] Hilfssatz LFunction_one_sub_eq_zero\nVerweise: [5]\nKommentar: Symmetry of the zeros: if L(s, χ) = 0, re s ≠ 0 and s ≠ 1, then either s is a pole of the gamma factor of χ (where Mathlib gives it the value 0), or L(1 − s, χ⁻¹) = 0.\n\n[3] Definition DirichletLZerosOnLine\nDefinition, keine zusätzliche Beweisannahme.\nAussage: Prop\nWert: ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2\n\n[4] Definition DirichletLNonvanishingRightOfHalf\nDefinition, keine zusätzliche Beweisannahme.\nAussage: Prop\nWert: ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0\n\n[5] Hilfssatz prod_euler_factor_ne_zero\nKommentar: For a Dirichlet character χ, a natural number M and Re s ≠ 0, the product of the Euler factors 1 − χ(p)p^{−s} over the primes p dividing M is not zero.",
+    "ids": [
+      "lean:New/Main.lean:194::New.zeros_on_line",
+      "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+      "lean:Statements.lean:10::DirichletLZerosOnLine",
+      "lean:Statements.lean:6::DirichletLNonvanishingRightOfHalf",
+      "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero"
+    ]
+  },
+  {
+    "key": "548b47",
+    "q": "Explain the weights and logarithmic term of primeError.",
+    "i": 11,
+    "context": "[1] Ziel primeError\nDefinition, keine zusätzliche Beweisannahme.\nVerweise: [2] [3]\nKommentar: The remainder R_M(x) = ∑_{ν≤x} λ(ν)(1/ν − 1/x) − log x/φ(M) − Re `logDerivMean`(1), where λ(ν) = Λ(ν)(1 − (ν/d)) for ν ≡ 1 mod M, else 0.\nAussage: [NeZero M] x\nWert: lambdaSum d M 0 x - lambdaSum d M 1 x - x.log / φ M - (logDerivMean d M 1).re\n\n[2] Definition lambdaSum\nVerweise: [4]\nKommentar: The sum y^{−r} ∑_{1≤ν≤y} λ(ν) ν^{r−1}, with λ = `lambdaClass`: for r = 0 it is ∑ λ(ν)/ν, for r = 1 it is y⁻¹ ∑ λ(ν).\n\n[3] Definition logDerivMean\nVerweise: [5]\nKommentar: The function φ(M)⁻¹(∑_ξ (L̃′/L̃(s, ξ·(·/d)) − L̃′/L̃(s, ξ)) − 1), summed over the characters ξ mod M, where L̃ is `entireL`.\n\n[4] Definition lambdaClass\nKommentar: The weight λ(ν) = Λ(ν)(1 − (ν/d)) for ν ≡ 1 mod M, and 0 otherwise; Λ is von Mangoldt's function and (ν/d) the Legendre symbol.\n\n[5] Definition quadTwist\nKommentar: For a Dirichlet character χ mod N and a prime d, the character mod Nd that is the product of χ and the Legendre symbol (·/d).",
+    "ids": [
+      "lean:New/Endgame/PrimeError.lean:38::primeError",
+      "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+      "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+      "lean:New/Endgame/PrimeError.lean:25::lambdaClass",
+      "lean:Lib/General/NumberTheory/QuadField.lean:26::quadTwist"
+    ]
+  },
+  {
+    "key": "920c36",
+    "q": "Simplify riemannHypothesis into a right half-plane argument and reflection.",
+    "i": 2,
+    "context": "[1] Ziel riemannHypothesis\nDirekte Anwendung von New.zeta_zeros_on_line mit New.grh als Argument.\nVerweise: [2] [3]\nAussage: RiemannHypothesis\nTerm: New.zeta_zeros_on_line New.grh\n\n[2] Hilfssatz New.zeta_zeros_on_line\nKommentar: Assume h: no Dirichlet L-function vanishes in Re s > 1/2 (the pole at s = 1 excepted). Then the Riemann hypothesis holds: every zero s ≠ 1 of ζ other than −2, −4, … has Re s = 1/2.\n\n[3] Hilfssatz New.grh\nVerweise: [4] [5]\nKommentar: The generalised Riemann hypothesis for Dirichlet L-functions, in half-plane form: for every N ≥ 1 and every Dirichlet character χ mod N, L(s, χ) ≠ 0 when Re s > 1/2, the pole s = 1 of the principal character excepted. No Dirichlet L-function vanishes in Re s > 1/2.\n\n[4] Hilfssatz entireL_ne_zero_of_primeError_le\nKommentar: One-sided criterion: let β > 1/2 and a be a unit mod M such that every prime d ≡ a is ≡ 7 mod 8, prime to M, with R_M(x) ≤ x^{β−1} for large x (`primeError`). Then `entireL` χ has no zero in Re s > β for any χ mod M. One-sided bound for non-split primes gives a zero-free half-plane.\n\n[5] Hilfssatz eventually_primeError_le_rpow\nKommentar: One-sided bound: for parameters N₀, d as in `Parameters` and 0 < ε < 1/100, the remainder R_{N₀}(x) (`primeError`) is at most x^{8ε − 1/2} for all large x.",
+    "ids": [
+      "lean:Main.lean:4::riemannHypothesis",
+      "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+      "lean:New/Main.lean:174::New.grh",
+      "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+      "lean:New/Main.lean:149::eventually_primeError_le_rpow"
+    ]
+  },
+  {
+    "key": "6cd55d",
+    "q": "Explain New.grh using the prime error bound and analytic criterion.",
+    "i": 3,
+    "context": "[1] Ziel New.grh\nVerweise: [5] [2] [4] [3]\nKommentar: The generalised Riemann hypothesis for Dirichlet L-functions, in half-plane form: for every N ≥ 1 and every Dirichlet character χ mod N, L(s, χ) ≠ 0 when Re s > 1/2, the pole s = 1 of the principal character excepted. No Dirichlet L-function vanishes in Re s > 1/2.\nAussage: DirichletLNonvanishingRightOfHalf\nTerm: fun q _ χ ρ hρ pole zero ↦ by set ε := (ρ.re ⊓ 1 - 2⁻¹) / 51 have induced : entireL (χ.changeLevel (dvd_mul_left q 18480)) ρ = … exact ⟨⟨P.instHeegD.2, (P.coprime_N₁_d 0).coprime_mul_right⟩, eventually_primeError_le_rpow P (by grind)⟩\n\n[2] Hilfssatz entireL_ne_zero_of_primeError_le\nKommentar: One-sided criterion: let β > 1/2 and a be a unit mod M such that every prime d ≡ a is ≡ 7 mod 8, prime to M, with R_M(x) ≤ x^{β−1} for large x (`primeError`). Then `entireL` χ has no zero in Re s > β for any χ mod M. One-sided bound for non-split primes gives a zero-free half-plane.\n\n[3] Hilfssatz eventually_primeError_le_rpow\nVerweise: [4]\nKommentar: One-sided bound: for parameters N₀, d as in `Parameters` and 0 < ε < 1/100, the remainder R_{N₀}(x) (`primeError`) is at most x^{8ε − 1/2} for all large x.\n\n[4] Hilfssatz coprime_N₁_d\nAussage: (P.N₁ s).Coprime P.d\nTerm: (P.4.coprime_iff_not_dvd.2 ((P.chiK_eq_one_of_dvd P.4).mt (by simp [chiK]))).symm\n\n[5] Definition DirichletLNonvanishingRightOfHalf\nDefinition, keine zusätzliche Beweisannahme.\nAussage: Prop\nWert: ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0",
+    "ids": [
+      "lean:New/Main.lean:174::New.grh",
+      "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+      "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+      "lean:New/Data/Different.lean:74::coprime_N₁_d",
+      "lean:Statements.lean:6::DirichletLNonvanishingRightOfHalf"
+    ]
+  }
+]

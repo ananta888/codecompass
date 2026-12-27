@@ -1,0 +1,41 @@
+--- a/deploy/meet_gateway/gateway.py
++++ b/deploy/meet_gateway/gateway.py
+@@ -14,7 +14,7 @@
+ ROLES = {"guest","user","teacher","premium","admin"}
+ DATA = Path(os.environ.get("CC_DATA_DIR","/data"))
+ SECRET_DIR = Path(os.environ.get("CC_SECRET_DIR","/run/cc-secrets"))
+-DEFAULTS = {"fish_enabled":False,"chat_enabled":False,"jev_enabled":False,"authenticated_default_user":True,"factor":5,"user_requests":20,"group_requests":50,"global_requests":100,"user_chars":6000,"group_chars":20000,"global_chars":40000,"user_parallel":1,"group_parallel":2,"global_parallel":3,"daily_microusd":1000000,"monthly_microusd":10000000,"user_daily_microusd":100000,"group_daily_microusd":300000,"user_overrides":{},"group_overrides":{}}
++DEFAULTS = {"fish_enabled":False,"chat_enabled":False,"jev_enabled":False,"authenticated_default_user":False,"factor":5,"user_requests":20,"group_requests":50,"global_requests":100,"user_chars":6000,"group_chars":20000,"global_chars":40000,"user_parallel":1,"group_parallel":2,"global_parallel":3,"daily_microusd":1000000,"monthly_microusd":10000000,"user_daily_microusd":100000,"group_daily_microusd":300000,"user_overrides":{},"group_overrides":{}}
+ MAX_BODY = 16384
+ LOCK = threading.RLock()
+ PENDING = {}
+@@ -384,7 +384,12 @@
+             return
+         if method=="POST" and path in (PREFIX+"/chat/completions",PREFIX+"/decision"):
+             self.require_origin();claims=self.session()
+-            if not set(claims["cc_roles"])&{"user","teacher","premium","admin"}:raise APIError(403,"role_denied")
++            guest = claims["cc_roles"] == ["guest"]
++            if guest:
++                if path != PREFIX+"/chat/completions" or not (DATA/"guest-trial.enabled").is_file():
++                    raise APIError(403,"role_denied")
++            elif not set(claims["cc_roles"]) & {"user","teacher","premium","admin"}:
++                raise APIError(403,"role_denied")
+             c=cfg();price_current()
+             if path.endswith("/decision"):
+                 if not c["jev_enabled"]:raise APIError(503,"jev_disabled")
+@@ -393,7 +398,14 @@
+             else:
+                 if not c["chat_enabled"]:raise APIError(503,"chat_disabled")
+                 provider,body,size,cost=chat_body(self.body());fn=lambda:paid_chat(provider,body)
+-            rid=reserve(claims["sub"],groups_for(claims),size,cost,provider,c);start=time.monotonic()
++            groups=groups_for(claims)
++            if guest:
++                subject=claims["sub"]
++                limits=dict(c["user_overrides"].get(subject,{}))
++                for name,cap in (("requests",3),("parallel",1),("daily_microusd",50000)):
++                    limits[name]=min(cap,c["user_"+name],limits.get(name,cap))
++                c={**c,"user_overrides":{subject:limits}}
++            rid=reserve(claims["sub"],groups,size,cost,provider,c);start=time.monotonic()
+             try:
+                 reply,actual=fn();record_usage(rid,actual)
+                 elapsed=time.monotonic()-start;time.sleep(max(0,min(elapsed*(c["factor"]-1),40-elapsed)))
