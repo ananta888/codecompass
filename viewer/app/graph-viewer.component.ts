@@ -62,7 +62,7 @@ import {
         [neighborhoodAnchorLabel]="state.focusNodeLabel()"
         [visibleNodeCount]="state.filteredNodes().length"
         [visibleEdgeCount]="state.filteredEdges().length"
-        [webglAvailable]="webglAvailable"
+        [webglAvailable]="true"
         (viewModeChange)="setViewMode($event)"
         (layoutModeChange)="layoutMode = $event"
         (graph3dLayoutModeChange)="graph3dLayoutMode = $event"
@@ -112,6 +112,7 @@ import {
 
       <div class="gv-body">
         <div class="gv-renderer">
+          <ng-content select=".projection"/>
           @switch (state.viewMode()) {
             @case ('simple') {
               <app-simple-graph-view
@@ -141,7 +142,7 @@ import {
               />
             }
             @case ('3d') {
-              <app-graph-3d-view [heat]="heat" [maxDegree]="maxDegree()"
+              <app-graph-3d-view [software]="!webglAvailable" [heat]="heat" [maxDegree]="maxDegree()"
                 [graph]="state.filteredGraph()"
                 [layoutMode]="graph3dLayoutMode"
                 [interactionContextKey]="graphInteractionContextKey"
@@ -343,13 +344,11 @@ export class GraphViewerComponent implements OnChanges, OnInit {
     } catch {
       this.webglAvailable = false;
     }
-    if (!this.webglAvailable && this.state.viewMode() === '3d') {
-      this.state.setViewMode('simple');
-    }
+
   }
 
   setViewMode(mode: import('./graph-view-mode').GraphViewMode): void {
-    if (mode === '3d' && !this.webglAvailable) return;
+
     this.state.setViewMode(mode);
   }
 

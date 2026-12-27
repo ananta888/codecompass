@@ -1,21 +1,37 @@
 import '@angular/compiler';
 import {Chat} from './chat';
-import {Component,ViewChild,signal,provideZonelessChangeDetection,ChangeDetectorRef,inject} from '@angular/core';
+import {HostListener,Component,ViewChild,signal,provideZonelessChangeDetection,ChangeDetectorRef,inject} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {GraphViewerComponent} from './graph-viewer.component';
 import {Atlas,normalize,Graph,Node} from './atlas';
 import {Surface} from './surface';
 
 const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
-@Component({selector:'cc-map',standalone:true,imports:[GraphViewerComponent,Surface,Chat],template:`
+@Component({selector:'cc-map',host:{'[class.expanded]':'maximized','[class.zetaOnly]':"mode==='zeta'",'[class.blend]':"mode==='overlay'",'[class.rotateZ]':"target==='zeta'"}, standalone:true,imports:[GraphViewerComponent,Surface,Chat],template:`
+<div class="switcher">
+<div role="group" aria-label="Ansicht wechseln" class="tabs">
+@for(tab of modes;track tab.id){
+<button [attr.aria-pressed]="mode===tab.id" (click)="showMode(tab.id)">{{tab.name}}</button>
+}
+</div>
+<button class="expand" [attr.aria-pressed]="maximized" (click)="zoomView()">{{maximized?'⤢ Zurück':'⛶ Vollbild'}}</button>
+@if(mode==='overlay'){
+<div class="mix"><span>Drehen</span>
+<button (click)="target='graph'" [attr.aria-pressed]="target==='graph'">Karte</button>
+<button (click)="target='zeta'" [attr.aria-pressed]="target==='zeta'">ζ</button>
+<label>ζ <input aria-label="Deckkraft Zeta" type="range" min="15" max="90" [value]="opacity" (input)="opacity=+$any($event.target).value"> {{opacity}}%</label>
+<button (click)="measure=!measure" [attr.aria-pressed]="measure">Messen</button>
+</div>}
+</div>
 <header><strong><i>⌘</i> CodeCompass</strong><span>{{atlas.raw.source_ref}} · {{atlas.raw.nodes.length}} Knoten · {{atlas.raw.edges.length}} Kanten</span>
 <button (click)="input.click()">JSON öffnen</button><input hidden type="file" #input (change)="read(input)" accept=".json">
-<button (click)="toggleZeta()" [attr.aria-pressed]="zeta">ζ Zeta-Fläche</button>
+
 @if(atlas.nodes.has(start)){<button (click)="go(start)">Zum Hauptsatz</button>}
 <button (click)="toggleChat()" [attr.aria-pressed]="chat">Agenten-Chat</button><button (click)="info.showModal()">Hilfe</button></header>
 <dialog #info><button (click)="info.close()">Schließen</button><h2>Projektkarte</h2>
 <p>Ziehen dreht die Karte. Mit dem Mausrad oder zwei Fingern zoomst du. Wähle eine Domäne und dann einen Knoten. Die Pfeile zeigen die Richtung der Beziehung.</p>
 <p>Die Suche oben durchläuft alle Ebenen. Die Filter darunter wirken auf den aktuellen Ausschnitt. Die Zeta-Fläche lässt sich unabhängig drehen und abtasten. Ihre Achsen haben keine räumliche Entsprechung im Codegraphen.</p>
+<p>Overlay legt die Ansichten optisch übereinander. Wähle die drehbare Ebene und regle die Deckkraft von ζ. Knoten sind keine Messpunkte. „Messen“ öffnet die Werte der Zeta-Fläche.</p>
 <p>Die Verweise wurden statisch ermittelt. Die deutsche Erklärung ist eine KI-Lernhilfe. Weder Verweise noch Grafik ersetzen eine formale Prüfung. JSON-Dateien werden im Browser verarbeitet.</p>
 <a href="https://github.com/ananta888/codecompass/tree/main/viewer" target="_blank" rel="noopener">Quellcode · AGPL-3.0-or-later · Peter Stuiber</a>
 <pre>{{atlas.raw.notice}}</pre></dialog>
@@ -42,6 +58,9 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 </div>
 <main [class.hideLabels]="!labels"><article>
 <app-graph-viewer #viewer [rawGraphData]="view" [chatOpen]="chat">
+<div class="projection" [style.--alpha]="opacity/100">
+@if(visited){<zeta-layer id="zeta" [compact]="mode==='overlay'||maximized" [controls]="mode==='overlay'?measure:!maximized||showValues" (toggleControls)="showValues=!showValues"/>}
+</div>
 <div class="reader" [class.large]="large">
  <div class="bar">
  <strong>{{(chat && viewer.state.selectedNode()?.label) || viewer.state.selectedNode()?.domainId || 'CodeCompass'}}</strong>
@@ -71,7 +90,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 }
 </footer>}
 </article>
-@if(zeta){<zeta-layer id="zeta" (closeLayer)="toggleZeta()"/>}
+
 </main>
 `})
 class MapApp{
@@ -107,15 +126,29 @@ class MapApp{
     if(panel&&el)panel.scrollTop+=el.getBoundingClientRect().top-panel.getBoundingClientRect().top-105;
   })
  }
- ngAfterViewInit(){if(this.zeta)this.locateZeta()}
- locateZeta(){requestAnimationFrame(()=>document.getElementById('zeta')?.scrollIntoView({block:'start'}))}
- toggleZeta(){
-  this.zeta=!this.zeta;
-  if(this.zeta)this.locateZeta();
-  else requestAnimationFrame(()=>document.querySelector('.gv-body')?.scrollIntoView({block:'center'}));
-  try{window.history.replaceState(null,'',location.pathname+location.search+(this.zeta?'#zeta':''))}catch{}
+ modes=[{id:'map',name:'Karte'},{id:'zeta',name:'ζ Zeta'},{id:'overlay',name:'Overlay'}];
+ mode=location.hash==='#zeta'?'zeta':location.hash==='#overlay'?'overlay':'map';
+ visited=this.mode!=='map';target='graph';opacity=62;measure=false;showValues=false;
+ maximized=false;
+ showMode(id:string){
+  this.mode=id;
+  if(id!=='map')this.visited=true;
+  this.viewer?.setViewMode('3d');
+  if(id==='overlay')this.target='graph';
+  try{window.history.replaceState(null,'',location.pathname+location.search+(id==='map'?'':'#'+id))}catch{}
+  window.scrollTo(0,0);
  }
- chat=false;zeta=location.hash==='#zeta';error=signal('');matches:Node[]=[];
+ @HostListener('window:hashchange') readMode(){this.showMode(['#overlay','#zeta'].includes(location.hash)?location.hash.slice(1):'map')}
+ @HostListener('document:fullscreenchange') syncFull(){this.maximized=!!document.fullscreenElement;this.cd.markForCheck()}
+ @HostListener('document:keydown.escape') escape(){if(!document.fullscreenElement)this.maximized=false}
+ async zoomView(){
+  this.maximized=!this.maximized;
+  if(this.maximized){
+   this.viewer?.setViewMode('3d');
+   try{await document.documentElement.requestFullscreen()}catch{/* CSS keeps the viewport filled. */}
+  }else if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});
+ }
+ chat=false;error=signal('');matches:Node[]=[];
  history:string[][]=[];current=['domains',''];
  count(){return this.atlas.raw.nodes.filter(n=>n.attributes['Karte']).length}
  find(q:string){

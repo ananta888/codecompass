@@ -1,3 +1,4 @@
+import {CanvasGraph} from './canvas-graph';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -29,8 +30,13 @@ import { graphVisualTooltipText } from './graph-visual-tooltip';
   standalone: true,
   selector: 'app-graph-3d-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ForceGraph3dRendererComponent],
+  imports: [ForceGraph3dRendererComponent,CanvasGraph],
   template: `
+    @if(software||webglUnavailable){
+     <cc-canvas-graph [graph]="renderGraph" [styles]="renderNodeStyles" [links]="renderEdgeStyles"
+       [selected]="selectedNode?.id" [edge]="selectedEdge?.id" (clear)="clearFocusAndNotify()"
+       (pick)="selectNode($event)" (follow)="selectEdge($event)"/>
+    }@else{
     <app-force-graph-3d-renderer
       [graph]="renderGraph"
       [nodeStyles]="renderNodeStyles"
@@ -49,7 +55,7 @@ import { graphVisualTooltipText } from './graph-visual-tooltip';
       (edgeSelected)="selectEdge($event)"
       (selectionCleared)="clearFocusAndNotify()"
       (availabilityChange)="webglUnavailable = !$event"
-    />
+    />}
   `,
   styles: [`
     :host { display: flex; flex: 1; width: 100%; height: 100%; min-height: 0; position: relative; overflow: hidden; }
@@ -84,6 +90,7 @@ export class Graph3dViewComponent implements OnChanges {
   renderNodeStyles: Readonly<Record<string, Readonly<RenderNodeStyle>>> = {};
   renderEdgeStyles: Readonly<Record<string, Readonly<RenderEdgeStyle>>> = {};
   focusedNodeId: string | null = null;
+  @Input() software=false;
   webglUnavailable = false;
 
   private readonly nodeMap = new Map<string, GraphNode>();

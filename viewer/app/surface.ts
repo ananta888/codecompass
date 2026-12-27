@@ -1,11 +1,11 @@
-import {Output,EventEmitter,Component,ElementRef,ViewChild,AfterViewInit,OnDestroy,signal} from '@angular/core';
+import {Input,Output,EventEmitter,Component,ElementRef,ViewChild,AfterViewInit,OnDestroy,signal} from '@angular/core';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {magnitude,zeros} from './zeta';
 
 @Component({selector:'zeta-layer',standalone:true,template:`
-<div class="surface" #box><button class="back" (click)="closeLayer.emit()">← Zur Karte</button></div>
-<section>
+<div class="surface" #box>@if(compact){<button class="back" (click)="toggleControls.emit()">{{controls?'Werte aus':'Werte'}}</button>}</div>
+<section [hidden]="!controls">
 <b>ζ(σ + it) · Betrag</b> <button (click)="reset()">Ansicht zurücksetzen</button>
 <div style="background:linear-gradient(90deg,#263cbb,#b44991,#f2634c,#ffac33,#ffec84);height:9px;border-radius:6px;margin-top:8px"></div>
 <div style="display:flex;justify-content:space-between"><span>0</span><span>1</span><span>2</span><span>3</span><span>4+</span></div>
@@ -25,7 +25,7 @@ label{display:flex;gap:8px;align-items:center;margin:5px 0}input{flex:1;width:90
 button{color:white;background:#274460;border:1px solid #51718e;border-radius:6px;padding:5px;margin:2px;cursor:pointer}output{color:#5eead4}
 `]})
 export class Surface implements AfterViewInit,OnDestroy{
- @Output() closeLayer=new EventEmitter<void>();
+ @Input() controls=true;@Input() compact=false;@Output() toggleControls=new EventEmitter<void>();
  @ViewChild('box') box!:ElementRef<HTMLElement>;
  zeros=zeros;x=.5;t=zeros[0];value=signal(magnitude(this.x,this.t));failed=signal(false);
  scene=new T.Scene();camera=new T.PerspectiveCamera(42,1,.1,120);
@@ -75,9 +75,9 @@ export class Surface implements AfterViewInit,OnDestroy{
  reset(){this.camera.position.set(9,8,9).multiplyScalar(Math.max(1.09,1.08/this.camera.aspect));this.control?.target.set(0,1.3,0);this.control?.update();this.draw()}
  ngAfterViewInit(){
   const box=this.box.nativeElement;
-  try{this.renderer=new T.WebGLRenderer({antialias:true})}catch{this.failed.set(true)}
+  try{this.renderer=new T.WebGLRenderer({antialias:true,alpha:true})}catch{this.failed.set(true)}
   const el=this.renderer?.domElement??document.createElement('canvas');box.append(el);el.style.position='absolute';
-  this.renderer?.setClearColor(0x0f172a);
+  this.renderer?.setClearColor(0x0f172a,0);
   this.control=new OrbitControls(this.camera,el);
   this.control.addEventListener('change',this.draw);
   const cols=this.renderer?50:24,rows=this.renderer?360:144;
@@ -119,9 +119,18 @@ export class Surface implements AfterViewInit,OnDestroy{
     const p=ray.intersectObject(mesh)[0]?.point;
     if(p)this.move(p.x/5+.5,19-p.z*2);
   };
+  let fit=0;
   this.observer=new ResizeObserver(()=>{
     const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
-    if(this.renderer)this.renderer.setSize(w,h);else{el.width=w;el.height=h}this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.reset()
+    if(this.renderer)this.renderer.setSize(w,h);else{el.width=w;el.height=h}this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
+    const scale=Math.max(1.09,1.08/this.camera.aspect);
+    if(!fit)this.reset();
+    else{
+      const target=this.control!.target;
+      this.camera.position.sub(target).multiplyScalar(scale/fit).add(target);
+      this.control!.update();this.draw()
+    }
+    fit=scale;
   });this.observer.observe(box);
  }
  ngOnDestroy(){
