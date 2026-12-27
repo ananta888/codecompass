@@ -1,4 +1,8 @@
 import '@angular/compiler';
+import {Inspector} from './inspect';
+import {activity} from './activities';
+import {Narrator} from './narrator';
+import {Guide,Branch} from './guide';
 import {Chat} from './chat';
 import {HostListener,Component,ViewChild,signal,provideZonelessChangeDetection,ChangeDetectorRef,inject} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
@@ -7,20 +11,29 @@ import {Atlas,normalize,Graph,Node} from './atlas';
 import {Surface} from './surface';
 
 const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
-@Component({selector:'cc-map',host:{'[class.expanded]':'maximized','[class.zetaOnly]':"mode==='zeta'",'[class.blend]':"mode==='overlay'",'[class.rotateZ]':"target==='zeta'"}, standalone:true,imports:[GraphViewerComponent,Surface,Chat],template:`
+@Component({selector:'cc-map',host:{'[class.analyzing]':"mode==='analysis'",'[class.sunny]':"mode==='guide'&&sunny",'[class.guided]':"mode==='guide'",'[class.discuss]':'discuss','[class.expanded]':'maximized','[class.zetaOnly]':"mode==='zeta'",'[class.blend]':"mode==='overlay'",'[class.rotateZ]':"target==='zeta'"}, standalone:true,imports:[GraphViewerComponent,Surface,Chat],template:`
 <div class="switcher">
 <div role="group" aria-label="Ansicht wechseln" class="tabs">
 @for(tab of modes;track tab.id){
 <button [attr.aria-pressed]="mode===tab.id" (click)="showMode(tab.id)">{{tab.name}}</button>
 }
 </div>
-<button class="expand" [attr.aria-pressed]="maximized" (click)="zoomView()">{{maximized?'⤢ Zurück':'⛶ Vollbild'}}</button>
+<button class="expand" [attr.aria-label]="maximized?'Vollbild beenden':'Vollbild'" [attr.aria-pressed]="maximized" (click)="zoomView()">{{maximized?'⤢ Zurück':'⛶ Vollbild'}}</button>
 @if(mode==='overlay'){
 <div class="mix"><span>Drehen</span>
 <button (click)="target='graph'" [attr.aria-pressed]="target==='graph'">Karte</button>
 <button (click)="target='zeta'" [attr.aria-pressed]="target==='zeta'">ζ</button>
 <label>ζ <input aria-label="Deckkraft Zeta" type="range" min="15" max="90" [value]="opacity" (input)="opacity=+$any($event.target).value"> {{opacity}}%</label>
 <button (click)="measure=!measure" [attr.aria-pressed]="measure">Messen</button>
+</div>}
+@if(mode==='guide'||mode==='analysis'){
+<div class="crew">
+@for(name of names;track name;let i=$index){
+<button [disabled]="agent.busy()" [attr.aria-label]="name" [attr.aria-pressed]="pet===i" (click)="companion(i)"><img [src]="images[i]" alt=""><span>{{name}}</span></button>
+}
+@if(mode==='guide'){<button (click)="talk()" [attr.aria-pressed]="voice.enabled()">{{voice.enabled()?'■ Stopp':'▷ Vorlesen'}}</button>
+<button (click)="sunny=!sunny">{{sunny?'Netz':'ζ Pfad'}}</button>}
+@else{@if(voice.enabled()){<button (click)="voice.stop()">■ Stopp</button>}<button (click)="discuss=!discuss" class="swap40">{{discuss?'← Analyse':'Chat →'}}</button>}
 </div>}
 </div>
 <header><strong><i>⌘</i> CodeCompass</strong><span>{{atlas.raw.source_ref}} · {{atlas.raw.nodes.length}} Knoten · {{atlas.raw.edges.length}} Kanten</span>
@@ -31,6 +44,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 <dialog #info><button (click)="info.close()">Schließen</button><h2>Projektkarte</h2>
 <p>Ziehen dreht die Karte. Mit dem Mausrad oder zwei Fingern zoomst du. Wähle eine Domäne und dann einen Knoten. Die Pfeile zeigen die Richtung der Beziehung.</p>
 <p>Die Suche oben durchläuft alle Ebenen. Die Filter darunter wirken auf den aktuellen Ausschnitt. Die Zeta-Fläche lässt sich unabhängig drehen und abtasten. Ihre Achsen haben keine räumliche Entsprechung im Codegraphen.</p>
+<p>Pfad führt von der Domäne über Quellordner und Datei zum Eintrag. Die Verbindungslinien zeigen die Gruppierung. Der Chat erhält die aktuelle Auswahl.</p>
 <p>Overlay legt die Ansichten optisch übereinander. Wähle die drehbare Ebene und regle die Deckkraft von ζ. Knoten sind keine Messpunkte. „Messen“ öffnet die Werte der Zeta-Fläche.</p>
 <p>Die Verweise wurden statisch ermittelt. Die deutsche Erklärung ist eine KI-Lernhilfe. Weder Verweise noch Grafik ersetzen eine formale Prüfung. JSON-Dateien werden im Browser verarbeitet.</p>
 <a href="https://github.com/ananta888/codecompass/tree/main/viewer" target="_blank" rel="noopener">Quellcode · AGPL-3.0-or-later · Peter Stuiber</a>
@@ -56,23 +70,93 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 <label><input type="checkbox" checked (change)="toggle('imports')">Importe</label>
 <label><input type="checkbox" checked (change)="labels=!labels">Texte in 3D</label>
 </div>
-<main [class.hideLabels]="!labels"><article>
-<app-graph-viewer #viewer [rawGraphData]="view" [chatOpen]="chat">
+<main [class.hideLabels]="!labels">
+@if(mode==='guide'){
+<aside class="walk">
+<div class="crumbs">
+<button (click)="up(0)">Alle Domänen</button>
+@for(item of guide.path;track item.node.node_id;let i=$index){
+<span>›</span><button (click)="up(i+1)">{{item.node.attributes['name']}}</button>
+}
+</div>
+<div class="walkTitle"><b>{{guide.level}}</b><label>Schritt <select aria-label="Schrittgröße" [value]="guide.batch" (change)="batch(+$any($event.target).value)"><option value="5">5</option><option value="10">10</option></select></label></div>
+<div class="walkCount" aria-live="polite">{{guide.visible.length}} von {{guide.here.children.length}} · {{guide.path.length===1?'nach Quellordner':'in dieser Liste'}}</div>
+<div class="walkList" tabindex="0" [attr.aria-label]="guide.level" (scroll)="extend($any($event.target))">
+@for(row of guide.visible;track row.node.node_id;let i=$index){
+<button class="walkRow" [attr.aria-pressed]="guide.leaf===row" (pointerenter)="preview(i)" (focus)="preview(i)" (click)="drill(row)">
+<span>{{i+1}}</span><div>{{row.node.attributes['name']}}
+<small>{{row.children.length ? description(row) : (row.node.attributes['Karte']?'Lernkarte '+row.node.attributes['Karte']:row.node.node_type)}}</small></div>›</button>
+}
+@if(guide.visible.length<guide.here.children.length){<button class="more" (click)="more()">Weitere {{min(guide.batch,guide.here.children.length-guide.visible.length)}} anzeigen ↓</button>}
+</div>
+<div class="walkBottom"><button [disabled]="!guide.path.length" (click)="up(guide.path.length-1)">← Ebene</button><button (click)="discuss=true">Zum Chat →</button></div>
+</aside>
+}
+<article>
+<app-graph-viewer #viewer [rawGraphData]="mode==='guide'?guide.graph:view" [chatOpen]="mode==='analysis'||mode==='guide'||chat" (picked)="graphPick($event)">
 <div class="projection" [style.--alpha]="opacity/100">
-@if(visited){<zeta-layer id="zeta" [compact]="mode==='overlay'||maximized" [controls]="mode==='overlay'?measure:!maximized||showValues" (toggleControls)="showValues=!showValues"/>}
+@if(mode==='analysis'&&ins.topic){
+<section class="inspect">
+<div class="actions40">
+<button [disabled]="!ins.stack.length" (click)="ins.back()">← Zurück</button>
+<button (click)="copyTopic()">{{copied()?'Kopiert':'Link kopieren'}}</button>
+@if(ins.source){<a [href]="ins.source" target="_blank" rel="noopener noreferrer">Lean auf GitHub ↗</a>}
+</div>
+<small>{{ins.context.domainId}} · {{ins.topic.node_type}} · {{ins.context.file}}</small>
+<h2>{{ins.context.label}}</h2>
+<p>{{ins.context.content}}</p>
+@if(ins.topic.attributes['Lean']){<details open><summary>Lean-Quelltext</summary><pre>{{ins.topic.attributes['Lean']}}</pre></details>}
+<div class="tools40"><strong>CodeCompass</strong><select aria-label="Analysewerkzeug" [value]="ins.filter" (change)="ins.filter=$any($event.target).value;ins.search(ins.query)">
+<option value="all">Verknüpfungen</option>
+<option value="→">Ausgehend →</option>
+<option value="←">Eingehend ←</option>
+<option value="corpus">Lernkarten durchsuchen</option>
+</select>
+<input type="search" aria-label="In Analyse suchen" placeholder="Name, Datei oder Text …" [value]="ins.query" (input)="ins.search($any($event.target).value)">
+</div>
+<p>{{min(ins.count,ins.results.length)}} von {{ins.results.length}} · {{ins.chosen.length}}/3 im Chat</p>
+@for(hit of ins.results.slice(0,ins.count);track $index){
+<div class="hit40">
+<button (click)="ins.open(hit.item.node_id)"><small>{{hit.relation}} · {{hit.item.attributes['file']}}</small>{{hit.item.attributes['name']}}</button>
+<button [disabled]="!ins.chosen.includes(hit.item)&&ins.chosen.length>=3" (click)="ins.toggle(hit.item)" [attr.aria-pressed]="ins.chosen.includes(hit.item)">{{ins.chosen.includes(hit.item)?'✓ Beleg':'+ Beleg'}}</button>
+</div>}
+@if(ins.count<ins.results.length){<button (click)="ins.count+=10">Weitere anzeigen ↓</button>}
+<p>Die Verweise stammen aus dem Index. Eine Verbindung allein bestätigt keinen Beweis.</p>
+</section>
+}
+@if(mode==='guide'&&sunny){
+<div class="speech" [class.quiz]="pet!==0" aria-live="polite">
+<b>{{names[pet]}} · {{pet===0?guide.selected.node.attributes['name']:pet===1?'Beispiel':'Kurztest'}} {{pet?(' · '+domain()):''}}</b>
+@if(voice.error()){<small role="status">{{voice.error()}}</small>}
+<div>{{story()}}</div>
+@if(pet===2&&!feedback){
+@for(answer of choices();track answer){<button class="answer" (click)="solve(answer)">{{answer}}</button>}
+}
+@if(pet===1){<button class="answer" (click)="explore()">Nullstelle {{zero+1}} besuchen</button>}
+@if(feedback){<button class="answer" (click)="feedback='';companion(0)">Mit Ananta weiter →</button>}
+</div>
+<span class="key35">Zahlen = Auswahl · keine Nullstellen</span>
+}
+@if(visited&&mode!=='analysis'){<zeta-layer id="zeta" [journey]="mode==='guide'&&sunny" [portrait]="images[pet]" [speaker]="names[pet]" [speaking]="voice.speaking()" [markers]="pins" [offset]="offset" [focus]="focus" [measuring]="!!measurement" (jump)="drill($event)" (repeat)="repeat()" [compact]="mode!== 'guide' && (mode==='overlay'||maximized)" [controls]="mode!=='guide'&&(mode==='overlay'?measure:!maximized||showValues)" (toggleControls)="showValues=!showValues"/>}
 </div>
 <div class="reader" [class.large]="large">
  <div class="bar">
- <strong>{{(chat && viewer.state.selectedNode()?.label) || viewer.state.selectedNode()?.domainId || 'CodeCompass'}}</strong>
+ <strong>{{mode==='analysis'?ins.context.label:(chat && viewer.state.selectedNode()?.label) || viewer.state.selectedNode()?.domainId || 'CodeCompass'}}</strong>
  <button (click)="large=!large" [attr.aria-pressed]="large" aria-label="Schrift vergrößern">{{large?'A−':'A+'}}</button>
+ @if(mode==='analysis'){<button class="toList" (click)="discuss=false">← Analyse</button>}@else if(mode==='guide'){<button class="toList" (click)="discuss=false">← Liste</button>}@else{
  <button class="talk" (click)="toggleChat()" [attr.aria-expanded]="chat">{{chat?'Chat zu':'Chat öffnen'}}</button>
- <button aria-label="Karte schließen" (click)="chat=false;viewer.state.clearSelection()">✕</button>
+ <button aria-label="Karte schließen" (click)="chat=false;viewer.state.clearSelection()">✕</button>}
  </div>
- @if(viewer.state.selectedNode(); as selected){
+ @if(mode==='analysis'&&ins.topic){
+ <div class="refs40"><strong>Aktuelles Thema</strong><br>{{ins.context.label}}
+ @for(row of ins.chosen;track row.node_id;let i=$index){<button (click)="ins.toggle(row)">[{{i+1}}] {{row.attributes['name']}} ×</button>}
+ <small>„Passende Belege suchen“ ergänzt lokale Treffer zur Frage. Der Chat erhält das Thema und ausgewählte Auszüge. Lange Texte werden gekürzt.</small></div>
+ }@else if(viewer.state.selectedNode(); as selected){
  <h3 class="detail-title">{{selected.label}}</h3>
  @if(selected.content){<p class="explain">{{selected.content}}</p>}
  }
- <cc-chat [catalog]="catalog" [hidden]="!chat" [node]="viewer.state.selectedNode()"/>
+ @if(mode==='guide'&&guide.leaf){<button class="continue" (click)="nextLeaf()">{{guide.leaf===guide.here.children.at(-1)?'Zur Dateiliste':'Nächster Eintrag →'}}</button>}
+ <cc-chat #agent [inspect]="mode==='analysis'" [refs]="mode==='analysis'?ins.refs:[]" (inspectTopic)="analysis($event)" (suggest)="ins.suggest($event)" (readAloud)="voice.say($event)" (roleSelected)="syncRole($event)" [catalog]="catalog" [hidden]="!chat&&mode!=='guide'&&mode!=='analysis'" [node]="mode==='analysis'?ins.context:viewer.state.selectedNode()" [extra]="mode==='analysis'?ins.evidence:[]"/>
 </div>
 </app-graph-viewer>
 @if(viewer.state.selectedNode(); as n){
@@ -126,19 +210,153 @@ class MapApp{
     if(panel&&el)panel.scrollTop+=el.getBoundingClientRect().top-panel.getBoundingClientRect().top-105;
   })
  }
- modes=[{id:'map',name:'Karte'},{id:'zeta',name:'ζ Zeta'},{id:'overlay',name:'Overlay'}];
- mode=location.hash==='#zeta'?'zeta':location.hash==='#overlay'?'overlay':'map';
- visited=this.mode!=='map';target='graph';opacity=62;measure=false;showValues=false;
+ @ViewChild(Chat) agent!:Chat;
+ names=['Ananta','Infinity','Luna'];images:string[]=(initial as any).trio;
+ voice=new Narrator();pet=0;sunny=true;
+ pins:Branch[]=[];offset=0;focus=0;
+ guide=new Guide(this.atlas);
+ ins=new Inspector(this.atlas,this.guide);
+ copied=signal(false);
+ async copyTopic(){try{await navigator.clipboard.writeText(this.ins.link);this.copied.set(true);setTimeout(()=>this.copied.set(false),1600)}catch{window.prompt('Direktlink',this.ins.link)}}
+ analysis(id?:string){
+  const previous=this.viewer?.state.selectedNode();
+  const domain=this.guide.root.children.find(x=>x.node.attributes['name']===previous?.label);
+  const target=id||(this.mode==='guide'?this.guide.selected.node.node_id:this.mode==='analysis'?this.ins.topic?.node_id:
+    (this.current[0]==='domains'&&domain?domain.node.node_id:previous?.id))||(this.atlas.nodes.has(start)?start:this.guide.root.node.node_id);
+  this.voice.stop();this.discuss=false;this.mode='analysis';this.ins.open(target);
+  if(!this.agent.busy())this.companion(this.pet);
+  window.scrollTo(0,0)
+ }
+ description(row:Branch){
+  const n=row.children.length;
+  return n+' '+(n===1?['Unterbereich','Datei','Eintrag']:['Unterbereiche','Dateien','Einträge'])[this.guide.path.length]+' · '+row.cards+(row.cards===1?' Lernkarte':' Lernkarten');
+ }
+ @ViewChild(Surface) surface?:Surface;
+ feedback='';zero=0;measurement='';
+ domain(){return String(this.guide.path[0]?.node.attributes['name']??'Projekt')}
+ exercise(){return activity(this.domain())}
+ choices(){
+  const [,q,a,b]=this.exercise();
+  return q.length%2?[a,b]:[b,a]
+ }
+ solve(answer:string){
+  const task=this.exercise();
+  this.feedback=(answer===task[2]?'Richtig! ':'Die Lösung ist '+task[2]+'. ')+task[4];
+  if(this.voice.enabled())this.repeat()
+ }
+ explore(){
+  const z=this.surface;if(!z)return;
+  z.move(.5,z.zeros[this.zero]);z.reset();
+  this.measurement='Bei σ = 0,5 und t ≈ '+z.t.toFixed(5).replace('.',',')+' ist der Betrag fast null. Der rote Punkt zeigt die Messung.';
+  this.zero=(this.zero+1)%z.zeros.length;
+  if(this.voice.enabled())this.repeat()
+ }
+ story(){
+  if(this.pet===1)return this.measurement||this.exercise()[0];
+  if(this.pet===2)return this.feedback||this.exercise()[1];
+  const g=this.guide,a=g.selected.node.attributes;
+  if(!g.path.length)return 'Zieh an der Fläche. Tippe auf eine Zahl oder wähle eine Domäne aus der Liste. Die gelben Punkte zeigen Nullstellen.';
+  if(g.leaf){
+   const text=String(a['content']||'').trim();
+   if(a['Karte'])return text;
+   return 'Hier siehst du '+(g.leaf.node.node_type==='def'?'eine Definition':'einen Quelltexteintrag')+' aus '+a['file']+'. Schau dir den Originaltext an. Eine einfache Lernkarte fehlt hier noch.'
+  }
+  const n=g.here.children.length;
+  const intro:Record<string,string>={
+    Analysis:'Wie verändert sich eine Funktion, wenn du ihre Eingabe änderst? Die Zeta-Fläche zeigt dir ein Beispiel.',
+    Arithmetik:'Primzahlen haben genau zwei positive Teiler. Welche Rolle spielen sie bei der Zetafunktion?',
+    Algebra:'Wir suchen Rechenregeln, die für viele Zahlen und andere Objekte gelten.',
+    Geometrie:'Hier geht es um Formen und Räume. Ihre Eigenschaften helfen, Zusammenhänge zu erkennen.',
+    Grundlagen:'Hier findest du Begriffe, die später in den Beweisen gebraucht werden.',
+    Schluss:'Hier werden frühere Ergebnisse zum Schluss des Arguments verknüpft.',
+    Konstruktion:'Hier werden mathematische Objekte Schritt für Schritt aufgebaut.',
+    Darstellungen:'Hier werden abstrakte Regeln durch konkrete Rechenoperationen beschrieben.',
+    'Lokale Theorie':'Hier betrachten wir einzelne Stellen, etwa eine bestimmte Primzahl.'
+  };
+  const hint=g.path.length===1?intro[a['name']]:'';
+  const ask='Tippe auf eine Zahl, um weiterzugehen.';
+  return (hint||'Hier findest du '+n+' '+(n===1?(g.path.length===2?'Datei':'Eintrag'):g.level)+'.')+' '+ask
+ }
+ repeat(){this.voice.say(this.names[this.pet]+'. '+(this.pet?this.domain():this.guide.selected.node.attributes['name'])+'. '+this.story()+(this.pet===2&&!this.feedback?' '+this.choices().join(' oder ')+'?':''))}
+ talk(){if(this.voice.enabled())this.voice.stop();else this.repeat()}
+ syncRole(role:number){
+  const i=[0,1,3].indexOf(role);
+  if(i>=0&&['analysis','guide'].includes(this.mode))this.companion(i)
+ }
+ companion(i:number){
+  this.pet=i;this.feedback='';this.measurement='';this.voice.error.set('');
+  this.sunny=true;
+  document.querySelector('.speech')?.scrollTo(0,0);
+  const role=[0,1,3][i];
+  if(this.agent.role!==role)void this.agent.change(role);
+  if(this.mode==='guide'&&this.voice.enabled())this.repeat()
+ }
+ @HostListener('window:pagehide') quit(){this.voice.stop()}
+ preview(i:number){
+  if(i<0||i>=this.guide.visible.length)return;
+  const start=Math.floor(i/this.guide.batch)*this.guide.batch;
+  if(this.offset!==start||this.pins[0]!==this.guide.visible[start]||this.pins.length!==Math.min(this.guide.batch,this.guide.visible.length-start)){
+   this.offset=start;this.pins=this.guide.visible.slice(start,start+this.guide.batch)
+  }
+  this.focus=i-start;
+ }
+ nextLeaf(){
+  const g=this.guide,i=g.here.children.indexOf(g.leaf!)+1;
+  if(i===g.here.children.length){this.up(g.path.length-1);return}
+  if(i>=g.visible.length)g.more();
+  this.drill(g.visible[i]);
+  requestAnimationFrame(()=>document.querySelectorAll('.walkRow')[i]?.scrollIntoView({block:'nearest'}))
+ }
+ discuss=false;min=Math.min;
+ ngAfterViewInit(){if(location.hash.startsWith('#analysis'))queueMicrotask(()=>{this.analysis(new URLSearchParams(location.hash.split('?')[1]).get('node')||undefined);this.cd.markForCheck()});else if(this.mode==='guide')queueMicrotask(()=>{this.companion(0);this.guideSync()})}
+ guideSync(reset=true){
+  this.preview(this.guide.leaf?this.guide.visible.indexOf(this.guide.leaf):reset?0:Math.min(this.offset,this.guide.visible.length-1));
+  this.cd.detectChanges();
+  const st=this.viewer?.state;
+  if(st)st.selectNode(st.graph()?.nodes.find(n=>n.id===this.guide.selected.node.node_id)??null);
+  if(reset)document.querySelector('.walkList')?.scrollTo(0,0);
+ }
+ drill(row:Branch){
+  this.feedback='';this.measurement='';this.voice.error.set('');
+  document.querySelector('.speech')?.scrollTo(0,0);
+  this.guide.choose(row);
+  this.discuss=!row.children.length;
+  this.guideSync(!this.discuss);
+  if(this.voice.enabled())this.repeat();
+ }
+ graphPick(id:string){
+  if(this.mode!=='guide')return;
+  const item=this.guide.visible.find(x=>x.node.node_id===id);
+  if(item)this.drill(item);
+  else if(this.guide.path.length)this.up(this.guide.path.length-1);
+  else this.up(0);
+ }
+ up(depth:number){this.feedback='';this.measurement='';this.voice.error.set('');this.guide.back(depth);this.discuss=false;this.guideSync();if(this.voice.enabled())this.repeat()}
+ batch(n:number){this.guide.resize(n);this.guideSync()}
+ more(){const old=this.guide.visible.length;this.guide.more();this.guideSync(false);this.preview(old)}
+ extend(list:HTMLElement){
+  const top=list.getBoundingClientRect().top;
+  const i=Array.from(list.querySelectorAll('.walkRow')).findIndex(el=>el.getBoundingClientRect().bottom>top+12);
+  if(i>=0&&!this.guide.leaf)this.preview(i);
+  if(list.scrollTop>0&&list.scrollTop+list.clientHeight>=list.scrollHeight-4&&this.guide.visible.length<this.guide.here.children.length)this.more()
+ }
+ modes=[{id:'map',name:'Karte'},{id:'guide',name:'Pfad'},{id:'zeta',name:'ζ Zeta'},{id:'overlay',name:'Overlay'},{id:'analysis',name:'Analyse'}];
+ mode=location.hash==='#guide'?'guide':location.hash==='#zeta'?'zeta':location.hash==='#overlay'?'overlay':'map';
+ visited=this.mode==='guide'||this.mode==='overlay'||this.mode==='zeta';target='graph';opacity=62;measure=false;showValues=false;
  maximized=false;
  showMode(id:string){
+  if(id==='analysis'){this.analysis();return}
+  if(this.mode==='analysis'){this.discuss=false;this.voice.stop()}
+  if(this.mode==='guide'&&id!=='guide')this.voice.stop();
   this.mode=id;
-  if(id!=='map')this.visited=true;
+  if(id==='overlay'||id==='zeta')this.visited=true;
+  if(id==='guide'){this.visited=true;this.discuss=false;if(!this.agent.busy())this.companion(this.pet);this.guideSync(false)}
   this.viewer?.setViewMode('3d');
   if(id==='overlay')this.target='graph';
   try{window.history.replaceState(null,'',location.pathname+location.search+(id==='map'?'':'#'+id))}catch{}
   window.scrollTo(0,0);
  }
- @HostListener('window:hashchange') readMode(){this.showMode(['#overlay','#zeta'].includes(location.hash)?location.hash.slice(1):'map')}
+ @HostListener('window:hashchange') readMode(){if(location.hash.startsWith('#analysis')){this.analysis(new URLSearchParams(location.hash.split('?')[1]).get('node')||undefined);return}this.showMode(['#overlay','#zeta','#guide'].includes(location.hash)?location.hash.slice(1):'map')}
  @HostListener('document:fullscreenchange') syncFull(){this.maximized=!!document.fullscreenElement;this.cd.markForCheck()}
  @HostListener('document:keydown.escape') escape(){if(!document.fullscreenElement)this.maximized=false}
  async zoomView(){
@@ -179,7 +397,7 @@ class MapApp{
   const f=input.files?.[0];if(!f)return;
   try{
    const next=new Atlas(normalize(JSON.parse(await f.text()),f.name));
-   this.atlas=next;this.tour=this.route();this.history=[];this.lessons=this.count();this.show(next.domains.size===1?'all':'domains','',false);
+   this.atlas=next;this.guide=new Guide(next);this.ins=new Inspector(next,this.guide);this.tour=this.route();this.history=[];this.lessons=this.count();this.show(next.domains.size===1?'all':'domains','',false);
   }catch(e){this.error.set('Import fehlgeschlagen. '+String(e))}
   finally{input.value=''}
  }

@@ -1,10 +1,20 @@
+import type {Branch} from './guide';
 import {Input,Output,EventEmitter,Component,ElementRef,ViewChild,AfterViewInit,OnDestroy,signal} from '@angular/core';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {magnitude,zeros} from './zeta';
 
 @Component({selector:'zeta-layer',standalone:true,template:`
-<div class="surface" #box>@if(compact){<button class="back" (click)="toggleControls.emit()">{{controls?'Werte aus':'Werte'}}</button>}</div>
+<div class="surface" #box>
+@if(journey){
+<svg class="trail" [style.opacity]="measuring ? 0.1:1" aria-hidden="true"><path class="shadow"/><path class="thread"/></svg>
+@for(item of markers;track item.node.node_id;let i=$index){
+<button class="pin35" [style.opacity]="measuring ? 0.25:1" [class.chosen]="focus===i" [attr.aria-label]="(offset+i+1)+' · '+item.node.attributes['name']" [title]="item.node.attributes['name']" (click)="jump.emit(item)">{{offset+i+1}}</button>
+}
+<button class="pet" [attr.aria-label]="speaker+' erklärt die Auswahl'" [class.speaking]="speaking" (click)="repeat.emit()"><img alt="" [src]="portrait" draggable="false"></button>
+<button class="home35" aria-label="Ansicht zurücksetzen" (click)="reset()">↺</button>
+}
+@if(compact){<button class="back" (click)="toggleControls.emit()">{{controls?'Werte aus':'Werte'}}</button>}</div>
 <section [hidden]="!controls">
 <b>ζ(σ + it) · Betrag</b> <button (click)="reset()">Ansicht zurücksetzen</button>
 <div style="background:linear-gradient(90deg,#263cbb,#b44991,#f2634c,#ffac33,#ffec84);height:9px;border-radius:6px;margin-top:8px"></div>
@@ -16,6 +26,17 @@ import {magnitude,zeros} from './zeta';
 <output> |ζ| ≈ {{value().toPrecision(5)}} </output> · Näherung im Ausschnitt
 @if(failed()){<p>3D mit Canvas · Zum Drehen ziehen, zum Messen tippen.</p>}
 </section>`,styles:[`
+.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.shadow{stroke:#5a285970;stroke-width:6}.thread{stroke:#fff4a8;stroke-width:3;stroke-dasharray:3 8;animation:travel 3s linear infinite}
+@keyframes travel{to{stroke-dashoffset:-55}}
+.surface .pin35,.surface .home35,.surface .pet{position:absolute;left:0;top:0;z-index:3;min-height:0;margin:0;padding:0;display:grid;place-items:center;touch-action:manipulation}
+.surface .pin35,.surface .home35{background:#fffaf0;color:#433051;border:2px solid #fff;width:35px;height:35px;border-radius:50%;box-shadow:0 3px 12px #29153055;font:750 16px system-ui}
+.surface .home35{top:auto;bottom:8px;left:auto;right:9px;font-size:21px}
+.surface .pin35.chosen,.surface .pin35:hover{background:#ffcb54;box-shadow:0 0 0 5px #ffd86650,0 3px 14px #39255a77}
+.surface .pet{background:none;border:none;transition:transform .6s cubic-bezier(.16,.76,.25,1);filter:drop-shadow(0 6px 5px #34174342);width:clamp(62px,8vw,108px);height:auto}
+.pet img{width:100%;display:block}.pet.speaking img{animation:bob .58s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.surface .pet{transition:none}.pet.speaking img,.thread{animation:none}}
 :host{display:flex;flex-direction:column;min-width:0;flex:1;background:#0f172a;color:#ecfeff}
 .back{position:absolute;z-index:2;top:7px;left:8px;padding:8px 12px}
 @media(max-width:850px){:host{height:100dvh;flex:none;min-height:660px}section{font-size:16px!important}button{font-size:15px;min-height:39px}input{min-height:30px}}
@@ -25,6 +46,66 @@ label{display:flex;gap:8px;align-items:center;margin:5px 0}input{flex:1;width:90
 button{color:white;background:#274460;border:1px solid #51718e;border-radius:6px;padding:5px;margin:2px;cursor:pointer}output{color:#5eead4}
 `]})
 export class Surface implements AfterViewInit,OnDestroy{
+ @Input() measuring=false;@Input() journey=false;@Input() portrait='';@Input() speaker='';@Input() speaking=false;
+ @Input() markers:Branch[]=[];@Input() offset=0;@Input() focus=0;
+ @Output() jump=new EventEmitter<Branch>();@Output() repeat=new EventEmitter<void>();
+ private raf=0;
+ ngOnChanges(){
+  cancelAnimationFrame(this.raf);
+  if(this.journey)this.raf=requestAnimationFrame(()=>this.drawTrail())
+ }
+ drawTrail(){
+  const box=this.box?.nativeElement;
+  if(!this.journey||!box||!box.clientWidth||!this.camera.position.lengthSq())return;
+  const w=box.clientWidth,h=box.clientHeight;
+  const pins=Array.from(box.querySelectorAll<HTMLElement>('.pin35'));
+  const pet=box.querySelector<HTMLElement>('.pet');
+  if(!pet||!pins.length)return;
+  this.camera.updateMatrixWorld();
+  const project=(x:number,t:number)=>{
+    const v=this.point(x,t).project(this.camera);
+    return [(v.x+1)*w/2,(1-v.y)*h/2]
+  };
+  const path:string[]=[],placed:number[][]=[];
+  const compact=h<410;
+  const clamp=(x:number,lo:number,hi:number)=>Math.max(lo,Math.min(x,hi));
+  let destination=[w/2,h/2];
+  const mark=(j:number)=>{
+    const u=j/Math.max(1,pins.length-1);
+    return project(.5+.39*Math.sin(2*Math.PI*(u*1.35+.08)),11+u*16)
+  };
+  for(let i=0;i<pins.length;i++){
+    const [x,y]=mark(i);
+    let best=Infinity,chosen=[x,y];
+    for(let k=0;k<110;k++){
+      const radius=11*Math.sqrt(k),angle=k*2.4;
+      const a=clamp(x+radius*Math.cos(angle),22,w-22),b=clamp(y+radius*Math.sin(angle),compact?33:72,h-42);
+      const cost=Math.hypot(a-x,b-y)+placed.reduce((s,[u,v])=>s+Math.max(0,44-Math.hypot(a-u,b-v))*10,0);
+      if(cost<best){best=cost;chosen=[a,b]}
+      if(cost<1)break
+    }
+    const [a,b]=chosen;placed.push(chosen);
+    if(i===this.focus)destination=chosen;
+    pins[i].style.transform='translate('+Math.round(a-17.5)+'px,'+Math.round(b-17.5)+'px)';
+    if(!i)path.push('M'+a+' '+b);
+    else{
+      const [m,n]=mark(i-.5);
+      path.push('Q'+m+' '+n+' '+a+' '+b)
+    }
+    path.push('M'+a+' '+b+'L'+x+' '+y+'M'+a+' '+b);
+  }
+  for(const p of box.querySelectorAll('svg.trail path'))p.setAttribute('d',path.join(' '));
+  if(this.measuring)destination=project(this.x,this.t);
+  const size=pet.offsetWidth;
+  let px=0,py=0,best=Infinity;
+  for(let j=0;j<20;j++){
+    const a=clamp(destination[0]+Math.cos(j*.314)*(.6*size+26),size/2+2,w-size/2-2);
+    const b=clamp(destination[1]+Math.sin(j*.314)*(.6*size+26),size*.55+3,h-size*.55-28);
+    const cost=placed.reduce((s,[u,v])=>s+Math.max(0,size*.53+22-Math.hypot(a-u,b-v)),0);
+    if(cost<best){best=cost;px=a;py=b}
+  }
+  pet.style.transform='translate('+(px-size/2)+'px,'+(py-size*.54)+'px)'
+ }
  @Input() controls=true;@Input() compact=false;@Output() toggleControls=new EventEmitter<void>();
  @ViewChild('box') box!:ElementRef<HTMLElement>;
  zeros=zeros;x=.5;t=zeros[0];value=signal(magnitude(this.x,this.t));failed=signal(false);
@@ -33,7 +114,7 @@ export class Surface implements AfterViewInit,OnDestroy{
  cursor=new T.Mesh(new T.SphereGeometry(.115),new T.MeshBasicMaterial({color:0xff674b,depthTest:false}));
  point=(x:number,t:number)=>new T.Vector3((x-.5)*5,magnitude(x,t),(19-t)/2);
  paint?:()=>void;
- draw=()=>{if(this.paint)this.paint();else this.renderer?.render(this.scene,this.camera)};
+ draw=()=>{if(this.paint)this.paint();else this.renderer?.render(this.scene,this.camera);this.drawTrail()};
  // Reuse the same camera, geometry and ray picking on devices without WebGL 2.
  canvasView(el:HTMLCanvasElement,g:T.PlaneGeometry,cols:number,rows:number){
   const c=el.getContext('2d')!,pos=g.getAttribute('position'),colors=g.getAttribute('color');
@@ -134,7 +215,7 @@ export class Surface implements AfterViewInit,OnDestroy{
   });this.observer.observe(box);
  }
  ngOnDestroy(){
-  this.observer?.disconnect();this.control?.dispose();
+  cancelAnimationFrame(this.raf);this.observer?.disconnect();this.control?.dispose();
   this.scene.traverse((o:any)=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});
   this.renderer?.dispose();this.renderer?.forceContextLoss();
  }

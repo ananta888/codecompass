@@ -1,4 +1,4 @@
-import { ElementRef, effect, Component, Input, OnChanges, OnInit, SimpleChanges, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Output,EventEmitter,ElementRef, effect, Component, Input, OnChanges, OnInit, SimpleChanges, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 
 
 
@@ -137,7 +137,7 @@ import {
                 [layoutMode]="layoutMode"
                 [selectedNode]="state.selectedNode()"
                 [selectedEdge]="state.selectedEdge()"
-                (nodeSelected)="state.selectNode($event)"
+                (nodeSelected)="state.selectNode($event);picked.emit($event.id)"
                 (edgeSelected)="state.selectEdge($event)"
               />
             }
@@ -153,7 +153,7 @@ import {
                 [highlightedEdgeIds]="highlightedEdgeIds()"
                 [selectedNode]="state.selectedNode()"
                 [selectedEdge]="state.selectedEdge()"
-                (nodeSelected)="state.selectNode($event)"
+                (nodeSelected)="state.selectNode($event);picked.emit($event.id)"
                 (edgeSelected)="state.selectEdge($event)"
               />
             }
@@ -331,6 +331,7 @@ export class GraphViewerComponent implements OnChanges, OnInit {
     const panel=this.host.nativeElement.querySelector('.gv-detail');
     if(panel)panel.scrollTop=0;
   });
+  @Output() picked=new EventEmitter<string>();
   @Input() chatOpen=false;
   webglAvailable = true;
   layoutMode: GraphLayoutMode = 'tier';
