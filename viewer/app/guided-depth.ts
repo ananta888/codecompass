@@ -15,3 +15,4 @@ export function depthLesson(level:number){
  {actor:'Luna',text:i<2?'3. Prüfe den Unterschied: Das maximale Monom muss nicht gleich jedem g sein. Es soll nur für jedes g eine obere Schranke liefern.':'3. Prüfe den Schluss: Die range-Annahme verbindet g mit der Substitution. Die endliche Summe wird durch norm_sum_le_of_forall_le_of_nonneg und norm_mul_le_of_le abgeschätzt. Die Beweisdetails verbleiben im referenzierten Lean-Code; die Grafik ist keine Kernel-Prüfung.'}
  ],question:'Warum kann das Beweisverfahren zunächst ein maximierendes Monom wählen?',answers:['Weil die zulässigen Multiindizes endlich sind.','Weil alle Reihen g identisch sind.'],correct:0,feedback:'Endlichkeit und Nichtleere liefern das Maximum. Die Abschätzung für alle g benötigt danach die Substitutions-, Trunkierungs- und Normargumente.'};
 }
+

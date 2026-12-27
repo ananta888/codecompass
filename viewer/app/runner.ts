@@ -8,18 +8,25 @@ export async function hash(file:Blob){
  for(let i=0;i<file.size;i+=8388608)h.update(new Uint8Array(await file.slice(i,i+8388608).arrayBuffer()));
  return bytesToHex(h.digest());
 }
-// Only the exact training GGUF has these offsets. Split tied weights by
+const miniBase='ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a';
+export async function miniModel(file:File,adapter:boolean){
+ if(file.size!==396705472||await hash(file)!==miniBase)throw Error('Falsches Mini-GGUF');
+ return adapter?splitOutput(file,5952180,5952192,5956288,127626240,1024):file
+}
+// Only the exact training GGUF files have these offsets. Split tied weights by
 // appending a view of the embedding bytes, without modifying the input file.
 export async function untie(file:File){
  if(file.size!==1107409472||await hash(file)!==base)throw Error('Falsches Qwen-GGUF. Benötigt wird SHA-256 '+base);
- const end=5952036, data=5952064, offset=5960256, length=255252480;
- const bytes=new Uint8Array(await file.slice(0,data+32).arrayBuffer());
+ return splitOutput(file,5952036,5952064,5960256,255252480,2048)
+}
+async function splitOutput(file:File,end:number,data:number,offset:number,length:number,width:number){
+ const bytes=new Uint8Array(await file.slice(0,Math.ceil((end+53)/32)*32).arrayBuffer());
  bytes.fill(0,end);
  const v=new DataView(bytes.buffer);
  const u64=(at:number,n:number)=>v.setBigUint64(at,BigInt(n),true);
  u64(8,Number(v.getBigUint64(8,true))+1);
  u64(end,13);bytes.set(new TextEncoder().encode('output.weight'),end+8);
- v.setUint32(end+21,2,true);u64(end+25,2048);u64(end+33,151936);
+ v.setUint32(end+21,2,true);u64(end+25,width);u64(end+33,151936);
  v.setUint32(end+41,14,true);u64(end+45,file.size-data);
  return new File([bytes,file.slice(data),file.slice(offset,offset+length)],'Qwen3.gguf');
 }

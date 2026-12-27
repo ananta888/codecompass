@@ -1,0 +1,471 @@
+{
+  "model": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+  "cards": "08fa1779a18cef1cf28c0a844c54ec6b8f79f0061899b42d6dcc885a2979d587",
+  "roles": {
+    "ananta": {
+      "parent": null,
+      "scope": "answer_token_teacher_forcing_only",
+      "model": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "source": "54b27d8347aa7dafb1b061fb502e78cdf6e2544dfefc260eed696300f4013343",
+      "rank": 8,
+      "vocabulary": 151936,
+      "head": "token_embd.weight",
+      "trained_rows": 232,
+      "epochs_per_block": 30,
+      "seed": 42,
+      "selected": 2,
+      "curve": [
+        {
+          "block": 1,
+          "epoch": 30,
+          "validation_loss": 0.9353450536727905
+        },
+        {
+          "block": 2,
+          "epoch": 30,
+          "validation_loss": 0.47278517484664917
+        }
+      ],
+      "checkpoints": [
+        {
+          "train1": {
+            "nll": 1.8439682722091675,
+            "top1": 165,
+            "tokens": 252
+          },
+          "train2": {
+            "nll": 1.5574508905410767,
+            "top1": 224,
+            "tokens": 315
+          },
+          "validation": {
+            "nll": 1.6000282764434814,
+            "top1": 100,
+            "tokens": 145
+          },
+          "test": {
+            "nll": 1.7958816289901733,
+            "top1": 134,
+            "tokens": 190
+          }
+        },
+        {
+          "train1": {
+            "nll": 0.6146581768989563,
+            "top1": 206,
+            "tokens": 252
+          },
+          "train2": {
+            "nll": 0.8306605815887451,
+            "top1": 246,
+            "tokens": 315
+          },
+          "validation": {
+            "nll": 0.9353450536727905,
+            "top1": 110,
+            "tokens": 145
+          },
+          "test": {
+            "nll": 1.0048444271087646,
+            "top1": 142,
+            "tokens": 190
+          },
+          "sha256": "4338eabb0dbc9dd2d23a51df22361dbb090371c0a54a0e060847d70dd341735c"
+        },
+        {
+          "train1": {
+            "nll": 0.11951727420091629,
+            "top1": 244,
+            "tokens": 252
+          },
+          "train2": {
+            "nll": 0.12359041720628738,
+            "top1": 307,
+            "tokens": 315
+          },
+          "validation": {
+            "nll": 0.47278517484664917,
+            "top1": 133,
+            "tokens": 145
+          },
+          "test": {
+            "nll": 0.4668370187282562,
+            "top1": 172,
+            "tokens": 190
+          },
+          "sha256": "ccba5b0f7d4d75430814ac26f5e508aefa7fadf419dd926053a8f7826e40db0b"
+        }
+      ],
+      "exported": 2,
+      "gguf_sha256": "d32eb0ef3db1e3c71228e33f32661e6cc8c30f6336c097f2614d2fefb9ef4126"
+    },
+    "infinity": {
+      "parent": null,
+      "scope": "answer_token_teacher_forcing_only",
+      "model": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "source": "84034d6a63cbd179ab155fb7573ef0d3d7cb477a6f54d208ed99ad3201be2dfe",
+      "rank": 8,
+      "vocabulary": 151936,
+      "head": "token_embd.weight",
+      "trained_rows": 263,
+      "epochs_per_block": 30,
+      "seed": 42,
+      "selected": 2,
+      "curve": [
+        {
+          "block": 1,
+          "epoch": 9,
+          "validation_loss": 2.340174913406372
+        },
+        {
+          "block": 2,
+          "epoch": 3,
+          "validation_loss": 2.261782646179199
+        }
+      ],
+      "checkpoints": [
+        {
+          "train1": {
+            "nll": 2.60526180267334,
+            "top1": 163,
+            "tokens": 298
+          },
+          "train2": {
+            "nll": 2.5235276222229004,
+            "top1": 181,
+            "tokens": 363
+          },
+          "validation": {
+            "nll": 2.5239861011505127,
+            "top1": 84,
+            "tokens": 166
+          },
+          "test": {
+            "nll": 2.2595107555389404,
+            "top1": 114,
+            "tokens": 209
+          }
+        },
+        {
+          "train1": {
+            "nll": 1.9952141046524048,
+            "top1": 182,
+            "tokens": 298
+          },
+          "train2": {
+            "nll": 2.401392698287964,
+            "top1": 199,
+            "tokens": 363
+          },
+          "validation": {
+            "nll": 2.340174913406372,
+            "top1": 90,
+            "tokens": 166
+          },
+          "test": {
+            "nll": 2.1182057857513428,
+            "top1": 121,
+            "tokens": 209
+          },
+          "sha256": "78ebfaa0132cf6d3d2cdf9016efbb383b06b86051b50a692f3536dee4df08035"
+        },
+        {
+          "train1": {
+            "nll": 1.7686268091201782,
+            "top1": 176,
+            "tokens": 298
+          },
+          "train2": {
+            "nll": 2.096010208129883,
+            "top1": 202,
+            "tokens": 363
+          },
+          "validation": {
+            "nll": 2.261782646179199,
+            "top1": 91,
+            "tokens": 166
+          },
+          "test": {
+            "nll": 2.044973373413086,
+            "top1": 117,
+            "tokens": 209
+          },
+          "sha256": "87a002ddb8e70fe8ace0eed4541482a5039cf7298a36e5422299111862be09bd"
+        }
+      ],
+      "exported": 2,
+      "gguf_sha256": "362993993fe6cbdd17e081a1db4951fb533a6a1c1270a44ad4ad658d5d54e566"
+    },
+    "luna": {
+      "parent": null,
+      "scope": "answer_token_teacher_forcing_only",
+      "model": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "source": "6d74aff8efcdfe33f00683af162a89e48035359ea2ea6a675756e32966940476",
+      "rank": 8,
+      "vocabulary": 151936,
+      "head": "token_embd.weight",
+      "trained_rows": 134,
+      "epochs_per_block": 30,
+      "seed": 42,
+      "selected": 2,
+      "curve": [
+        {
+          "block": 1,
+          "epoch": 15,
+          "validation_loss": 2.2290406227111816
+        },
+        {
+          "block": 2,
+          "epoch": 9,
+          "validation_loss": 1.8581973314285278
+        }
+      ],
+      "checkpoints": [
+        {
+          "train1": {
+            "nll": 3.095165729522705,
+            "top1": 100,
+            "tokens": 221
+          },
+          "train2": {
+            "nll": 3.0806827545166016,
+            "top1": 106,
+            "tokens": 254
+          },
+          "validation": {
+            "nll": 2.821579694747925,
+            "top1": 65,
+            "tokens": 141
+          },
+          "test": {
+            "nll": 3.187148332595825,
+            "top1": 71,
+            "tokens": 156
+          }
+        },
+        {
+          "train1": {
+            "nll": 1.5096261501312256,
+            "top1": 136,
+            "tokens": 221
+          },
+          "train2": {
+            "nll": 2.136206865310669,
+            "top1": 138,
+            "tokens": 254
+          },
+          "validation": {
+            "nll": 2.2290406227111816,
+            "top1": 75,
+            "tokens": 141
+          },
+          "test": {
+            "nll": 2.3421812057495117,
+            "top1": 78,
+            "tokens": 156
+          },
+          "sha256": "a115bbc33d7328010dab4cbf53d439d5373dbfa738ed40a9a7bee4ad01dc9881"
+        },
+        {
+          "train1": {
+            "nll": 1.2954407930374146,
+            "top1": 153,
+            "tokens": 221
+          },
+          "train2": {
+            "nll": 1.3819509744644165,
+            "top1": 167,
+            "tokens": 254
+          },
+          "validation": {
+            "nll": 1.8581973314285278,
+            "top1": 88,
+            "tokens": 141
+          },
+          "test": {
+            "nll": 2.0692121982574463,
+            "top1": 91,
+            "tokens": 156
+          },
+          "sha256": "a42fb0437ae0771b92fe87c34eb63d24d5c95f4626f4818bef8a18768597a94d"
+        }
+      ],
+      "exported": 2,
+      "gguf_sha256": "6d636bdc43f035ec2d1166d05fbc944ffa5e0d331bfcdb2ade4b209c50b2749f"
+    }
+  },
+  "sources": [
+    {
+      "i": 186,
+      "split": "train1",
+      "lean": "lean:New/Seesaw/IndexTypes.lean:149::N_prime",
+      "title": "Primzahl",
+      "revision": "273045476",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=273045476",
+      "excerpt_sha256": "94752dc70152638c84565c67d63ebdf9da9560d702a8e8021e4c0ac30d15dd36"
+    },
+    {
+      "i": 101,
+      "split": "train1",
+      "lean": "lean:Lib/Adelic/Adeles/AdeleTopology.lean:81::coe_mem_Ô",
+      "title": "Primzahl",
+      "revision": "273045476",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=273045476",
+      "excerpt_sha256": "94752dc70152638c84565c67d63ebdf9da9560d702a8e8021e4c0ac30d15dd36"
+    },
+    {
+      "i": 24,
+      "split": "train1",
+      "lean": "lean:New/Data/Magnitudes.lean:94::hasLogUpper_of_abs_le",
+      "title": "Reelle Zahl",
+      "revision": "270884041",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=270884041",
+      "excerpt_sha256": "bed04af4d9c48a8ebf4666cd1430c7397fd78b8b7c6881398a5511b60cb78bdb"
+    },
+    {
+      "i": 48,
+      "split": "train1",
+      "lean": "lean:New/Trace/GoodFormTransfer.lean:94::det_heckeOnGood_eq",
+      "title": "Geometrie",
+      "revision": "272938492",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=272938492",
+      "excerpt_sha256": "75587df095e555d0dcf1d0131d5b3d1f3253e711b2c1b0abce7fd78881f0db84"
+    },
+    {
+      "i": 108,
+      "split": "train1",
+      "lean": "lean:Lib/Adelic/CuspForms/LevelForms.lean:192::norm_inner_le_one",
+      "title": "Arithmetik",
+      "revision": "266213402",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=266213402",
+      "excerpt_sha256": "142fd862051a6ccc3b98d5e4edd4bd1390ce571ad93119710842f7d3b9277e37"
+    },
+    {
+      "i": 148,
+      "split": "train1",
+      "lean": "lean:Lib/ClassField/HeckeL/EulerProduct.lean:237::hasSum_eulerProd",
+      "title": "Produkt (Mathematik)",
+      "revision": "264051006",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=264051006",
+      "excerpt_sha256": "727523dabd38dcba0932bfe69f1acf5bed2a7af52f43c5a33422176956ba387a"
+    },
+    {
+      "i": 66,
+      "split": "train2",
+      "lean": "lean:Lib/Analytic/Landau/PolarLandau.lean:47::laplace_pow",
+      "title": "Exponentialfunktion",
+      "revision": "272968112",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=272968112",
+      "excerpt_sha256": "8055bc5913e805502063637ac6fdc3d16fda41e2449ae6d88a5606e07c19ddb5"
+    },
+    {
+      "i": 70,
+      "split": "train2",
+      "lean": "lean:Lib/Analytic/Landau/PolarLandau.lean:64::tendsto_sub_mul_logDeriv_entireL",
+      "title": "Logarithmische Ableitung",
+      "revision": "260184355",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=260184355",
+      "excerpt_sha256": "17c3d703b8e26cf3b5f4308ace1bc64e0066a812cdf99ef7c886956470b0765f"
+    },
+    {
+      "i": 75,
+      "split": "train2",
+      "lean": "lean:Lib/Analytic/Primes/AuxiliaryPrimes.lean:69::exists_prime_modEq_one_log_mem",
+      "title": "Restklasse",
+      "revision": "270642893",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=270642893",
+      "excerpt_sha256": "01d2af327346fe513302637f2840a0ac2ccda31d3447c3d6e8abdeff8ae64789"
+    },
+    {
+      "i": 59,
+      "split": "train2",
+      "lean": "lean:Lib/Analytic/DirichletTheta/MellinTheta.lean:52::summable_and_norm_gaussianTheta_le",
+      "title": "Konvergenz (Mathematik)",
+      "revision": "236178855",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=236178855",
+      "excerpt_sha256": "575510a1455546be27b9b6231ef37a7480a443484964eeba03ccba5d6e621150"
+    },
+    {
+      "i": 61,
+      "split": "train2",
+      "lean": "lean:Lib/Analytic/DirichletTheta/MellinTheta.lean:69::mellin_gaussianTheta",
+      "title": "Dirichletreihe",
+      "revision": "257269857",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=257269857",
+      "excerpt_sha256": "fec4f065856e987b84b49ae75fc04f717f3c784512bc9bc85fd414fb69c31f87"
+    },
+    {
+      "i": 79,
+      "split": "train2",
+      "lean": "lean:Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean:19::norm_mul_moebius_le_one",
+      "title": "Norm (Mathematik)",
+      "revision": "271734051",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=271734051",
+      "excerpt_sha256": "1cb86517b385d17d2a543c144f127ab2712cf18eace32ad20c9ea8c9e950d2cc"
+    },
+    {
+      "i": 34,
+      "split": "validation",
+      "lean": "lean:New/Endgame/PrimeError.lean:52::re_logDerivMean_one",
+      "title": "Komplexe Zahl",
+      "revision": "273371104",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=273371104",
+      "excerpt_sha256": "04ef2726c62c9b5f4259d3ef2e0f30ea635eb29aee40d3d31e02c027b5901501"
+    },
+    {
+      "i": 91,
+      "split": "validation",
+      "lean": "lean:Lib/Weil/Construction/Model.lean:141::conj_modelInner",
+      "title": "Spiegelung (Geometrie)",
+      "revision": "268742682",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=268742682",
+      "excerpt_sha256": "bd8c518cff8e52301fd9be044118e96591d6583dd41662ae4ba21b75e83fab4b"
+    },
+    {
+      "i": 38,
+      "split": "validation",
+      "lean": "lean:New/Endgame/ShortAndEnough.lean:74::Data.abs_mainHeight_add_remainder_le",
+      "title": "Dreiecksungleichung",
+      "revision": "266367132",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=266367132",
+      "excerpt_sha256": "e2529d030e463a7e71f8d3a841d49238a5a13ca9b6e337d1e9e2fdb6c7013072"
+    },
+    {
+      "i": 40,
+      "split": "test",
+      "lean": "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+      "title": "Nullstelle",
+      "revision": "270597059",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=270597059",
+      "excerpt_sha256": "9e9c3386e000d6c4b0727a185b10834f83b53cbed96e0ef85571bdd6e3d19058"
+    },
+    {
+      "i": 5,
+      "split": "test",
+      "lean": "lean:New/Data/Different.lean:156::Parameters.expand_pow_cyclotomic",
+      "title": "Monom",
+      "revision": "256468181",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=256468181",
+      "excerpt_sha256": "8a182b9f69993858c209dcb385275bbc9bd83d52d1ff50587e5601538cf8f0da"
+    },
+    {
+      "i": 18,
+      "split": "test",
+      "lean": "lean:New/Data/Different.lean:92::irreducible_cyclotomic",
+      "title": "Polynom",
+      "revision": "263126409",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=263126409",
+      "excerpt_sha256": "cee3fd6b749ff878657588ee800a1326a4b9126332cf0208e07b0782852dfab2"
+    },
+    {
+      "i": 119,
+      "split": "test",
+      "lean": "lean:Lib/CM/Genus/QuadraticZeta.lean:63::eulerProd_one_eq_zeta_mul",
+      "title": "Euler-Produkt",
+      "revision": "247671103",
+      "url": "https://de.wikipedia.org/w/index.php?oldid=247671103",
+      "excerpt_sha256": "b218ce5e4f58c204f90c61e6ca34a917c661140b5598618500d33773531f593d"
+    }
+  ],
+  "seconds": 114.40508465900348
+}

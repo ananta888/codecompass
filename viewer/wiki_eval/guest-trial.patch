@@ -1,0 +1,45 @@
+--- a/deploy/meet_gateway/gateway.py
++++ b/deploy/meet_gateway/gateway.py
+@@ -14,7 +14,7 @@
+ ROLES = {"guest","user","teacher","premium","admin"}
+ DATA = Path(os.environ.get("CC_DATA_DIR","/data"))
+ SECRET_DIR = Path(os.environ.get("CC_SECRET_DIR","/run/cc-secrets"))
+-DEFAULTS = {"fish_enabled":False,"chat_enabled":False,"jev_enabled":False,"authenticated_default_user":True,"factor":5,"user_requests":20,"group_requests":50,"global_requests":100,"user_chars":6000,"group_chars":20000,"global_chars":40000,"user_parallel":1,"group_parallel":2,"global_parallel":3,"daily_microusd":1000000,"monthly_microusd":10000000,"user_daily_microusd":100000,"group_daily_microusd":300000,"user_overrides":{},"group_overrides":{}}
++DEFAULTS = {"fish_enabled":False,"chat_enabled":False,"jev_enabled":False,"authenticated_default_user":False,"factor":5,"user_requests":20,"group_requests":50,"global_requests":100,"user_chars":6000,"group_chars":20000,"global_chars":40000,"user_parallel":1,"group_parallel":2,"global_parallel":3,"daily_microusd":1000000,"monthly_microusd":10000000,"user_daily_microusd":200000,"group_daily_microusd":300000,"user_overrides":{},"group_overrides":{}}
+ MAX_BODY = 16384
+ LOCK = threading.RLock()
+ PENDING = {}
+@@ -105,6 +105,8 @@
+         def checked(a,prefix,cost_cap,identity=None):
+             n,ch,cost,parallel=a
+             o=c.get(prefix+"_overrides",{}).get(identity,{})
++            if prefix=="user" and (n>=20 or cost+microcost>200000):
++                raise APIError(429,"participant_daily_limit")
+             if (n+1>o.get("requests",c[prefix+"_requests"]) or ch+chars>o.get("chars",c[prefix+"_chars"]) or parallel+1>o.get("parallel",c[prefix+"_parallel"]) or cost+microcost>o.get("daily_microusd",cost_cap)):raise APIError(429,"budget_or_parallel_limit")
+         checked(agg("day=?",(day,)),"global",c["daily_microusd"])
+         checked(agg("day=? AND subject=?",(day,subject)),"user",c["user_daily_microusd"],subject)
+@@ -384,7 +386,12 @@
+             return
+         if method=="POST" and path in (PREFIX+"/chat/completions",PREFIX+"/decision"):
+             self.require_origin();claims=self.session()
+-            if not set(claims["cc_roles"])&{"user","teacher","premium","admin"}:raise APIError(403,"role_denied")
++            guest = claims["cc_roles"] == ["guest"]
++            if guest:
++                if path != PREFIX+"/chat/completions" or not (DATA/"guest-trial.enabled").is_file():
++                    raise APIError(403,"role_denied")
++            elif not set(claims["cc_roles"]) & {"user","teacher","premium","admin"}:
++                raise APIError(403,"role_denied")
+             c=cfg();price_current()
+             if path.endswith("/decision"):
+                 if not c["jev_enabled"]:raise APIError(503,"jev_disabled")
+--- a/deploy/meet_gateway/test_gateway.py
++++ b/deploy/meet_gateway/test_gateway.py
+@@ -19,7 +19,7 @@
+   with self.assertRaises(g.APIError):g.validate_config({**c,"daily_microusd":1000001})
+   with self.assertRaises(g.APIError):g.validate_config({**c,"monthly_microusd":10000001})
+  def test_reservation_limits_and_recovery(self):
+-  c=dict(g.DEFAULTS)
++  c=dict(g.DEFAULTS,user_daily_microusd=100000)
+   r=g.reserve("a",["g"],10,80000,"test",c)
+   for subject,cost in [("a",100),("b",400000)]:
+    with self.assertRaises(g.APIError):g.reserve(subject,["g"],10,cost,"test",c)

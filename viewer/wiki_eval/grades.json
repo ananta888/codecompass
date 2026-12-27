@@ -1,0 +1,242 @@
+[
+  {
+    "key": 0,
+    "case": 1,
+    "K": 1,
+    "D": 0,
+    "B": 1,
+    "V": 1,
+    "reason": "Der Beweisterm riemannHypothesis wird direkt wiederverwendet [2]. Kein zusätzlicher mathematischer Zusammenhang erläutert.",
+    "condition": "baseline"
+  },
+  {
+    "key": 10,
+    "case": 1,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Die Anwendung von [4] auf [5] stimmt als Vorgeschichte. Die Wiederverwendung des Beweisterms [2] fehlt. Die behauptete Grundlage erklärt sie nicht.",
+    "condition": "graphrag"
+  },
+  {
+    "key": 13,
+    "case": 2,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Die Bedingung von [2] wird durch [3] geliefert. [1] ist keine zusätzliche Verifikation. Die geforderte Spiegelung bleibt unerklärt.",
+    "condition": "baseline"
+  },
+  {
+    "key": 19,
+    "case": 2,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Rechtsseitige Nullfreiheit als Idee erkannt. [2] wird ins Gegenteil verkehrt. Der Satz verortet nichttriviale Nullstellen auf der Geraden.",
+    "condition": "graphrag"
+  },
+  {
+    "key": 11,
+    "case": 3,
+    "K": 0,
+    "D": 0,
+    "B": 0,
+    "V": 0,
+    "reason": "Die Polausnahme fehlt. [5] ist die Definition des Ziels. Weder die konkrete Fehlerschranke noch die Wahl von β wird erläutert.",
+    "condition": "baseline"
+  },
+  {
+    "key": 22,
+    "case": 3,
+    "K": 0,
+    "D": 0,
+    "B": 0,
+    "V": 0,
+    "reason": "Zirkelschluss mit [1] als eigener Voraussetzung. Keine konkrete Schranke und keine Wahl einer passenden Halbebene.",
+    "condition": "graphrag"
+  },
+  {
+    "key": 15,
+    "case": 4,
+    "K": 0,
+    "D": 0,
+    "B": 0,
+    "V": 0,
+    "reason": "Die Antwort wiederholt nur die drei Stichworte. [4] ist die Restformel, [3] das Fenster. Keine konkrete Abschätzung.",
+    "condition": "baseline"
+  },
+  {
+    "key": 6,
+    "case": 4,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Zulässige Daten zur Skala x erkannt. [3] liefert ein Fenster, keine Hauptungleichung. Die Verbindung mit der Restformel fehlt.",
+    "condition": "graphrag"
+  },
+  {
+    "key": 14,
+    "case": 5,
+    "K": 0,
+    "D": 0,
+    "B": 0,
+    "V": 0,
+    "reason": "m wird unbegründet als Zeilenzahl und Kürzungsfaktor bezeichnet. [2] belegt keine der beiden benötigten geometrischen Schranken.",
+    "condition": "baseline"
+  },
+  {
+    "key": 9,
+    "case": 5,
+    "K": 0,
+    "D": 0,
+    "B": 0,
+    "V": 0,
+    "reason": "Die Höhen sind keine geometrischen Abschätzungen. [2] liefert weder die kurze Familie noch die untere Schranke. Kürzung durch m unbelegt.",
+    "condition": "graphrag"
+  },
+  {
+    "key": 2,
+    "case": 6,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Einheit und Restklasse korrekt. Die Twistwahl fehlt. Landau nutzt die Polarität, der genannte Hilfssatz trägt den Schluss nicht.",
+    "condition": "baseline"
+  },
+  {
+    "key": 20,
+    "case": 6,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Einheit und Kongruenz stimmen. [3] betrifft Residuen des polaren Fehlerterms. Die behauptete direkte Nullfreiheit von entireL und der fehlende Twist lassen die Folgerung offen.",
+    "condition": "graphrag"
+  },
+  {
+    "key": 7,
+    "case": 7,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Streifen und rechte Nullfreiheit genannt. [2] bietet als Alternative den Gamma-Pol, nicht die Mittellinie. Widerspruch abgebrochen.",
+    "condition": "baseline"
+  },
+  {
+    "key": 8,
+    "case": 7,
+    "K": 0,
+    "D": 1,
+    "B": 1,
+    "V": 0,
+    "reason": "[2] stützt die Spiegelung. Es fehlt, warum der Gamma-Fall im Streifen entfällt und jede linke Nullstelle rechts einen Widerspruch ergäbe.",
+    "condition": "graphrag"
+  },
+  {
+    "key": 5,
+    "case": 8,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Der kritische Streifen stimmt. [3] definiert die Zielaussage, keine Primitivitätsannahme. Warum die Spezialisierung ohne diese gelingt, fehlt.",
+    "condition": "baseline"
+  },
+  {
+    "key": 23,
+    "case": 8,
+    "K": 0,
+    "D": 0,
+    "B": 0,
+    "V": 0,
+    "reason": "[3] ist eine Definition. Primitivität erzwingt kein Verschwinden auf der ganzen Geraden. Die Spezialisierung aus [2] fehlt.",
+    "condition": "graphrag"
+  },
+  {
+    "key": 17,
+    "case": 9,
+    "K": 0,
+    "D": 1,
+    "B": 1,
+    "V": 0,
+    "reason": "[3] und [2] belegen Induktion über einen Teiler und nichtverschwindende Faktoren. Die Symmetrie wird vorausgesetzt, statt sie via Funktionalgleichung herzuleiten.",
+    "condition": "baseline"
+  },
+  {
+    "key": 12,
+    "case": 9,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Induktion und Nichtverschwinden erkannt. [1] ist das Ziel selbst. Der Übergang der Nullstelle auf den primitiven Anteil fehlt.",
+    "condition": "graphrag"
+  },
+  {
+    "key": 18,
+    "case": 10,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "0 < z ≤ A korrekt. [2] und [5] stützen die behauptete Positivteildarstellung als Definition nicht. Das Verschwinden der Zusatzterme fehlt.",
+    "condition": "baseline"
+  },
+  {
+    "key": 3,
+    "case": 10,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "z ≤ A erkannt. [2] definiert keine Positivteilsumme. Der Vergleich für ν ≤ z und ν > z fehlt, Konvergenz ist hier kein Problem.",
+    "condition": "graphrag"
+  },
+  {
+    "key": 4,
+    "case": 11,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Gewicht und Summenkern stimmen. Differenziert werden L-Funktionen, nicht Charaktere. [2] und [4] allein erklären die Abzüge nicht.",
+    "condition": "baseline"
+  },
+  {
+    "key": 1,
+    "case": 11,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Gewicht und Kongruenz stimmen. Die Summe ist nicht einfach log x/φ(M). [2] definiert die Summe, [5] den Twist.",
+    "condition": "graphrag"
+  },
+  {
+    "key": 21,
+    "case": 12,
+    "K": 0,
+    "D": 1,
+    "B": 1,
+    "V": 0,
+    "reason": "[2] belegt die Gewichtsschranke. Außerhalb der Restklasse ist λ null statt undefiniert. Einzelabschätzung, Anzahl und Normierung werden nicht kombiniert.",
+    "condition": "baseline"
+  },
+  {
+    "key": 16,
+    "case": 12,
+    "K": 0,
+    "D": 1,
+    "B": 0,
+    "V": 0,
+    "reason": "Summendarstellung und Dreiecksungleichung stimmen. [2] beschränkt das Gewicht, nicht das ganze Produkt durch 2ν. Der freie Index bleibt stehen.",
+    "condition": "graphrag"
+  }
+]

@@ -515,3 +515,4 @@ async function run(){
  await bootstrapApplication(MapApp,{providers:[provideZonelessChangeDetection()]});
 }
 run().catch(e=>{document.body.textContent='Start fehlgeschlagen. '+e;console.error(e)});
+

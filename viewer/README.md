@@ -83,3 +83,12 @@ Bei Fehler, Limit oder Zeitüberschreitung übernimmt die gewählte Browserstimm
 3. Nur die Felder `input` (1 bis 1200 Zeichen), `speed` (0.7 bis 1.3), `voice` (eine der drei IDs in app/fish.ts), `model` (exakt `fish-audio/s3-pro:free`) und `response_format` (mp3) akzeptieren. Serverseitig neuen Request ausschließlich an https://openrouter.ai/api/v1/audio/speech mit dem dort verwalteten OpenRouter-Secret senden. Keine Weiterleitungen, Alternativmodelle oder Protokollierung von Text und Schlüsseln. Bei fehlendem Gratis-Angebot ablehnen.
 4. MP3 als audio/mpeg mit Cache-Control no-store zurückgeben. Fehler als HTTP 401, 403, 429 (ggf. Retry-After in Sekunden) bzw. 5xx melden. Für persönliche Schlüssel in der CSP connect-src https://openrouter.ai erlauben.
 5. Mit drei Hörproben und einer Trio-Antwort die echten Stimmen prüfen. Für den Regressionstest nach dem Build mit Playwright, Chromium und ffmpeg `python smoke_fish.py` ausführen. Er nutzt simulierte HTTP-Antworten und echte MP3-Dekodierung ohne Anbieteraufrufe.
+
+## Wikipedia und Lean
+
+Das Offline-Paket enthält 119 ausgewählte Artikelanfänge mit Versionslinks und einen Graphen aus Verweisen der ganzen Artikel. Quellen sind gekürzt, Formeldarstellung kann abweichen. Auszüge und Bearbeitungen aus der deutschsprachigen Wikipedia stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Die jeweilige Versionsgeschichte nennt die Mitwirkenden. Der Hintergrund ersetzt keine Lean-Prüfung.
+
+- [Import und Veröffentlichung eigener Bestände](wiki/README.md) mit dem optionalen Pfad `./wiki/current/manifest.json`. Das vollständige dewiki-Archiv ist nicht mitgeliefert.
+- [Sechs einzeln ladbare Versuchsadapter](wiki_train/README.md) für Ananta, Infinity und Luna. Standardmodell für belastbare Vergleiche ohne diese experimentellen Adapter belassen.
+- [Lean-Vergleich, Browser-Benchmark und Gateway-Prüfung](wiki_eval/README.md). Der Viewer integriert die Oberflächenänderungen aus meet-fish-gateway ac22324. Die Serverkonfiguration bleibt separat.
+- Nach dem üblichen Viewer-Build mit gesetztem CHROMIUM bei Bedarf `python smoke_wiki.py` ausführen. Die Datei enthält Tests mit simulierten Anbietern. Sie erzeugt keine echten Kosten.

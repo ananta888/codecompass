@@ -102,3 +102,4 @@ export class Learning {
   return levels[level]+'. '+goals[level]+(skills.length?' Bereits vertraut laut Selbsteinschätzung: '+skills.map(i=>abilities[i]).join(', ')+'.':'')
  }
 }
+

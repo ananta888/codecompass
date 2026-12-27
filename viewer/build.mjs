@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {gzipSync} from "node:zlib";
 import {build} from 'esbuild';
 import {transformAsync} from '@babel/core';
@@ -51,13 +52,24 @@ if(fs.existsSync('../docs/lean-qwen-overlays.zip')){
  input.qwenCatalog=bundle.keys;
  licenses.add(bundle.notices);
 }
+// Small, versioned CC BY-SA seed, independent of the project payload.
+const seed=fs.readFileSync('wiki_data/seed/part-00000.json');
+const manifest=JSON.parse(fs.readFileSync('wiki_data/seed/manifest.json','utf8'));
+if(manifest.shards.length!==1||createHash('sha256').update(seed).digest('hex')!==manifest.shards[0].sha256)throw Error('Check Wikipedia seed hash');
+licenses.add('Wikipedia (de) · '+manifest.snapshot+' · '+manifest.license+' · '+manifest.licenseUrl+' · gekürzt und aufbereitet. Autorenschaft und Versionslinks je Artikel im Wikipedia-Bereich.');
+input.qwenCatalog??={};
+for(const size of ['','mini-'])for(const name of ['ananta','infinity','luna']){
+ const id='wiki-'+size+name+'.gguf';
+ input.qwenCatalog[id]='gzip:'+fs.readFileSync('wiki_train/'+id+'.gz').toString('base64')
+}
 input.notice=[input.notice||'',...licenses].join('\n');
 const speech=await build({entryPoints:['speech-worker.js'],bundle:true,write:false,platform:'browser',minify:false});
 input.notice+='\nmeSpeak 2.0.2 · Norbert Landsteiner · GNU GPL · https://registry.npmjs.org/mespeak/-/mespeak-2.0.2.tgz';
 const data=JSON.stringify(input).replaceAll('<','\\u003c');
 fs.mkdirSync('dist',{recursive:true});
-fs.writeFileSync('dist/index.html',fs.readFileSync('index.html','utf8').replace('WASM_HERE',()=>gzipSync(fs.readFileSync('node_modules/@wllama/wllama/esm/wasm/wllama.wasm')).toString('base64'))
+fs.writeFileSync('dist/index.html',fs.readFileSync('index.html','utf8').replace('<script type="application/octet-stream" id="payload">',()=>'<script type="application/octet-stream" id="mathwiki">'+gzipSync(seed).toString('base64')+'</script><script type="application/octet-stream" id="payload">').replace('WASM_HERE',()=>gzipSync(fs.readFileSync('node_modules/@wllama/wllama/esm/wasm/wllama.wasm')).toString('base64'))
 .replace('VOICE_HERE',()=>gzipSync(speech.outputFiles[0].contents).toString('base64'))
 .replace('LORA_HERE',()=>process.argv[3]?gzipSync(fs.readFileSync(process.argv[3])).toString('base64'):'')
 .replace('LABEL_HERE',()=>process.argv[3]?'CodeCompass · '+(process.argv[4]||'lokal').replace(/[^a-zA-Z0-9 .-]/g,''):'')
 .replace('DATA_HERE',()=>gzipSync(data).toString('base64')).replace('SCRIPT_HERE',()=>code));
+
