@@ -1,3 +1,4 @@
+import {loginUrl,sessionWithSSO} from './sso';
 import {MeetAgent,RoomLink} from './meet';
 import {WikiPanel} from './wiki-panel';
 import type {Hit} from './math-wiki';
@@ -28,7 +29,7 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 </select></label>
 <button type="button" class="settingsButton" (click)="openSettings()" aria-label="KI-Einstellungen öffnen">⚙ Einstellungen</button>
 <small>{{routeSummary()}}</small>
-@if(remote?.shared){<small>{{access()}}</small>@if(!sessionReady()){<a href="/codecompass/api/auth/login">Mit Ananta-Konto anmelden</a>}}
+@if(remote?.shared){<small>{{access()}}</small>@if(!sessionReady()){<a [href]="loginUrl()">Mit Ananta-Konto verbinden</a>}}
 @if(!hosted){<small><a href="https://webrtc.ananta.de/codecompass/" target="_blank" rel="noopener">Server-Version für Gratis/Budget öffnen</a></small>}
 </div>
 <dialog #aiSettings class="aiSettings" aria-label="KI-Einstellungen">
@@ -40,7 +41,7 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 <button [attr.aria-pressed]="routeName()==='own'" (click)="selectRoute('own');advanced=true">Eigene Schlüssel</button>
 </div>
 <p><b>Aktiv:</b> {{routeSummary()}}</p>
-@if(hosted){<p>{{access()}}</p><a href="/codecompass/api/auth/login">Mit Ananta-Konto anmelden</a>}
+@if(hosted){<p>{{access()}}</p><a [href]="loginUrl()">Mit Ananta-Konto verbinden</a>}
 <div class="settingsTabs"><button [attr.aria-pressed]="!analysisVisible" (click)="analysisVisible=false">Konfiguration</button><button [attr.aria-pressed]="analysisVisible" (click)="analyseAccess()">Statusanalyse</button></div>
 @if(analysisVisible){
 <section class="analysisBox" aria-label="KI-Statusanalyse">
@@ -80,7 +81,7 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 </div>
 @if(remote?.shared){
 <p role="status" class="access">{{access()}}</p>
-<a href="/codecompass/api/auth/login">Mit Ananta-Konto anmelden</a>
+<a [href]="loginUrl()">Mit Ananta-Konto verbinden</a>
 <small>Gemeinschaft: {{factor()}}× gebremst; täglich bis zu 20 Anfragen und kleines budgetiertes Guthaben. Gratis-Modelle ohne Modellkosten, Budgetmodelle innerhalb der Limits. Kein eigener Schlüssel nötig. Ein eigener Schlüssel vermeidet die künstliche Bremse.</small>
 }
 }@else{
@@ -102,7 +103,7 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 <label>Optionales Bild (max. 768 px automatisch) <input #jevFile aria-label="JEV Bild" type="file" accept="image/png,image/jpeg" (change)="chooseJev(jevFile)"></label>
 <label>Eigener TypeSafe-Schlüssel (nur dieser Tab) <input #jevInput type="password" aria-label="JEV Schlüssel" autocomplete="off"></label>
 <button (click)="connectJev(jevInput)">Eigenen Schlüssel übernehmen</button><button (click)="clearJev()">Schlüssel entfernen</button>
-<a href="/codecompass/api/auth/login">Gemeinschaft anmelden</a>
+<a [href]="loginUrl()">Gemeinschaft anmelden</a>
 <button [disabled]="jevBusy()" (click)="decideJev(jevState.value,jevQ.value)">Entscheidung prüfen</button>
 <output aria-live="polite">{{jevResult()}}</output></details>}
 @if(!provider){<details #setup [open]="!ready()" class="setup"><summary>{{cfg.name}} · {{modelName()}} · {{ready()?'Einstellungen':'Modell wählen'}}</summary>
@@ -202,6 +203,7 @@ p,small{font-size:14px;line-height:1.45}p[role=status]{color:#136359;font-weight
 `]})
 export class Chat implements OnDestroy{
  private cd=inject(ChangeDetectorRef);
+ loginUrl=loginUrl;
  @ViewChild('q') questionInput?:ElementRef<HTMLTextAreaElement>;
  prepareExplanation(role:number){
   void this.change(role);
@@ -293,11 +295,9 @@ export class Chat implements OnDestroy{
  }
  async communityReady(client:Remote):Promise<boolean>{
   try{
-   const r=await fetch('/codecompass/api/auth/session',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000)});
-   if(!r.ok)throw Error('Sitzung nicht erreichbar');
-   const d=await r.json();if(this.remote!==client)return false;
+   const d=await sessionWithSSO();if(this.remote!==client)return false;
    if(typeof d.factor==='number')this.factor.set(d.factor);
-   const message=!d.authenticated?'Bitte mit deinem Ananta-Konto anmelden. Ein eigener API-Schlüssel ist nicht nötig.':
+   const message=!d.authenticated?'Deine Meet-/Keycloak-Anmeldung wird bei Bedarf über SSO übernommen. Falls noch nicht verbunden: einmal „Mit Ananta-Konto verbinden“ wählen. Kein eigener Schlüssel nötig.':
     !d.roles?.some((x:string)=>['user','teacher','premium','admin'].includes(x)||(x==='guest'&&d.guest_chat_enabled))?'Deine Rolle erlaubt noch keinen Gemeinschaftszugang.':
     !d.chat_enabled?'Gemeinschafts-Chat ist derzeit deaktiviert.':'Gemeinschaft bereit · Serverbudget und Rechte werden bei jeder Anfrage geprüft.';
    this.access.set(message);

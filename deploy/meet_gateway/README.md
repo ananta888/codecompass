@@ -176,3 +176,29 @@ clipping and hard byte limit without network calls. R14 generated SHA256
 f4efb09707e5253b41b57b7e10169b89c3d4949ebede97586536642aacef10cd verified
 public HTTPS; web image codecompass-journey:20261227-r14, rollback R13.
 API R9 and full Wiki unchanged.
+
+### R15 Existing Ananta SSO session handoff (2026-12-27)
+
+Meet and CodeCompass use the same Keycloak realm but separate application
+sessions. The viewer now attempts one bounded hidden `prompt=none` PKCE
+flow when the shared route lacks its own cookie. The callback validates a
+single-use state and its separate HttpOnly cookie, performs the existing
+server-side token exchange/introspection and sets only the same HttpOnly
+CodeCompass session cookie. Anonymous visitors remain anonymous without a
+redirect or forced login. Interactive login remains available and returns
+to the same allowlisted viewer hash. The viewer CSP permits frames only to
+its own origin and the exact Keycloak origin; frame-ancestors remains none.
+No Meet tokens, passwords, model API keys, role or budget changes, and no
+automatic inference.
+
+19 gateway/SSO tests passed including mismatch, replay, unauthenticated
+prompt=none, external redirect rejection and explicit PKCE. Real public
+Chromium and Firefox: two synthetic roleless Keycloak users logged in only
+to Meet first, CodeCompass viewer acquired its cookie without a second
+login, preserved the selected hash and made zero paid calls. Anonymous
+contexts remained anonymous. Both synthetic identities were removed.
+R15 web and API health verified; exact public HTML SHA256
+1bfaf53d18b1b354c334813f5233d6bb824b92049c035d627ec786f1867446e3.
+Images codecompass-sso-api:20261227-r15 and codecompass-sso-web:20261227-r15.
+Rollback web R14, API R9; consistent SQLite backup /opt/ananta/codecompass/rollback/r15-sso/gateway.sqlite3 integrity ok.
+Meet and Keycloak containers unchanged.

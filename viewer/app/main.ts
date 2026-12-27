@@ -1,3 +1,4 @@
+import {loginUrl} from './sso';
 import {depthKey,depthLesson} from './guided-depth';
 import {entryStudy} from './guided-entry';
 import {Inspector} from './inspect';
@@ -29,7 +30,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 @else{<button (click)="voice.disconnect()">Fish deaktivieren und Schlüssel löschen</button>}
 }@else{
 @if(voice.fish.sharedAvailable){
-<a href="/codecompass/api/auth/login">Mit Ananta-Konto anmelden</a> <a href="/codecompass/api/admin">Administration</a><button (click)="voice.community()">Gemeinschaftszugang nutzen</button>
+<a [href]="loginUrl()">Mit Ananta-Konto anmelden</a> <a href="/codecompass/api/admin">Administration</a><button (click)="voice.community()">Gemeinschaftszugang nutzen</button>
 <small>Gemeinschaft standardmäßig 5× gebremst und limitiert; eigene Schlüssel ohne künstliche Wartezeit. Nur Gratis-Fish.</small>}
 <label>OpenRouter-Schlüssel für Sprache
 <input #key48 type="password" aria-label="OpenRouter-Sprachschlüssel" autocomplete="off" spellcheck="false" style="width:100%;font-size:16px;padding:8px;margin:6px 0" placeholder="sk-or-…" (keydown.enter)="voice.connect(key48)"></label>
@@ -54,7 +55,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 @if(voice.enabled()){<button (click)="voice.stop()">■ Stopp</button>}
 }@else{
 <h2>{{editPath.at(-1)||'Alle Domänen'}}</h2>
-@if(hosted){<section><b>Lernprofil · Konto</b><a href="/codecompass/api/auth/login">Anmelden</a><button (click)="learn.storeRemote()">Auf Server speichern</button><button (click)="learn.loadRemote()">Vom Server laden</button><p aria-live="polite">{{learn.remoteStatus()}}</p><small>Nur Lernstufen, Fähigkeiten und Quizfortschritt; keine Schlüssel oder Chat-Inhalte.</small></section>}
+@if(hosted){<section><b>Lernprofil · Konto</b><a [href]="loginUrl()">Anmelden</a><button (click)="learn.storeRemote()">Auf Server speichern</button><button (click)="learn.loadRemote()">Vom Server laden</button><p aria-live="polite">{{learn.remoteStatus()}}</p><small>Nur Lernstufen, Fähigkeiten und Quizfortschritt; keine Schlüssel oder Chat-Inhalte.</small></section>}
 <div class="scopes46">
 @for(part of scopeNames();track $index;let j=$index){
 <button (click)="editDepth=j" [attr.aria-pressed]="editDepth===j">{{part}}</button>}
@@ -295,6 +296,7 @@ class MapApp{
  }
  @ViewChild(Chat) agent!:Chat;
  names=['Ananta','Infinity','Luna'];images:string[]=(initial as any).trio;
+ loginUrl=loginUrl;
  readonly hosted=document.querySelector('meta[name="cc-hosted"]')!==null;
  learn=new Learning(this.atlas.raw.source_ref);
  settingsVoice=false;editPath:string[]=[];editDepth=0;

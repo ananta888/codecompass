@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Small, server-side CodeCompass BFF. No local inference and no paid fallback."""
-import base64, datetime, hashlib, hmac, http.cookies, http.server, json, os, secrets, sqlite3, threading, time, urllib.error, urllib.parse, urllib.request
+import base64, datetime, hashlib, hmac, http.cookies, http.server, json, os, re, secrets, sqlite3, threading, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 ORIGIN = "https://webrtc.ananta.de"
@@ -174,6 +174,17 @@ def cookie_value(header,name):
     try:
         c=http.cookies.SimpleCookie();c.load(header or "");return c[name].value if name in c else None
     except http.cookies.CookieError:return None
+
+def viewer_return(value):
+    # Return only to the same fixed viewer and its documented public fragments.
+    if value in ("#guide","#zeta","#overlay","#analysis"):return value
+    if isinstance(value,str) and value.startswith("#analysis?") and len(value)<=600:
+        q=urllib.parse.parse_qs(value[len("#analysis?"):])
+        if set(q)=={"node"} and len(q["node"])==1:
+            node=q["node"][0]
+            if 0<len(node)<=480 and all(32<=ord(c)<127 for c in node):
+                return "#analysis?node="+urllib.parse.quote(node,safe="")
+    return ""
 
 def cookie(name,value,path,max_age):
     return f"{name}={value}; Path={path}; Max-Age={max_age}; HttpOnly; Secure; SameSite=Lax"
@@ -356,21 +367,34 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.reply(200,{"service":"codecompass-api","status":"ready","fish":{"configured":bool(secret("openrouter.key")),"enabled":cfg()["fish_enabled"] and bool(secret("openrouter.key"))},"identity_configured":bool(secret("keycloak-client.key")),"providers":{"deepseek":{"configured":bool(secret("deepseek.key")),"enabled":cfg()["chat_enabled"]},"openrouter":{"configured":bool(secret("openrouter.key")),"enabled":cfg()["chat_enabled"]},"typesafe":{"configured":bool(secret("typesafe.key")),"enabled":cfg()["jev_enabled"]}}});return
         if method=="GET" and path==PREFIX+"/auth/login":
             if not secret("keycloak-client.key"):raise APIError(503,"identity_unconfigured")
+            q=urllib.parse.parse_qs(url.query);silent=q.get("mode",[""])[0]=="silent"
+            if silent and self.headers.get("Sec-Fetch-Site") not in (None,"same-origin"):
+                raise APIError(403,"origin_denied")
             verifier=secrets.token_urlsafe(64);state=secrets.token_urlsafe(32)
             challenge=base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+            state_cookie="cc_sso_"+state if silent else "cc_state"
             with LOCK:
                 prune()
                 if len(PENDING)>=256:raise APIError(429,"login_busy")
-                PENDING[state]={"verifier":verifier,"expires":time.time()+300}
-            params=urllib.parse.urlencode({"client_id":CLIENT,"response_type":"code","scope":"openid","redirect_uri":CALLBACK,"state":state,"code_challenge":challenge,"code_challenge_method":"S256"})
-            self.redirect(ISSUER+"/protocol/openid-connect/auth?"+params,[("Set-Cookie",cookie("cc_state",state,PREFIX+"/auth/",300))]);return
+                PENDING[state]={"verifier":verifier,"expires":time.time()+300,"silent":silent,"return":viewer_return(q.get("return",[""])[0])}
+            query={"client_id":CLIENT,"response_type":"code","scope":"openid","redirect_uri":CALLBACK,"state":state,"code_challenge":challenge,"code_challenge_method":"S256"}
+            if silent:query["prompt"]="none"
+            self.redirect(ISSUER+"/protocol/openid-connect/auth?"+urllib.parse.urlencode(query),[("Set-Cookie",cookie(state_cookie,state,PREFIX+"/auth/",300))]);return
         if method=="GET" and path==PREFIX+"/auth/callback":
             q=urllib.parse.parse_qs(url.query);state=q.get("state",[""])[0];code=q.get("code",[""])[0]
-            witness=cookie_value(self.headers.get("Cookie"),"cc_state")
-            if not witness or not hmac.compare_digest(witness,state) or not code or len(code)>2048:raise APIError(403,"oauth_state_invalid")
+            if not re.fullmatch(r"[A-Za-z0-9_-]{43}",state):raise APIError(403,"oauth_state_invalid")
             with LOCK:
-                prune();entry=PENDING.pop(state,None)
-            if not entry:raise APIError(403,"oauth_state_invalid")
+                prune();entry=PENDING.get(state)
+                if not entry:raise APIError(403,"oauth_state_invalid")
+                silent=entry.get("silent",False);state_cookie="cc_sso_"+state if silent else "cc_state"
+                witness=cookie_value(self.headers.get("Cookie"),state_cookie)
+                if not witness or not hmac.compare_digest(witness,state):raise APIError(403,"oauth_state_invalid")
+                if not code and not (silent and q.get("error")):raise APIError(403,"oauth_state_invalid")
+                if len(code)>2048:raise APIError(403,"oauth_state_invalid")
+                PENDING.pop(state,None)
+            clear=("Set-Cookie",cookie(state_cookie,"",PREFIX+"/auth/",0))
+            if silent and not code:
+                self.reply(204,b"",headers=[clear]);return
             tokens=kc_post("token",{"grant_type":"authorization_code","code":code,"redirect_uri":CALLBACK,"code_verifier":entry["verifier"]})
             token=tokens.get("access_token")
             if not token:raise APIError(401,"login_failed")
@@ -379,7 +403,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 prune()
                 if len(SESSIONS)>=512:raise APIError(429,"session_busy")
                 SESSIONS[sid]={"token":token,"expires":time.time()+ttl}
-            self.redirect("/codecompass/",[("Set-Cookie",cookie("cc_session",sid,PREFIX+"/",ttl)),("Set-Cookie",cookie("cc_state","",PREFIX+"/auth/",0))]);return
+            headers=[("Set-Cookie",cookie("cc_session",sid,PREFIX+"/",ttl)),clear]
+            if silent:self.reply(204,b"",headers=headers)
+            else:self.redirect("/codecompass/"+entry.get("return",""),headers)
+            return
         if method=="GET" and path==PREFIX+"/auth/session":
             claims=self.session(False);c=cfg()
             limits={"requests":min(c["user_requests"],20),"daily_microusd":c["user_daily_microusd"],"global_daily_microusd":c["daily_microusd"],"monthly_microusd":c["monthly_microusd"]}

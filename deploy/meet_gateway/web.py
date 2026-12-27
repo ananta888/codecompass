@@ -4,7 +4,7 @@ PAGE_PATH=Path("/app/index.html")
 GZIP_PATH=Path("/app/index.html.gz")
 PAGE=PAGE_PATH.read_bytes()
 HASHES=["'sha256-"+base64.b64encode(hashlib.sha256(m.group(1)).digest()).decode()+"'" for m in re.finditer(rb"<script(?:\s[^>]*)?>(.*?)</script>",PAGE,re.I|re.S)]
-CSP="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' "+" ".join(HASHES)+"; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' https://openrouter.ai https://api.deepseek.com https://api.typesafe.ai; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';"
+CSP="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' "+" ".join(HASHES)+"; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' https://openrouter.ai https://api.deepseek.com https://api.typesafe.ai; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-src 'self' https://keycloak.ananta.de; frame-ancestors 'none'; form-action 'self';"
 del PAGE
 class Web(http.server.BaseHTTPRequestHandler):
     def log_message(self,*args):pass
