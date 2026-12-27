@@ -13,3 +13,24 @@ const tasks:Record<string,Task>={
  'Lokale Theorie':['Untersuche die Zahl 12 nur mit Blick auf die Primzahl 2. Teile 12 durch 2 und dann 6 durch 2. Die 3 bleibt übrig.','Wie oft ist 12 ohne Rest nacheinander durch 2 teilbar?','Zweimal','Dreimal','12 wird zu 6 und dann zu 3. 3 ist ungerade.']
 };
 export function activity(domain:string):Task{return Object.hasOwn(tasks,domain)?tasks[domain]:tasks['Projekt']}
+
+const deeper:Record<string,Task>={
+ Analysis:['Spiegelung an der kritischen Geraden bildet σ auf 1 − σ ab.','Erzwingt diese Symmetrie, dass jede Nullstelle auf der Geraden liegt?','Nein','Ja','Ein symmetrisches Paar kann abseits der Achse liegen.'],
+ Arithmetik:['Für Primzahlen p folgt aus p ∣ ab, dass p mindestens einen Faktor teilt.','Gilt das für 6 bei 2 mal 3?','Nein','Ja','6 teilt das Produkt, aber keinen der Faktoren.'],
+ Algebra:['Das Produkt zweier Zahlen kann in einem Restklassenring null sein.','Ist 2 mal 3 modulo 6 gleich null?','Ja','Nein','6 ist durch 6 teilbar. Beide Faktoren sind modulo 6 ungleich null.'],
+ Geometrie:['Eine Spiegelung erhält Längen und kehrt die Orientierung der Ebene um.','Welche Determinante hat die lineare Spiegelung an einer Geraden in der Ebene?','−1','1','In Achsenrichtung bleibt der Eigenwert 1, senkrecht dazu ist er −1.'],
+ Grundlagen:['Eine Implikation erlaubt den kontrapositiven Schluss.','Was folgt aus A → B und ¬B?','¬A','A','A würde B liefern und damit einen Widerspruch.'],
+ Schluss:['Eine Näherung kann Fehler enthalten.','Genügt ein beliebig kleiner, fester numerischer Fehler für exakte Gleichheit reeller Zahlen?','Nein','Ja','Ein positiver Fehler lässt auch verschiedene Werte zu.'],
+ Konstruktion:['Bei Rekursion über natürliche Zahlen kann das Argument in jedem Schritt kleiner werden.','Kann eine streng fallende Folge natürlicher Zahlen unendlich sein?','Nein','Ja','Nach spätestens dem Startwert an Abnahmen ist null erreicht.'],
+ Darstellungen:['Eine Gruppendarstellung respektiert die Multiplikation.','Worauf wird das neutrale Element abgebildet?','Identität','Nullabbildung auf einem Raum positiver Dimension','Das Bild muss das neutrale Element der Zielgruppe sein.'],
+ 'Lokale Theorie':['Die p-adische Bewertung zählt Primfaktoren mit Vielfachheit.','Wie groß ist die 2-adische Bewertung von 12 mal 8?','5','6','Die Bewertungen 2 und 3 addieren sich.'],
+ Projekt:['Eine Nullstelle der Zetafunktion ist auch eine Nullstelle ihres Betrags.','Beweist ein Messwert nahe null eine exakte Nullstelle?','Nein','Ja','Ein Wert nahe null kann positiv sein.']
+};
+export function lesson(domain:string,level:number):Task{
+ const base=activity(domain);
+ if(level===0)return base;
+ if(level===1)return [base[0],base[1]+' Begründe deine Wahl.',base[2],base[3],base[4]];
+ const task=Object.hasOwn(deeper,domain)?deeper[domain]:deeper['Projekt'];
+ const goal=['','','Erkläre die Regel.','Benenne die nötigen Voraussetzungen.','Formuliere die Aussage mit präzisen Quantoren und skizziere einen Lean-Beweis.'][level];
+ return [task[0]+' '+goal,task[1]+' '+goal,task[2],task[3],task[4]]
+}

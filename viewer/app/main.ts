@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import {Inspector} from './inspect';
-import {activity} from './activities';
+import {Learning} from './learning';
+import {lesson} from './activities';
 import {Narrator} from './narrator';
 import {Guide,Branch} from './guide';
 import {Chat} from './chat';
@@ -12,6 +13,46 @@ import {Surface} from './surface';
 
 const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 @Component({selector:'cc-map',host:{'[class.analyzing]':"mode==='analysis'",'[class.sunny]':"mode==='guide'&&sunny",'[class.guided]':"mode==='guide'",'[class.discuss]':'discuss','[class.expanded]':'maximized','[class.zetaOnly]':"mode==='zeta'",'[class.blend]':"mode==='overlay'",'[class.rotateZ]':"target==='zeta'"}, standalone:true,imports:[GraphViewerComponent,Surface,Chat],template:`
+<dialog #prefs class="prefs46" (close)="voice.stop()" aria-label="Lernprofil und Stimmen">
+<div class="prefhead"><button (click)="settingsVoice=false" [attr.aria-pressed]="!settingsVoice">Lernprofil</button>
+<button (click)="settingsVoice=true" [attr.aria-pressed]="settingsVoice">Stimmen</button>
+<button (click)="prefs.close()" aria-label="Fertig">Fertig</button></div>
+@if(settingsVoice){
+<h2>Wer spricht?</h2>
+<p>Automatisch bevorzugt lokale Stimmen mit Qualitätsangaben wie „Premium“. Bei „Online“ erhält der Sprachdienst den vorgelesenen Text.</p>
+@for(name of names;track name;let i=$index){
+<section><b>{{name}}</b>
+<select [attr.aria-label]="'Stimme '+name" #v [value]="voice.prefs[i].id" (change)="voice.set(i,v.value,voice.prefs[i].rate)">
+<option value="">Automatisch · {{localName()}}</option>
+@for(item of voice.voices();track $index){
+<option [value]="voice.id(item)" [selected]="voice.prefs[i].id===voice.id(item)">{{item.localService?'Lokal':'Online'}} · {{item.name}} ({{item.lang}})</option>}
+@if(voice.prefs[i].id&&voice.prefs[i].id!=='robot'&&!voice.selected(i)){<option [value]="voice.prefs[i].id">Nicht verfügbar</option>}
+<option value="robot">Einfache Ersatzstimme · offline</option></select>
+<div class="rate46"><label>Tempo {{voice.prefs[i].rate}}×<input type="range" min="0.7" max="1.3" step="0.05" [attr.aria-label]="'Tempo '+name" [value]="voice.prefs[i].rate" (input)="voice.set(i,v.value,+$any($event.target).value)"></label>
+<button (click)="voice.say(samples[i],i)" [attr.aria-label]="'Hörprobe '+name">▷ Hörprobe</button></div></section>}
+@if(voice.enabled()){<button (click)="voice.stop()">■ Stopp</button>}
+@if(voice.error()){<p role="status">{{voice.error()}}</p>}
+}@else{
+<h2>{{editPath.at(-1)||'Alle Domänen'}}</h2>
+<div class="scopes46">
+@for(part of scopeNames();track $index;let j=$index){
+<button (click)="editDepth=j" [attr.aria-pressed]="editDepth===j">{{part}}</button>}
+</div>
+<section><label>Erklärniveau
+<select aria-label="Erklärniveau" [value]="learn.get(edit()).level??-1" (change)="changeLevel(+$any($event.target).value)">
+<option value="-1">{{editDepth?'Übernehmen · '+parentLabel():'Standard · Einstieg'}}</option>
+@for(label of learn.levels;track label;let j=$index){<option [value]="j" [selected]="j===learn.get(edit()).level">{{j+1}} · {{label}}</option>}
+</select></label>
+<p>{{learn.prompt(edit()).split(' Bereits')[0]}}</p></section>
+<section><b>Das kann ich schon</b>
+@for(skill of learn.abilities;track skill;let j=$index){
+<label class="skill46"><input type="checkbox" [checked]="learn.resolve(edit()).skills.includes(j)" (change)="learn.toggle(edit(),j)"> {{skill}}</label>}
+<button (click)="learn.patch(edit(),{skills:undefined})">{{editDepth?'Vorwissen übernehmen':'Auswahl leeren'}}</button>
+<small>{{learn.get(edit()).skills?'Eigene Auswahl':editDepth?'Vom übergeordneten Bereich übernommen':'Projektstandard'}}</small></section>
+<p>Lunas Kurztest · {{learn.score(edit())[0]}} von {{learn.score(edit())[1]}} Versuchen richtig auf dieser Stufe. Wiederholungen zählen. Deine Einstufung ändert sich dadurch nicht.</p>
+<small>{{learn.temporary?'Speichern blockiert. Nur in dieser Sitzung verfügbar.':'Automatisch in diesem Browser gespeichert.'}} Bei externem Chat gehen Stufe und markierte Fähigkeiten an den Anbieter.</small>
+}
+</dialog>
 <div class="switcher">
 <div role="group" aria-label="Ansicht wechseln" class="tabs">
 @for(tab of modes;track tab.id){
@@ -28,6 +69,8 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 </div>}
 @if(mode==='guide'||mode==='analysis'){
 <div class="crew">
+<button class="prefsOpen" aria-label="Lernprofil" (click)="settings(prefs)">L{{level()+1}}<span> · {{learn.levels[level()]}}</span></button>
+<button class="prefsOpen" aria-label="Stimmen" (click)="settings(prefs,true)">♫ Stimmen</button>
 @for(name of names;track name;let i=$index){
 <button [disabled]="agent.busy()" [attr.aria-label]="name" [attr.aria-pressed]="pet===i" (click)="companion(i)"><img [src]="images[i]" alt=""><span>{{name}}</span></button>
 }
@@ -85,7 +128,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 @for(row of guide.visible;track row.node.node_id;let i=$index){
 <button class="walkRow" [attr.aria-pressed]="guide.leaf===row" (pointerenter)="preview(i)" (focus)="preview(i)" (click)="drill(row)">
 <span>{{i+1}}</span><div>{{row.node.attributes['name']}}
-<small>{{row.children.length ? description(row) : (row.node.attributes['Karte']?'Lernkarte '+row.node.attributes['Karte']:row.node.node_type)}}</small></div>›</button>
+<small>L{{learn.resolve(learn.scope(row.node)).level+1}} · {{row.children.length ? description(row) : (row.node.attributes['Karte']?'Lernkarte '+row.node.attributes['Karte']:row.node.node_type)}}</small></div>›</button>
 }
 @if(guide.visible.length<guide.here.children.length){<button class="more" (click)="more()">Weitere {{min(guide.batch,guide.here.children.length-guide.visible.length)}} anzeigen ↓</button>}
 </div>
@@ -140,6 +183,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 @if(visited&&mode!=='analysis'){<zeta-layer id="zeta" [journey]="mode==='guide'&&sunny" [portrait]="images[pet]" [speaker]="names[pet]" [speaking]="voice.speaking()" [markers]="pins" [offset]="offset" [focus]="focus" [measuring]="!!measurement" (jump)="drill($event)" (repeat)="repeat()" [compact]="mode!== 'guide' && (mode==='overlay'||maximized)" [controls]="mode!=='guide'&&(mode==='overlay'?measure:!maximized||showValues)" (toggleControls)="showValues=!showValues"/>}
 </div>
 <div class="reader" [class.large]="large">
+ @if(mode==='analysis'&&voice.error()){<p role="status">{{voice.error()}}</p>}
  <div class="bar">
  <strong>{{mode==='analysis'?ins.context.label:(chat && viewer.state.selectedNode()?.label) || viewer.state.selectedNode()?.domainId || 'CodeCompass'}}</strong>
  <button (click)="large=!large" [attr.aria-pressed]="large" aria-label="Schrift vergrößern">{{large?'A−':'A+'}}</button>
@@ -156,7 +200,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
  @if(selected.content){<p class="explain">{{selected.content}}</p>}
  }
  @if(mode==='guide'&&guide.leaf){<button class="continue" (click)="nextLeaf()">{{guide.leaf===guide.here.children.at(-1)?'Zur Dateiliste':'Nächster Eintrag →'}}</button>}
- <cc-chat #agent [inspect]="mode==='analysis'" [refs]="mode==='analysis'?ins.refs:[]" (inspectTopic)="analysis($event)" (suggest)="ins.suggest($event)" (readAloud)="voice.say($event)" (roleSelected)="syncRole($event)" [catalog]="catalog" [hidden]="!chat&&mode!=='guide'&&mode!=='analysis'" [node]="mode==='analysis'?ins.context:viewer.state.selectedNode()" [extra]="mode==='analysis'?ins.evidence:[]"/>
+ <cc-chat #agent [learning]="learn.prompt(scope())" [inspect]="mode==='analysis'" [refs]="mode==='analysis'?ins.refs:[]" (inspectTopic)="analysis($event)" (suggest)="ins.suggest($event)" (readAloud)="voice.say($event)" (roleSelected)="syncRole($event)" [catalog]="catalog" [hidden]="!chat&&mode!=='guide'&&mode!=='analysis'" [node]="mode==='analysis'?ins.context:viewer.state.selectedNode()" [extra]="mode==='analysis'?ins.evidence:[]"/>
 </div>
 </app-graph-viewer>
 @if(viewer.state.selectedNode(); as n){
@@ -212,6 +256,26 @@ class MapApp{
  }
  @ViewChild(Chat) agent!:Chat;
  names=['Ananta','Infinity','Luna'];images:string[]=(initial as any).trio;
+ learn=new Learning(this.atlas.raw.source_ref);
+ settingsVoice=false;editPath:string[]=[];editDepth=0;
+ samples=['Ich bin Ananta. Gehen wir den Beweis gemeinsam durch.','Ich bin Infinity. Stell dir vor, du faltest ein Blatt genau in der Mitte.','Ich bin Luna. Wie weit ist null Komma drei von der Mitte entfernt?'];
+ localName(){return this.voice.voices().find(v=>v.localService)?.name||'keine lokale Stimme'}
+ scope(){
+  const n=this.mode==='analysis'?this.ins.topic:this.mode==='guide'?this.guide.selected.node:this.atlas.nodes.get(this.viewer?.state.selectedNode()?.id||'');
+  return n?this.learn.scope(n):[]
+ }
+ level(){return this.learn.resolve(this.scope()).level}
+ edit(){return this.editPath.slice(0,this.editDepth)}
+ scopeNames(){return ['Projekt',...this.editPath]}
+ parentLabel(){return this.learn.levels[this.learn.resolve(this.edit().slice(0,-1)).level]}
+ changeLevel(value:number){
+  this.learn.patch(this.edit(),{level:value<0?undefined:value});
+  this.feedback='';this.measurement=''
+ }
+ settings(dialog:HTMLDialogElement,sound=false){
+  this.voice.stop();this.voice.refresh();this.voice.error.set('');
+  this.settingsVoice=sound;this.editPath=this.scope();this.editDepth=this.editPath.length;dialog.showModal()
+ }
  voice=new Narrator();pet=0;sunny=true;
  pins:Branch[]=[];offset=0;focus=0;
  guide=new Guide(this.atlas);
@@ -234,13 +298,14 @@ class MapApp{
  @ViewChild(Surface) surface?:Surface;
  feedback='';zero=0;measurement='';
  domain(){return String(this.guide.path[0]?.node.attributes['name']??'Projekt')}
- exercise(){return activity(this.domain())}
+ exercise(){return lesson(this.domain(),this.level())}
  choices(){
   const [,q,a,b]=this.exercise();
   return q.length%2?[a,b]:[b,a]
  }
  solve(answer:string){
   const task=this.exercise();
+  this.learn.attempt(this.scope(),answer===task[2]);
   this.feedback=(answer===task[2]?'Richtig! ':'Die Lösung ist '+task[2]+'. ')+task[4];
   if(this.voice.enabled())this.repeat()
  }
@@ -255,6 +320,7 @@ class MapApp{
   if(this.pet===1)return this.measurement||this.exercise()[0];
   if(this.pet===2)return this.feedback||this.exercise()[1];
   const g=this.guide,a=g.selected.node.attributes;
+  if(this.level()>0&&!g.leaf)return ['','Welche Begriffe brauchst du für diesen Bereich?','Welche Annahmen führen hier zum Ergebnis?','Verfolge die Abhängigkeiten zwischen den Lemmata in der Analyse.','Prüfe Quantoren und Hypothesen am Lean-Original.'][this.level()]+' Wähle einen Eintrag in '+a['name']+'.';
   if(!g.path.length)return 'Zieh an der Fläche. Tippe auf eine Zahl oder wähle eine Domäne aus der Liste. Die gelben Punkte zeigen Nullstellen.';
   if(g.leaf){
    const text=String(a['content']||'').trim();
@@ -284,7 +350,7 @@ class MapApp{
   if(i>=0&&['analysis','guide'].includes(this.mode))this.companion(i)
  }
  companion(i:number){
-  this.pet=i;this.feedback='';this.measurement='';this.voice.error.set('');
+  this.voice.actor=i;this.pet=i;this.feedback='';this.measurement='';this.voice.error.set('');
   this.sunny=true;
   document.querySelector('.speech')?.scrollTo(0,0);
   const role=[0,1,3][i];

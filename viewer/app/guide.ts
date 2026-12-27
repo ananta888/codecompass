@@ -24,7 +24,7 @@ export class Guide {
    do{id='cc-guide-'+seq++}while(atlas.nodes.has(id));
    return {node:{node_id:id,node_type:kind,attributes:{name,domain_id:domain,file}},children:[],count:0,cards:0,limit:0};
   };
-  this.root=branch('Projekt','Projekt','domain');
+  this.root=branch('Projekt','Projekt','domain');this.root.node.attributes['scopeDepth']=0;
   const groups=new Map<string,Branch>();
   const files=new Set(atlas.raw.nodes.filter(n=>n.node_type!=='file').map(n=>n.attributes['file']).filter(Boolean));
   for(const node of atlas.raw.nodes){
@@ -38,7 +38,7 @@ export class Guide {
     let row=groups.get(id);
     if(!row){
      row=branch(name,d,kind,kind==='file'?f:'');
-     groups.set(id,row);parent.children.push(row);
+     row.node.attributes['scopeDepth']=parent===this.root?1:kind==='file'?3:2;groups.set(id,row);parent.children.push(row);
     }
     row.count++;if(a['Karte'])row.cards++;
     parent=row;
