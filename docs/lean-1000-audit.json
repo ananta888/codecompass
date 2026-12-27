@@ -1,0 +1,892 @@
+{
+  "files": 794,
+  "declarations": 10246,
+  "statements": 7088,
+  "reachable": 6346,
+  "by_domain": {
+    "analytic": 862,
+    "arithmetic": 1204,
+    "representations": 694,
+    "geometry": 855,
+    "construction": 825,
+    "local": 725,
+    "final": 498,
+    "algebra": 683
+  },
+  "files_touched": 338,
+  "example_axioms": {
+    "Quiz0.card201": [],
+    "Quiz0.card202": [],
+    "Quiz0.card204": [],
+    "Quiz0.card207": [],
+    "Quiz0.card210": [],
+    "Quiz0.card212": [],
+    "Quiz0.card214": [],
+    "Quiz0.card216": [],
+    "Quiz0.card217": [],
+    "Quiz0.card218": [],
+    "Quiz0.card219": [],
+    "Quiz0.card223": [],
+    "Quiz0.card224": [],
+    "Quiz0.card225": [],
+    "Quiz0.card226": [],
+    "Quiz0.card227": [],
+    "Quiz0.card230": [],
+    "Quiz0.card232": [],
+    "Quiz0.card234": [],
+    "Quiz0.card235": [],
+    "Quiz0.card236": [],
+    "Quiz0.card238": [],
+    "Quiz0.card240": [],
+    "Quiz0.card249": [],
+    "Quiz0.card251": [],
+    "Quiz0.card252": [],
+    "Quiz0.card255": [],
+    "Quiz0.card257": [],
+    "Quiz0.card259": [],
+    "Quiz0.card261": [],
+    "Quiz0.card262": [],
+    "Quiz0.card263": [],
+    "Quiz0.card266": [],
+    "Quiz0.card267": [],
+    "Quiz0.card269": [],
+    "Quiz0.card272": [],
+    "Quiz0.card273": [],
+    "Quiz0.card275": [],
+    "Quiz0.card276": [],
+    "Quiz0.card278": [],
+    "Quiz0.card279": [],
+    "Quiz0.card280": [],
+    "Quiz0.card285": [],
+    "Quiz0.card286": [],
+    "Quiz0.card291": [],
+    "Quiz0.card296": [],
+    "Quiz0.card298": [],
+    "Quiz0.card299": [],
+    "Quiz0.card303": [],
+    "Quiz0.card306": [],
+    "Quiz0.card308": [],
+    "Quiz0.card309": [],
+    "Quiz0.card311": [],
+    "Quiz0.card314": [],
+    "Quiz0.card315": [],
+    "Quiz0.card325": [],
+    "Quiz1.card326": [],
+    "Quiz1.card327": [],
+    "Quiz1.card328": [],
+    "Quiz1.card329": [],
+    "Quiz1.card330": [],
+    "Quiz1.card331": [],
+    "Quiz1.card332": [],
+    "Quiz1.card334": [],
+    "Quiz1.card336": [],
+    "Quiz1.card337": [],
+    "Quiz1.card342": [],
+    "Quiz1.card343": [],
+    "Quiz1.card344": [],
+    "Quiz1.card346": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz1.card347": [],
+    "Quiz1.card351": [],
+    "Quiz1.card352": [],
+    "Quiz1.card353": [],
+    "Quiz1.card354": [],
+    "Quiz1.card355": [
+      "propext"
+    ],
+    "Quiz1.card358": [],
+    "Quiz1.card359": [],
+    "Quiz1.card360": [],
+    "Quiz1.card361": [],
+    "Quiz1.card363": [
+      "propext"
+    ],
+    "Quiz1.card365": [],
+    "Quiz1.card366": [],
+    "Quiz1.card368": [],
+    "Quiz1.card369": [],
+    "Quiz1.card370": [],
+    "Quiz1.card371": [],
+    "Quiz1.card373": [],
+    "Quiz1.card374": [],
+    "Quiz1.card375": [],
+    "Quiz1.card376": [],
+    "Quiz1.card377": [],
+    "Quiz1.card378": [],
+    "Quiz1.card379": [],
+    "Quiz1.card380": [],
+    "Quiz1.card381": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Quiz1.card382": [],
+    "Quiz1.card384": [],
+    "Quiz1.card386": [],
+    "Quiz1.card387": [],
+    "Quiz1.card388": [],
+    "Quiz1.card390": [
+      "propext"
+    ],
+    "Quiz1.card391": [],
+    "Quiz1.card392": [],
+    "Quiz1.card393": [],
+    "Quiz1.card395": [],
+    "Quiz1.card396": [],
+    "Quiz1.card397": [],
+    "Quiz1.card398": [],
+    "Quiz1.card399": [],
+    "Quiz1.card401": [],
+    "Quiz1.card402": [],
+    "Quiz1.card403": [],
+    "Quiz1.card405": [],
+    "Quiz1.card406": [],
+    "Quiz1.card409": [],
+    "Quiz1.card410": [],
+    "Quiz1.card411": [],
+    "Quiz1.card412": [],
+    "Quiz1.card413": [],
+    "Quiz1.card415": [],
+    "Quiz1.card416": [],
+    "Quiz1.card417": [
+      "propext"
+    ],
+    "Quiz1.card419": [],
+    "Quiz1.card421": [
+      "propext"
+    ],
+    "Quiz1.card422": [],
+    "Quiz1.card424": [],
+    "Quiz1.card427": [],
+    "Quiz1.card428": [],
+    "Quiz1.card429": [],
+    "Quiz1.card430": [],
+    "Quiz1.card431": [],
+    "Quiz1.card433": [
+      "propext"
+    ],
+    "Quiz1.card436": [],
+    "Quiz1.card437": [
+      "propext"
+    ],
+    "Quiz1.card438": [],
+    "Quiz1.card440": [
+      "propext"
+    ],
+    "Quiz1.card445": [
+      "propext"
+    ],
+    "Quiz1.card446": [],
+    "Quiz1.card447": [],
+    "Quiz1.card448": [
+      "propext"
+    ],
+    "Quiz1.card450": [],
+    "Quiz2.card451": [
+      "propext"
+    ],
+    "Quiz2.card453": [
+      "propext"
+    ],
+    "Quiz2.card454": [],
+    "Quiz2.card455": [],
+    "Quiz2.card456": [],
+    "Quiz2.card457": [],
+    "Quiz2.card458": [],
+    "Quiz2.card460": [],
+    "Quiz2.card461": [],
+    "Quiz2.card462": [],
+    "Quiz2.card463": [],
+    "Quiz2.card464": [],
+    "Quiz2.card465": [],
+    "Quiz2.card467": [],
+    "Quiz2.card468": [],
+    "Quiz2.card469": [],
+    "Quiz2.card470": [
+      "propext"
+    ],
+    "Quiz2.card471": [],
+    "Quiz2.card472": [],
+    "Quiz2.card473": [],
+    "Quiz2.card475": [
+      "propext"
+    ],
+    "Quiz2.card476": [],
+    "Quiz2.card477": [],
+    "Quiz2.card478": [],
+    "Quiz2.card480": [],
+    "Quiz2.card482": [],
+    "Quiz2.card484": [],
+    "Quiz2.card486": [
+      "propext"
+    ],
+    "Quiz2.card487": [],
+    "Quiz2.card488": [],
+    "Quiz2.card490": [],
+    "Quiz2.card491": [],
+    "Quiz2.card496": [],
+    "Quiz2.card498": [],
+    "Quiz2.card502": [],
+    "Quiz2.card503": [],
+    "Quiz2.card504": [],
+    "Quiz2.card507": [],
+    "Quiz2.card508": [],
+    "Quiz2.card509": [],
+    "Quiz2.card510": [],
+    "Quiz2.card511": [],
+    "Quiz2.card517": [],
+    "Quiz2.card518": [],
+    "Quiz2.card522": [],
+    "Quiz2.card524": [
+      "propext"
+    ],
+    "Quiz2.card525": [],
+    "Quiz2.card526": [],
+    "Quiz2.card527": [],
+    "Quiz2.card528": [],
+    "Quiz2.card532": [],
+    "Quiz2.card537": [],
+    "Quiz2.card538": [],
+    "Quiz2.card539": [],
+    "Quiz2.card540": [],
+    "Quiz2.card541": [],
+    "Quiz2.card542": [],
+    "Quiz2.card543": [],
+    "Quiz2.card545": [],
+    "Quiz2.card546": [],
+    "Quiz2.card547": [],
+    "Quiz2.card549": [],
+    "Quiz2.card551": [],
+    "Quiz2.card553": [],
+    "Quiz2.card554": [
+      "propext"
+    ],
+    "Quiz2.card555": [
+      "propext"
+    ],
+    "Quiz2.card558": [],
+    "Quiz2.card559": [],
+    "Quiz2.card561": [
+      "propext"
+    ],
+    "Quiz2.card562": [],
+    "Quiz2.card563": [],
+    "Quiz2.card564": [],
+    "Quiz2.card567": [],
+    "Quiz2.card568": [],
+    "Quiz2.card569": [
+      "propext"
+    ],
+    "Quiz2.card570": [],
+    "Quiz2.card572": [],
+    "Quiz2.card573": [],
+    "Quiz3.card576": [],
+    "Quiz3.card577": [],
+    "Quiz3.card579": [
+      "propext"
+    ],
+    "Quiz3.card580": [],
+    "Quiz3.card585": [],
+    "Quiz3.card587": [],
+    "Quiz3.card591": [],
+    "Quiz3.card592": [],
+    "Quiz3.card595": [
+      "propext"
+    ],
+    "Quiz3.card597": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz3.card598": [],
+    "Quiz3.card599": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz3.card600": [],
+    "Quiz3.card602": [],
+    "Quiz3.card604": [],
+    "Quiz3.card605": [],
+    "Quiz3.card608": [],
+    "Quiz3.card612": [],
+    "Quiz3.card619": [],
+    "Quiz3.card623": [],
+    "Quiz3.card624": [],
+    "Quiz3.card626": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz3.card627": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz3.card629": [],
+    "Quiz3.card630": [
+      "propext"
+    ],
+    "Quiz3.card632": [],
+    "Quiz3.card635": [
+      "propext"
+    ],
+    "Quiz3.card642": [],
+    "Quiz3.card645": [],
+    "Quiz3.card648": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz3.card655": [],
+    "Quiz3.card656": [],
+    "Quiz3.card658": [],
+    "Quiz3.card661": [],
+    "Quiz3.card662": [
+      "propext"
+    ],
+    "Quiz3.card665": [],
+    "Quiz3.card666": [],
+    "Quiz3.card668": [],
+    "Quiz3.card675": [],
+    "Quiz3.card677": [],
+    "Quiz3.card678": [],
+    "Quiz3.card679": [],
+    "Quiz3.card680": [],
+    "Quiz3.card683": [],
+    "Quiz3.card684": [],
+    "Quiz3.card685": [],
+    "Quiz3.card687": [],
+    "Quiz3.card688": [
+      "propext"
+    ],
+    "Quiz3.card689": [],
+    "Quiz3.card690": [],
+    "Quiz3.card692": [],
+    "Quiz3.card693": [],
+    "Quiz3.card694": [],
+    "Quiz3.card695": [],
+    "Quiz3.card696": [],
+    "Quiz3.card697": [],
+    "Quiz3.card698": [],
+    "Quiz3.card699": [],
+    "Quiz3.card700": [],
+    "Quiz4.card701": [],
+    "Quiz4.card702": [],
+    "Quiz4.card703": [],
+    "Quiz4.card704": [],
+    "Quiz4.card705": [],
+    "Quiz4.card707": [],
+    "Quiz4.card709": [],
+    "Quiz4.card710": [],
+    "Quiz4.card711": [],
+    "Quiz4.card712": [],
+    "Quiz4.card714": [],
+    "Quiz4.card715": [],
+    "Quiz4.card716": [],
+    "Quiz4.card717": [],
+    "Quiz4.card718": [],
+    "Quiz4.card719": [],
+    "Quiz4.card720": [],
+    "Quiz4.card721": [],
+    "Quiz4.card722": [],
+    "Quiz4.card725": [],
+    "Quiz4.card727": [],
+    "Quiz4.card728": [],
+    "Quiz4.card729": [],
+    "Quiz4.card731": [],
+    "Quiz4.card733": [],
+    "Quiz4.card735": [],
+    "Quiz4.card736": [],
+    "Quiz4.card737": [],
+    "Quiz4.card738": [],
+    "Quiz4.card739": [],
+    "Quiz4.card740": [],
+    "Quiz4.card741": [],
+    "Quiz4.card742": [],
+    "Quiz4.card744": [],
+    "Quiz4.card746": [],
+    "Quiz4.card747": [],
+    "Quiz4.card748": [],
+    "Quiz4.card749": [],
+    "Quiz4.card750": [],
+    "Quiz4.card751": [],
+    "Quiz4.card754": [],
+    "Quiz4.card755": [
+      "propext"
+    ],
+    "Quiz4.card756": [],
+    "Quiz4.card758": [],
+    "Quiz4.card759": [],
+    "Quiz4.card762": [],
+    "Quiz4.card768": [],
+    "Quiz4.card769": [],
+    "Quiz4.card770": [],
+    "Quiz4.card771": [],
+    "Quiz4.card772": [],
+    "Quiz4.card773": [],
+    "Quiz4.card775": [],
+    "Quiz4.card779": [],
+    "Quiz4.card782": [],
+    "Quiz4.card783": [],
+    "Quiz4.card784": [],
+    "Quiz4.card785": [],
+    "Quiz4.card786": [],
+    "Quiz4.card787": [],
+    "Quiz4.card790": [],
+    "Quiz4.card794": [],
+    "Quiz4.card801": [
+      "propext"
+    ],
+    "Quiz4.card802": [],
+    "Quiz4.card803": [],
+    "Quiz4.card804": [],
+    "Quiz4.card805": [],
+    "Quiz4.card807": [],
+    "Quiz4.card809": [],
+    "Quiz4.card810": [],
+    "Quiz4.card811": [],
+    "Quiz4.card812": [],
+    "Quiz4.card815": [],
+    "Quiz4.card816": [],
+    "Quiz4.card818": [],
+    "Quiz4.card822": [],
+    "Quiz4.card823": [],
+    "Quiz4.card825": [],
+    "Quiz5.card826": [],
+    "Quiz5.card827": [],
+    "Quiz5.card828": [],
+    "Quiz5.card830": [],
+    "Quiz5.card831": [
+      "Quot.sound"
+    ],
+    "Quiz5.card832": [],
+    "Quiz5.card833": [],
+    "Quiz5.card835": [],
+    "Quiz5.card836": [],
+    "Quiz5.card837": [],
+    "Quiz5.card838": [
+      "propext"
+    ],
+    "Quiz5.card839": [],
+    "Quiz5.card840": [],
+    "Quiz5.card842": [],
+    "Quiz5.card843": [],
+    "Quiz5.card844": [],
+    "Quiz5.card845": [],
+    "Quiz5.card846": [],
+    "Quiz5.card847": [],
+    "Quiz5.card848": [],
+    "Quiz5.card849": [],
+    "Quiz5.card850": [],
+    "Quiz5.card851": [],
+    "Quiz5.card852": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz5.card854": [],
+    "Quiz5.card855": [],
+    "Quiz5.card856": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz5.card857": [],
+    "Quiz5.card858": [],
+    "Quiz5.card860": [],
+    "Quiz5.card866": [],
+    "Quiz5.card868": [],
+    "Quiz5.card869": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Quiz5.card870": [],
+    "Quiz5.card872": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Quiz5.card875": [],
+    "Quiz5.card876": [],
+    "Quiz5.card877": [],
+    "Quiz5.card879": [],
+    "Quiz5.card880": [],
+    "Quiz5.card881": [],
+    "Quiz5.card882": [],
+    "Quiz5.card883": [],
+    "Quiz5.card885": [],
+    "Quiz5.card886": [],
+    "Quiz5.card888": [],
+    "Quiz5.card889": [],
+    "Quiz5.card891": [],
+    "Quiz5.card892": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz5.card893": [],
+    "Quiz5.card896": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Quiz5.card897": [],
+    "Quiz5.card898": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz5.card899": [],
+    "Quiz5.card901": [],
+    "Quiz5.card902": [],
+    "Quiz5.card903": [],
+    "Quiz5.card905": [],
+    "Quiz5.card906": [],
+    "Quiz5.card908": [],
+    "Quiz5.card909": [],
+    "Quiz5.card911": [],
+    "Quiz5.card912": [],
+    "Quiz5.card913": [],
+    "Quiz5.card915": [],
+    "Quiz5.card916": [],
+    "Quiz5.card917": [],
+    "Quiz5.card918": [],
+    "Quiz5.card919": [],
+    "Quiz5.card921": [],
+    "Quiz5.card922": [],
+    "Quiz5.card923": [],
+    "Quiz5.card925": [],
+    "Quiz5.card927": [],
+    "Quiz5.card928": [],
+    "Quiz5.card929": [],
+    "Quiz5.card931": [],
+    "Quiz5.card935": [],
+    "Quiz5.card936": [],
+    "Quiz5.card938": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz5.card939": [],
+    "Quiz5.card940": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Quiz5.card941": [],
+    "Quiz5.card945": [],
+    "Quiz5.card946": [],
+    "Quiz5.card948": [],
+    "Quiz5.card949": [],
+    "Quiz6.card951": [],
+    "Quiz6.card952": [],
+    "Quiz6.card953": [],
+    "Quiz6.card954": [],
+    "Quiz6.card955": [],
+    "Quiz6.card956": [],
+    "Quiz6.card958": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz6.card959": [],
+    "Quiz6.card960": [],
+    "Quiz6.card962": [],
+    "Quiz6.card963": [
+      "propext"
+    ],
+    "Quiz6.card965": [],
+    "Quiz6.card966": [],
+    "Quiz6.card969": [],
+    "Quiz6.card970": [],
+    "Quiz6.card971": [
+      "propext"
+    ],
+    "Quiz6.card972": [],
+    "Quiz6.card973": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz6.card974": [],
+    "Quiz6.card975": [],
+    "Quiz6.card976": [],
+    "Quiz6.card977": [],
+    "Quiz6.card979": [
+      "propext"
+    ],
+    "Quiz6.card980": [],
+    "Quiz6.card983": [],
+    "Quiz6.card985": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz6.card986": [],
+    "Quiz6.card988": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz6.card990": [],
+    "Quiz6.card993": [],
+    "Quiz6.card995": [],
+    "Quiz6.card996": [
+      "propext"
+    ],
+    "Quiz6.card997": [
+      "propext"
+    ],
+    "Quiz6.card998": [],
+    "Quiz6.card999": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz6.card1001": [],
+    "Quiz6.card1002": [],
+    "Quiz6.card1004": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz6.card1007": [],
+    "Quiz6.card1008": [],
+    "Quiz6.card1009": [],
+    "Quiz6.card1010": [
+      "propext"
+    ],
+    "Quiz6.card1011": [
+      "propext"
+    ],
+    "Quiz6.card1012": [
+      "propext"
+    ],
+    "Quiz6.card1013": [],
+    "Quiz6.card1014": [],
+    "Quiz6.card1016": [],
+    "Quiz6.card1018": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz6.card1020": [],
+    "Quiz6.card1023": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz6.card1025": [],
+    "Quiz6.card1026": [],
+    "Quiz6.card1027": [],
+    "Quiz6.card1028": [],
+    "Quiz6.card1029": [],
+    "Quiz6.card1031": [],
+    "Quiz6.card1032": [],
+    "Quiz6.card1033": [],
+    "Quiz6.card1034": [
+      "propext"
+    ],
+    "Quiz6.card1036": [
+      "propext"
+    ],
+    "Quiz6.card1037": [],
+    "Quiz6.card1038": [],
+    "Quiz6.card1039": [],
+    "Quiz6.card1040": [],
+    "Quiz6.card1042": [],
+    "Quiz6.card1043": [],
+    "Quiz6.card1044": [
+      "propext"
+    ],
+    "Quiz6.card1045": [
+      "propext"
+    ],
+    "Quiz6.card1048": [],
+    "Quiz6.card1050": [
+      "propext"
+    ],
+    "Quiz6.card1051": [],
+    "Quiz6.card1053": [],
+    "Quiz6.card1054": [],
+    "Quiz6.card1058": [],
+    "Quiz6.card1060": [],
+    "Quiz6.card1062": [],
+    "Quiz6.card1063": [],
+    "Quiz6.card1064": [],
+    "Quiz6.card1066": [],
+    "Quiz6.card1067": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Quiz6.card1068": [],
+    "Quiz6.card1069": [],
+    "Quiz6.card1072": [],
+    "Quiz6.card1073": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz6.card1074": [
+      "propext"
+    ],
+    "Quiz7.card1076": [],
+    "Quiz7.card1079": [],
+    "Quiz7.card1080": [
+      "propext"
+    ],
+    "Quiz7.card1081": [],
+    "Quiz7.card1083": [],
+    "Quiz7.card1084": [
+      "propext"
+    ],
+    "Quiz7.card1085": [],
+    "Quiz7.card1086": [
+      "propext"
+    ],
+    "Quiz7.card1089": [],
+    "Quiz7.card1091": [],
+    "Quiz7.card1093": [],
+    "Quiz7.card1094": [],
+    "Quiz7.card1095": [],
+    "Quiz7.card1096": [],
+    "Quiz7.card1097": [
+      "propext"
+    ],
+    "Quiz7.card1100": [],
+    "Quiz7.card1101": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz7.card1104": [],
+    "Quiz7.card1105": [],
+    "Quiz7.card1106": [],
+    "Quiz7.card1108": [],
+    "Quiz7.card1109": [],
+    "Quiz7.card1110": [],
+    "Quiz7.card1111": [
+      "propext"
+    ],
+    "Quiz7.card1113": [],
+    "Quiz7.card1114": [],
+    "Quiz7.card1115": [],
+    "Quiz7.card1117": [],
+    "Quiz7.card1118": [],
+    "Quiz7.card1119": [],
+    "Quiz7.card1120": [],
+    "Quiz7.card1122": [
+      "propext"
+    ],
+    "Quiz7.card1124": [
+      "propext"
+    ],
+    "Quiz7.card1125": [
+      "propext"
+    ],
+    "Quiz7.card1127": [],
+    "Quiz7.card1129": [],
+    "Quiz7.card1131": [],
+    "Quiz7.card1132": [],
+    "Quiz7.card1133": [],
+    "Quiz7.card1135": [
+      "propext"
+    ],
+    "Quiz7.card1136": [
+      "propext"
+    ],
+    "Quiz7.card1137": [],
+    "Quiz7.card1138": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz7.card1139": [],
+    "Quiz7.card1140": [],
+    "Quiz7.card1141": [],
+    "Quiz7.card1142": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz7.card1143": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz7.card1144": [],
+    "Quiz7.card1145": [],
+    "Quiz7.card1146": [],
+    "Quiz7.card1147": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz7.card1148": [],
+    "Quiz7.card1149": [],
+    "Quiz7.card1150": [],
+    "Quiz7.card1151": [],
+    "Quiz7.card1152": [],
+    "Quiz7.card1153": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz7.card1154": [],
+    "Quiz7.card1155": [],
+    "Quiz7.card1156": [
+      "propext"
+    ],
+    "Quiz7.card1157": [],
+    "Quiz7.card1158": [
+      "propext"
+    ],
+    "Quiz7.card1159": [
+      "propext"
+    ],
+    "Quiz7.card1161": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Quiz7.card1163": [],
+    "Quiz7.card1165": [
+      "propext"
+    ],
+    "Quiz7.card1166": [
+      "propext"
+    ],
+    "Quiz7.card1167": [
+      "propext"
+    ],
+    "Quiz7.card1168": [],
+    "Quiz7.card1171": [],
+    "Quiz7.card1172": [],
+    "Quiz7.card1173": [],
+    "Quiz7.card1174": [
+      "propext"
+    ],
+    "Quiz7.card1176": [],
+    "Quiz7.card1177": [
+      "propext"
+    ],
+    "Quiz7.card1178": [],
+    "Quiz7.card1179": [],
+    "Quiz7.card1180": [],
+    "Quiz7.card1181": [],
+    "Quiz7.card1183": [],
+    "Quiz7.card1184": [
+      "propext"
+    ],
+    "Quiz7.card1185": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz7.card1186": [],
+    "Quiz7.card1188": [],
+    "Quiz7.card1189": [
+      "propext"
+    ],
+    "Quiz7.card1190": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Quiz7.card1191": [
+      "propext"
+    ],
+    "Quiz7.card1193": [],
+    "Quiz7.card1194": [
+      "propext"
+    ],
+    "Quiz7.card1195": [],
+    "Quiz7.card1196": [],
+    "Quiz7.card1197": [],
+    "Quiz7.card1198": [],
+    "Quiz7.card1199": [],
+    "Quiz7.card1200": [
+      "propext"
+    ]
+  },
+  "graph_s": 2.4348452880003606,
+  "lean_s": 8.283815934002632
+}

@@ -1,0 +1,301 @@
+{
+  "method": "Filesystem timestamps in seconds, overlapping processes. Dory includes startup retry. Replay and source checks use perf_counter.",
+  "sources": {
+    "graph_s": 3.819398256000568,
+    "lean_s": 12.444931391000864,
+    "all_s": 16.264329647001432
+  },
+  "authoring_s": 183.73343992233276,
+  "dory": {
+    "model": "dory",
+    "hash_s": 3.6878216709992557,
+    "score_s": 56.98585278500104,
+    "results": [
+      {
+        "selected": 2,
+        "steps": [
+          {
+            "step": 0,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 29,
+            "tokens": 58,
+            "nll": 3.3057618141174316
+          },
+          {
+            "step": 1,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 26,
+            "tokens": 58,
+            "nll": 3.150146484375
+          },
+          {
+            "step": 2,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 27,
+            "tokens": 58,
+            "nll": 3.2609872817993164
+          }
+        ],
+        "states_s": 86.21650791168213,
+        "fit_and_eval_s": 28.66043972969055
+      },
+      {
+        "selected": 2,
+        "steps": [
+          {
+            "step": 0,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 33,
+            "tokens": 68,
+            "nll": 2.527726888656616
+          },
+          {
+            "step": 1,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 32,
+            "tokens": 68,
+            "nll": 2.8928866386413574
+          },
+          {
+            "step": 2,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 35,
+            "tokens": 68,
+            "nll": 2.7915167808532715
+          }
+        ],
+        "states_s": 120.55625128746033,
+        "fit_and_eval_s": 36.536060094833374
+      },
+      {
+        "selected": 2,
+        "steps": [
+          {
+            "step": 0,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 35,
+            "tokens": 64,
+            "nll": 2.137441635131836
+          },
+          {
+            "step": 1,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 37,
+            "tokens": 64,
+            "nll": 2.0185117721557617
+          },
+          {
+            "step": 2,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 35,
+            "tokens": 64,
+            "nll": 2.069558620452881
+          }
+        ],
+        "states_s": 116.12275052070618,
+        "fit_and_eval_s": 36.75172519683838
+      },
+      {
+        "selected": 2,
+        "steps": [
+          {
+            "step": 0,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 22,
+            "tokens": 48,
+            "nll": 3.010632276535034
+          },
+          {
+            "step": 1,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 22,
+            "tokens": 48,
+            "nll": 2.5375101566314697
+          },
+          {
+            "step": 2,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 22,
+            "tokens": 48,
+            "nll": 2.5136654376983643
+          }
+        ],
+        "states_s": 110.27462840080261,
+        "fit_and_eval_s": 30.263808012008667
+      }
+    ],
+    "states_s": 433.17013812065125,
+    "fit_and_eval_s": 132.21203303337097,
+    "tokens": [
+      238,
+      238
+    ],
+    "top1": [
+      119,
+      119
+    ],
+    "exact_sequences": [
+      0,
+      0
+    ]
+  },
+  "qwen": {
+    "model": "qwen",
+    "hash_s": 1.1458288169997104,
+    "score_s": 35.79380012200272,
+    "results": [
+      {
+        "selected": 2,
+        "steps": [
+          {
+            "step": 0,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 32,
+            "tokens": 71,
+            "nll": 3.065415382385254
+          },
+          {
+            "step": 1,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 32,
+            "tokens": 71,
+            "nll": 3.0168392658233643
+          },
+          {
+            "step": 2,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 31,
+            "tokens": 71,
+            "nll": 3.1379787921905518
+          }
+        ],
+        "states_s": 32.50877499580383,
+        "fit_and_eval_s": 25.6171293258667
+      },
+      {
+        "selected": 2,
+        "steps": [
+          {
+            "step": 0,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 40,
+            "tokens": 79,
+            "nll": 2.7614808082580566
+          },
+          {
+            "step": 1,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 43,
+            "tokens": 79,
+            "nll": 2.6680331230163574
+          },
+          {
+            "step": 2,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 43,
+            "tokens": 79,
+            "nll": 2.647275924682617
+          }
+        ],
+        "states_s": 54.01328229904175,
+        "fit_and_eval_s": 36.14297914505005
+      },
+      {
+        "selected": 1,
+        "steps": [
+          {
+            "step": 0,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 42,
+            "tokens": 73,
+            "nll": 2.4054813385009766
+          },
+          {
+            "step": 1,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 43,
+            "tokens": 73,
+            "nll": 2.2797789573669434
+          },
+          {
+            "step": 2,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 39,
+            "tokens": 73,
+            "nll": 2.2446000576019287
+          }
+        ],
+        "states_s": 56.841352462768555,
+        "fit_and_eval_s": 29.322349309921265
+      },
+      {
+        "selected": 2,
+        "steps": [
+          {
+            "step": 0,
+            "exact_sequences": 1,
+            "questions": 5,
+            "top1": 28,
+            "tokens": 54,
+            "nll": 2.7455806732177734
+          },
+          {
+            "step": 1,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 26,
+            "tokens": 54,
+            "nll": 2.7145960330963135
+          },
+          {
+            "step": 2,
+            "exact_sequences": 0,
+            "questions": 5,
+            "top1": 26,
+            "tokens": 54,
+            "nll": 2.959872007369995
+          }
+        ],
+        "states_s": 36.948877811431885,
+        "fit_and_eval_s": 22.230067253112793
+      }
+    ],
+    "states_s": 180.31228756904602,
+    "fit_and_eval_s": 113.3125250339508,
+    "tokens": [
+      277,
+      277
+    ],
+    "top1": [
+      142,
+      143
+    ],
+    "exact_sequences": [
+      1,
+      0
+    ]
+  },
+  "training_window_s": 641.6072680950165,
+  "total_window_s": 833.3055331707001
+}

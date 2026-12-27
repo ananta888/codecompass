@@ -1,0 +1,14 @@
+[
+  "lean:Main.lean:6::riemannZeta_eq_zero_re",
+  "lean:Main.lean:4::riemannHypothesis",
+  "lean:New/Main.lean:174::New.grh",
+  "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+  "lean:New/Main.lean:121::star_inequality",
+  "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+  "lean:New/Main.lean:194::New.zeros_on_line",
+  "lean:Main.lean:12::LFunction_eq_zero_re_of_isPrimitive",
+  "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+  "lean:New/Endgame/PrimeError.lean:60::primeError_eq_sum",
+  "lean:New/Endgame/PrimeError.lean:38::primeError",
+  "lean:New/Endgame/PrimeError.lean:45::abs_lambdaSum_exp_le"
+]

@@ -1,0 +1,416 @@
+{
+  "card_files": 77,
+  "files": 794,
+  "declarations": 10246,
+  "statements": 7088,
+  "reachable": 6346,
+  "by_domain": {
+    "geometry": 855,
+    "analytic": 862,
+    "construction": 825,
+    "arithmetic": 1204,
+    "representations": 694,
+    "final": 498,
+    "algebra": 683,
+    "local": 725
+  },
+  "example_axioms": {
+    "FinalChecks.card001": [
+      "Quot.sound"
+    ],
+    "FinalChecks.card002": [],
+    "FinalChecks.card003": [
+      "propext",
+      "Quot.sound"
+    ],
+    "FinalChecks.card004": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "FinalChecks.card005": [
+      "propext"
+    ],
+    "FinalChecks.card006": [],
+    "FinalChecks.card007": [],
+    "FinalChecks.card008": [],
+    "FinalChecks.card009": [],
+    "FinalChecks.card010": [
+      "propext"
+    ],
+    "FinalChecks.card011": [],
+    "FinalChecks.card012": [
+      "propext",
+      "Quot.sound"
+    ],
+    "FinalChecks.card013": [
+      "propext"
+    ],
+    "FinalChecks.card014": [],
+    "FinalChecks.card015": [
+      "propext"
+    ],
+    "FinalChecks.card016": [
+      "propext"
+    ],
+    "FinalChecks.card017": [
+      "propext"
+    ],
+    "FinalChecks.card018": [],
+    "FinalChecks.card019": [
+      "propext",
+      "Quot.sound"
+    ],
+    "FinalChecks.card020": [
+      "propext",
+      "Quot.sound"
+    ],
+    "FinalChecks.card021": [],
+    "FinalChecks.card022": [],
+    "FinalChecks.card023": [
+      "propext",
+      "Quot.sound"
+    ],
+    "FinalChecks.card024": [],
+    "FinalChecks.card025": [],
+    "FinalChecks.card026": [],
+    "FinalChecks.card027": [],
+    "FinalChecks.card028": [],
+    "FinalChecks.card029": [
+      "propext",
+      "Quot.sound"
+    ],
+    "FinalChecks.card030": [
+      "propext",
+      "Quot.sound"
+    ],
+    "FinalChecks.card031": [],
+    "FinalChecks.card032": [],
+    "FinalChecks.card033": [],
+    "FinalChecks.card034": [],
+    "FinalChecks.card035": [],
+    "FinalChecks.card036": [],
+    "FinalChecks.card037": [],
+    "FinalChecks.card038": [],
+    "FinalChecks.card039": [
+      "propext"
+    ],
+    "FinalChecks.card040": [
+      "propext",
+      "Quot.sound"
+    ],
+    "FinalChecks.card041": [
+      "propext"
+    ],
+    "FinalChecks.card042": [
+      "propext",
+      "Quot.sound"
+    ],
+    "FinalChecks.card043": [],
+    "FinalChecks.card044": [],
+    "FinalChecks.card045": [],
+    "FinalChecks.card046": [],
+    "FinalChecks.card047": [],
+    "FinalChecks.card048": [],
+    "FinalChecks.card049": [
+      "propext",
+      "Quot.sound"
+    ],
+    "FinalChecks.card050": [
+      "propext"
+    ],
+    "AnalyticChecks.card051": [],
+    "AnalyticChecks.card052": [],
+    "AnalyticChecks.card053": [],
+    "AnalyticChecks.card054": [],
+    "AnalyticChecks.card055": [
+      "propext"
+    ],
+    "AnalyticChecks.card056": [
+      "propext",
+      "Quot.sound"
+    ],
+    "AnalyticChecks.card057": [],
+    "AnalyticChecks.card058": [],
+    "AnalyticChecks.card059": [],
+    "AnalyticChecks.card060": [],
+    "AnalyticChecks.card061": [],
+    "AnalyticChecks.card062": [],
+    "AnalyticChecks.card063": [],
+    "AnalyticChecks.card064": [
+      "propext"
+    ],
+    "AnalyticChecks.card065": [],
+    "AnalyticChecks.card066": [],
+    "AnalyticChecks.card067": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "AnalyticChecks.card068": [],
+    "AnalyticChecks.card069": [
+      "propext"
+    ],
+    "AnalyticChecks.card070": [],
+    "AnalyticChecks.card071": [
+      "propext",
+      "Quot.sound"
+    ],
+    "AnalyticChecks.card072": [],
+    "AnalyticChecks.card073": [],
+    "AnalyticChecks.card074": [],
+    "AnalyticChecks.card075": [],
+    "AnalyticChecks.card076": [],
+    "AnalyticChecks.card077": [
+      "propext",
+      "Quot.sound"
+    ],
+    "AnalyticChecks.card078": [],
+    "AnalyticChecks.card079": [
+      "propext"
+    ],
+    "AnalyticChecks.card080": [],
+    "AnalyticChecks.card081": [],
+    "AnalyticChecks.card082": [
+      "propext",
+      "Quot.sound"
+    ],
+    "AnalyticChecks.card083": [
+      "propext",
+      "Quot.sound"
+    ],
+    "AnalyticChecks.card084": [],
+    "AnalyticChecks.card085": [],
+    "AnalyticChecks.card086": [],
+    "AnalyticChecks.card087": [
+      "propext",
+      "Quot.sound"
+    ],
+    "AnalyticChecks.card088": [],
+    "AnalyticChecks.card089": [],
+    "AnalyticChecks.card090": [],
+    "AnalyticChecks.card091": [],
+    "AnalyticChecks.card092": [
+      "propext"
+    ],
+    "AnalyticChecks.card093": [
+      "propext"
+    ],
+    "AnalyticChecks.card094": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "AnalyticChecks.card095": [
+      "propext"
+    ],
+    "AnalyticChecks.card096": [],
+    "AnalyticChecks.card097": [],
+    "AnalyticChecks.card098": [],
+    "AnalyticChecks.card099": [],
+    "AnalyticChecks.card100": [],
+    "ArithmeticChecks.card101": [
+      "propext"
+    ],
+    "ArithmeticChecks.card102": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ArithmeticChecks.card103": [],
+    "ArithmeticChecks.card104": [],
+    "ArithmeticChecks.card105": [],
+    "ArithmeticChecks.card106": [],
+    "ArithmeticChecks.card107": [],
+    "ArithmeticChecks.card108": [
+      "propext"
+    ],
+    "ArithmeticChecks.card109": [],
+    "ArithmeticChecks.card110": [],
+    "ArithmeticChecks.card111": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ArithmeticChecks.card112": [],
+    "ArithmeticChecks.card113": [],
+    "ArithmeticChecks.card114": [],
+    "ArithmeticChecks.card115": [],
+    "ArithmeticChecks.card116": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ArithmeticChecks.card117": [],
+    "ArithmeticChecks.card118": [],
+    "ArithmeticChecks.card119": [],
+    "ArithmeticChecks.card120": [],
+    "ArithmeticChecks.card121": [
+      "propext"
+    ],
+    "ArithmeticChecks.card122": [
+      "propext"
+    ],
+    "ArithmeticChecks.card123": [],
+    "ArithmeticChecks.card124": [],
+    "ArithmeticChecks.card125": [],
+    "ArithmeticChecks.card126": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ArithmeticChecks.card127": [],
+    "ArithmeticChecks.card128": [],
+    "ArithmeticChecks.card129": [
+      "propext"
+    ],
+    "ArithmeticChecks.card130": [],
+    "ArithmeticChecks.card131": [
+      "propext"
+    ],
+    "ArithmeticChecks.card132": [],
+    "ArithmeticChecks.card133": [],
+    "ArithmeticChecks.card134": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ArithmeticChecks.card135": [
+      "propext"
+    ],
+    "ArithmeticChecks.card136": [],
+    "ArithmeticChecks.card137": [],
+    "ArithmeticChecks.card138": [],
+    "ArithmeticChecks.card139": [],
+    "ArithmeticChecks.card140": [],
+    "ArithmeticChecks.card141": [],
+    "ArithmeticChecks.card142": [
+      "propext"
+    ],
+    "ArithmeticChecks.card143": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ArithmeticChecks.card144": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ArithmeticChecks.card145": [],
+    "ArithmeticChecks.card146": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ArithmeticChecks.card147": [],
+    "ArithmeticChecks.card148": [],
+    "ArithmeticChecks.card149": [],
+    "ArithmeticChecks.card150": [
+      "propext"
+    ],
+    "ConstructionChecks.card151": [],
+    "ConstructionChecks.card152": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card153": [
+      "propext"
+    ],
+    "ConstructionChecks.card154": [],
+    "ConstructionChecks.card155": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card156": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card157": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card158": [],
+    "ConstructionChecks.card159": [],
+    "ConstructionChecks.card160": [],
+    "ConstructionChecks.card161": [
+      "propext"
+    ],
+    "ConstructionChecks.card162": [],
+    "ConstructionChecks.card163": [],
+    "ConstructionChecks.card164": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card165": [],
+    "ConstructionChecks.card166": [
+      "propext"
+    ],
+    "ConstructionChecks.card167": [],
+    "ConstructionChecks.card168": [],
+    "ConstructionChecks.card169": [
+      "propext"
+    ],
+    "ConstructionChecks.card170": [],
+    "ConstructionChecks.card171": [],
+    "ConstructionChecks.card172": [],
+    "ConstructionChecks.card173": [],
+    "ConstructionChecks.card174": [],
+    "ConstructionChecks.card175": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card176": [],
+    "ConstructionChecks.card177": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card178": [],
+    "ConstructionChecks.card179": [],
+    "ConstructionChecks.card180": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card181": [],
+    "ConstructionChecks.card182": [],
+    "ConstructionChecks.card183": [],
+    "ConstructionChecks.card184": [],
+    "ConstructionChecks.card185": [
+      "propext"
+    ],
+    "ConstructionChecks.card186": [],
+    "ConstructionChecks.card187": [],
+    "ConstructionChecks.card188": [],
+    "ConstructionChecks.card189": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card190": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card191": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card192": [],
+    "ConstructionChecks.card193": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card194": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card195": [],
+    "ConstructionChecks.card196": [],
+    "ConstructionChecks.card197": [],
+    "ConstructionChecks.card198": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ConstructionChecks.card199": [],
+    "ConstructionChecks.card200": [
+      "propext"
+    ]
+  }
+}
