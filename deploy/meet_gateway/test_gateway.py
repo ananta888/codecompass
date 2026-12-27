@@ -68,3 +68,12 @@ class PaidContractTests(TestGateway):
   with self.assertRaises(g.APIError):g.record_usage(r,11)
   self.assertTrue((g.DATA/"paid-disabled").exists())
   with self.assertRaises(g.APIError):g.price_current()
+
+class FreeChat(unittest.TestCase):
+ def test_zero_only_allowlist(self):
+  for model in g.FREE_CHAT_MODELS:
+   provider,body,size,reserve=g.chat_body({"provider":"OpenRouter","model":model,"stream":False,"max_tokens":64,"messages":[{"role":"user","content":"Hallo"}]})
+   self.assertEqual(reserve,0)
+   self.assertEqual(body["provider"]["max_price"],{"prompt":0,"completion":0,"request":0})
+   self.assertFalse(body["provider"]["allow_fallbacks"])
+  with self.assertRaises(g.APIError):g.chat_body({"provider":"OpenRouter","model":"openrouter/auto","stream":False,"max_tokens":64,"messages":[{"role":"user","content":"Hallo"}]})

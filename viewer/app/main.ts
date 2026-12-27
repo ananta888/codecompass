@@ -16,7 +16,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 <dialog #prefs class="prefs46" (close)="voice.stop()" aria-label="Lernprofil und Stimmen">
 <div class="prefhead"><button (click)="settingsVoice=false" [attr.aria-pressed]="!settingsVoice">Lernprofil</button>
 <button (click)="settingsVoice=true" [attr.aria-pressed]="settingsVoice">Stimmen</button>
-<button (click)="prefs.close()" aria-label="Fertig">Fertig</button></div>
+<button (click)="prefs.close();openAISettings()">KI-Zugang</button><button (click)="prefs.close()" aria-label="Fertig">Fertig</button></div>
 @if(settingsVoice){
 <h2>Wer spricht?</h2>
 <section style="background:#fff1c8">
@@ -78,6 +78,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 <button [attr.aria-pressed]="mode===tab.id" (click)="showMode(tab.id)">{{tab.name}}</button>
 }
 </div>
+<button class="prefsOpen" aria-label="KI-Einstellungen" (click)="openAISettings()">⚙ KI</button>
 <button class="expand" [attr.aria-label]="maximized?'Vollbild beenden':'Vollbild'" [attr.aria-pressed]="maximized" (click)="zoomView()">{{maximized?'⤢ Zurück':'⛶ Vollbild'}}</button>
 @if(mode==='overlay'){
 <div class="mix"><span>Drehen</span>
@@ -307,6 +308,7 @@ class MapApp{
   this.learn.patch(this.edit(),{level:value<0?undefined:value});
   this.feedback='';this.measurement=''
  }
+ openAISettings(){this.chat=true;if(this.mode==='guide'||this.mode==='analysis')this.discuss=true;this.agent?.openSettings()}
  settings(dialog:HTMLDialogElement,sound=false){
   this.voice.stop();this.voice.refresh();this.voice.error.set('');
   this.settingsVoice=sound;this.editPath=this.scope();this.editDepth=this.editPath.length;dialog.showModal()

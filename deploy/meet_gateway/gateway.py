@@ -14,7 +14,7 @@ VOICES = {"a569d5af70c04cc1a8228ed3116de8a9","88b185f908c04ebea8b6ff642c8fea82",
 ROLES = {"guest","user","teacher","premium","admin"}
 DATA = Path(os.environ.get("CC_DATA_DIR","/data"))
 SECRET_DIR = Path(os.environ.get("CC_SECRET_DIR","/run/cc-secrets"))
-DEFAULTS = {"fish_enabled":False,"chat_enabled":False,"jev_enabled":False,"authenticated_default_user":True,"factor":5,"user_requests":20,"group_requests":50,"global_requests":100,"user_chars":6000,"group_chars":20000,"global_chars":40000,"user_parallel":1,"group_parallel":2,"global_parallel":3,"daily_microusd":1000000,"monthly_microusd":10000000,"user_daily_microusd":100000,"group_daily_microusd":300000,"user_overrides":{},"group_overrides":{}}
+DEFAULTS = {"fish_enabled":False,"chat_enabled":False,"jev_enabled":False,"authenticated_default_user":False,"factor":5,"user_requests":20,"group_requests":50,"global_requests":100,"user_chars":6000,"group_chars":20000,"global_chars":40000,"user_parallel":1,"group_parallel":2,"global_parallel":3,"daily_microusd":1000000,"monthly_microusd":10000000,"user_daily_microusd":100000,"group_daily_microusd":300000,"user_overrides":{},"group_overrides":{}}
 MAX_BODY = 16384
 LOCK = threading.RLock()
 PENDING = {}
@@ -105,6 +105,7 @@ def reserve(subject,groups,chars,microcost,provider,c):
         def checked(a,prefix,cost_cap,identity=None):
             n,ch,cost,parallel=a
             o=c.get(prefix+"_overrides",{}).get(identity,{})
+            if prefix=="user" and (n>=20 or cost+microcost>200000):raise APIError(429,"participant_daily_limit")
             if (n+1>o.get("requests",c[prefix+"_requests"]) or ch+chars>o.get("chars",c[prefix+"_chars"]) or parallel+1>o.get("parallel",c[prefix+"_parallel"]) or cost+microcost>o.get("daily_microusd",cost_cap)):raise APIError(429,"budget_or_parallel_limit")
         checked(agg("day=?",(day,)),"global",c["daily_microusd"])
         checked(agg("day=? AND subject=?",(day,subject)),"user",c["user_daily_microusd"],subject)
@@ -150,7 +151,7 @@ def token_claim(token):
     if not claims.get("active") or claims.get("iss")!=ISSUER or not isinstance(aud,list) or AUDIENCE not in aud or claims.get("azp")!=CLIENT or not isinstance(claims.get("sub"),str) or not isinstance(claims.get("exp"),(float,int)) or claims["exp"]<=time.time():raise APIError(401,"invalid_session")
     roles=claims.get("resource_access",{}).get(AUDIENCE,{}).get("roles",[])
     claims["cc_roles"]=sorted(ROLES.intersection(roles)) if isinstance(roles,list) else []
-    if not claims["cc_roles"]:claims["cc_roles"]=["user"] if cfg()["authenticated_default_user"] else ["guest"]
+    if not claims["cc_roles"]:claims["cc_roles"]=["guest"]
     return claims
 
 def prune():
@@ -196,7 +197,8 @@ def profile_payload(value):
 
 import decimal
 from decimal import Decimal
-CHAT_MODELS={"DeepSeek":{"deepseek-flash"},"OpenRouter":{"deepseek/deepseek-v4.1-flash","deepseek/deepseek-v4.1-flash-1214"}}
+FREE_CHAT_MODELS={"google/gemma-4-26b-a4b-it:free","z-ai/glm-5.3:free","openrouter/free"}
+CHAT_MODELS={"DeepSeek":{"deepseek-flash"},"OpenRouter":{"deepseek/deepseek-v4.1-flash","deepseek/deepseek-v4.1-flash-1214"}|FREE_CHAT_MODELS}
 # Conservative reservation rates, larger than published peak prices on 2026-12-27.
 # USD per million tokens = integer microdollars per token.
 CHAT_INPUT_CAP=1
@@ -219,12 +221,16 @@ def chat_body(value):
     if not 1<=size<=10000:raise APIError(413,"context_limit")
     body={"model":model,"messages":messages,"stream":False,"max_tokens":limit}
     if provider=="DeepSeek":body["thinking"]={"type":"disabled"}
-    else:body["provider"]={"allow_fallbacks":False,"max_price":{"prompt":CHAT_INPUT_CAP,"completion":CHAT_OUTPUT_CAP,"request":0},"require_parameters":True};body["reasoning"]={"enabled":False}
-    return provider,body,size,(size+2048)*CHAT_INPUT_CAP+limit*CHAT_OUTPUT_CAP
+    else:
+        free=model in FREE_CHAT_MODELS
+        body["provider"]={"allow_fallbacks":False,"max_price":{"prompt":0 if free else CHAT_INPUT_CAP,"completion":0 if free else CHAT_OUTPUT_CAP,"request":0},"require_parameters":True}
+        if not free:body["reasoning"]={"enabled":False}
+    return provider,body,size,0 if model in FREE_CHAT_MODELS else (size+2048)*CHAT_INPUT_CAP+limit*CHAT_OUTPUT_CAP
 def micros(v):
     return int(Decimal(str(v)).quantize(Decimal("0.000001"),rounding=decimal.ROUND_UP)*1000000)
 def paid_chat(provider,body):
-    price_current()
+    free=provider=="OpenRouter" and body["model"] in FREE_CHAT_MODELS
+    if not free:price_current()
     key=secret("deepseek.key" if provider=="DeepSeek" else "openrouter.key")
     if not key:raise APIError(503,"provider_key_unconfigured")
     url="https://api.deepseek.com/chat/completions" if provider=="DeepSeek" else "https://openrouter.ai/api/v1/chat/completions"
@@ -235,10 +241,12 @@ def paid_chat(provider,body):
     if not isinstance(usage,dict):raise APIError(502,"usage_required")
     p=usage.get("prompt_tokens");o=usage.get("completion_tokens")
     if type(p) is not int or type(o) is not int or min(p,o)<0:raise APIError(502,"usage_invalid")
+    if free and usage.get("cost") is None:raise APIError(502,"free_cost_unverified")
     if provider=="OpenRouter" and usage.get("cost") is not None:
         charge=micros(usage["cost"])
     else:charge=micros(Decimal(p)*Decimal("0.0000003")+Decimal(o)*Decimal("0.0000012")) if provider=="DeepSeek" else p*CHAT_INPUT_CAP+o*CHAT_OUTPUT_CAP
     if charge<0:raise APIError(502,"usage_invalid")
+    if free and charge>0:(DATA/"paid-disabled").touch(mode=0o600,exist_ok=True)
     text=d.get("choices",[{}])[0].get("message",{}).get("content")
     if not isinstance(text,str) or not text.strip():raise APIError(502,"empty_answer")
     return {"choices":[{"message":{"content":text}}],"usage":{"prompt_tokens":p,"completion_tokens":o,"reported_or_upper_microusd":charge}},charge
@@ -364,7 +372,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.redirect("/codecompass/",[("Set-Cookie",cookie("cc_session",sid,PREFIX+"/",ttl)),("Set-Cookie",cookie("cc_state","",PREFIX+"/auth/",0))]);return
         if method=="GET" and path==PREFIX+"/auth/session":
             claims=self.session(False);c=cfg()
-            self.reply(200,{"authenticated":bool(claims),"roles":claims["cc_roles"] if claims else ["guest"],"community_enabled":c["fish_enabled"] and bool(secret("openrouter.key")),"chat_enabled":c["chat_enabled"],"jev_enabled":c["jev_enabled"],"factor":c["factor"]});return
+            limits={"requests":min(c["user_requests"],20),"daily_microusd":c["user_daily_microusd"],"global_daily_microusd":c["daily_microusd"],"monthly_microusd":c["monthly_microusd"]}
+            if claims:
+                o=c.get("user_overrides",{}).get(claims["sub"],{})
+                limits["requests"]=min(limits["requests"],o.get("requests",limits["requests"]))
+                limits["daily_microusd"]=min(limits["daily_microusd"],o.get("daily_microusd",limits["daily_microusd"]),100000 if claims["cc_roles"]==["guest"] else 200000)
+            self.reply(200,{"limits":limits,"authenticated":bool(claims),"roles":claims["cc_roles"] if claims else ["guest"],"community_enabled":c["fish_enabled"] and bool(secret("openrouter.key")),"chat_enabled":c["chat_enabled"],"guest_chat_enabled":(DATA/"guest-trial.enabled").is_file(),"jev_enabled":c["jev_enabled"],"factor":c["factor"]});return
         if method=="POST" and path==PREFIX+"/auth/logout":
             self.require_origin();sid=cookie_value(self.headers.get("Cookie"),"cc_session")
             with LOCK:SESSIONS.pop(sid,None)
@@ -384,15 +397,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         if method=="POST" and path in (PREFIX+"/chat/completions",PREFIX+"/decision"):
             self.require_origin();claims=self.session()
-            if not set(claims["cc_roles"])&{"user","teacher","premium","admin"}:raise APIError(403,"role_denied")
-            c=cfg();price_current()
+            guest=claims["cc_roles"]==["guest"]
+            if guest:
+                if path!=PREFIX+"/chat/completions" or not (DATA/"guest-trial.enabled").is_file():raise APIError(403,"role_denied")
+            elif not set(claims["cc_roles"])&{"user","teacher","premium","admin"}:raise APIError(403,"role_denied")
+            c=cfg()
             if path.endswith("/decision"):
+                price_current()
                 if not c["jev_enabled"]:raise APIError(503,"jev_disabled")
                 body,size,cost=jev_body(self.body(280000));provider="TypeSafe"
                 fn=lambda:paid_jev(body)
             else:
                 if not c["chat_enabled"]:raise APIError(503,"chat_disabled")
-                provider,body,size,cost=chat_body(self.body());fn=lambda:paid_chat(provider,body)
+                provider,body,size,cost=chat_body(self.body())
+                if body["model"] not in FREE_CHAT_MODELS:price_current()
+                fn=lambda:paid_chat(provider,body)
+            if guest:
+                c={**c,"user_daily_microusd":min(c["user_daily_microusd"],100000)}
+                c["user_overrides"]={k:{**v,**({"daily_microusd":min(v["daily_microusd"],100000)} if "daily_microusd" in v else {})} for k,v in c["user_overrides"].items()}
             rid=reserve(claims["sub"],groups_for(claims),size,cost,provider,c);start=time.monotonic()
             try:
                 reply,actual=fn();record_usage(rid,actual)

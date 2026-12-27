@@ -92,14 +92,14 @@ class Access(unittest.TestCase):
     def test_default_and_restricted_policy(self):
         claims = dict(active=True,iss=g.ISSUER,aud=[g.AUDIENCE],azp=g.CLIENT,
                       sub='a',exp=time.time()+60,resource_access={'other':{'roles':['admin']}})
-        for fallback, expected in [(True,200),(False,403)]:
+        for fallback, expected in [(True,403),(False,403)]:
             config = dict(g.DEFAULTS,authenticated_default_user=fallback,chat_enabled=True)
             with patch.object(g,'kc_post',return_value=claims), patch.object(g,'cfg',return_value=config), patch.object(g,'price_current'):
                 roles = g.token_claim('fixture')['cc_roles']
                 body = dict(provider='DeepSeek',model='deepseek-flash',stream=False,max_tokens=64,
                             messages=[{'role':'user','content':'Hallo'}])
                 self.assertEqual(self.call('chat/completions',roles,'POST',body=body)[0],expected)
-        self.provider.assert_called_once()
+        self.provider.assert_not_called()
 
 
 if __name__ == '__main__':

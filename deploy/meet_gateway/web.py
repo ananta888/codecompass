@@ -12,6 +12,16 @@ class Web(http.server.BaseHTTPRequestHandler):
         path=urllib.parse.urlsplit(self.path).path
         if not path.startswith("/codecompass/") or path.startswith("/codecompass/api/"):
             self.send_error(404);return
+        if path.startswith("/codecompass/wiki/"):
+            m=re.fullmatch(r"/codecompass/wiki/current/(manifest\.json|part-[0-9]{5}\.json)",path)
+            if not m:self.send_error(404);return
+            root=Path(os.environ.get("CC_WIKI_ROOT","/app/wiki")).resolve()
+            f=(root/m.group(1)).resolve()
+            if f.parent!=root or not f.is_file():self.send_error(404);return
+            self.send_response(200);self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Content-Length",str(f.stat().st_size));self.send_header("Cache-Control","no-cache");self.send_header("X-Content-Type-Options","nosniff");self.end_headers()
+            if not head:
+                with f.open("rb") as stream:shutil.copyfileobj(stream,self.wfile,65536)
+            return
         compressed=GZIP_PATH.is_file() and "gzip" in self.headers.get("Accept-Encoding","").lower()
         path=GZIP_PATH if compressed else PAGE_PATH
         self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(path.stat().st_size))

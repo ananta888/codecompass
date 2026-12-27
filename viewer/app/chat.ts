@@ -18,11 +18,61 @@ const roles=[
 ].map(r=>({...r,limit:160,topP:.95,model:'qwen',overlay:'',adapter:undefined as File|undefined}));
 const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 @Component({selector:'cc-chat',standalone:true,imports:[FormsModule,WikiPanel],template:`
+<div class="quickAI">
+<label>KI-Modell <select aria-label="KI-Modell Schnellwahl" [disabled]="busy()" [ngModel]="routeName()" (ngModelChange)="selectRoute($event)">
+@if(hosted){<option value="free">Gratis · OpenRouter</option>}
+@if(hosted&&(showBudget||routeName()==='budget')){<option value="budget">Budget · DeepSeek</option>}
+@if(hosted&&(showBudget||routeName()==='budget-router')){<option value="budget-router">Budget · OpenRouter</option>}
+@if(showBrowser||routeName()==='browser'){<option value="browser">Browser-Qwen · lokal</option>}
+@if(showOwn||routeName()==='own'){<option value="own">Eigener API-Schlüssel</option>}
+</select></label>
+<button type="button" class="settingsButton" (click)="openSettings()" aria-label="KI-Einstellungen öffnen">⚙ Einstellungen</button>
+<small>{{routeSummary()}}</small>
+@if(remote?.shared){<small>{{access()}}</small>@if(!sessionReady()){<a href="/codecompass/api/auth/login">Mit Ananta-Konto anmelden</a>}}
+@if(!hosted){<small><a href="https://webrtc.ananta.de/codecompass/" target="_blank" rel="noopener">Server-Version für Gratis/Budget öffnen</a></small>}
+</div>
+<dialog #aiSettings class="aiSettings" aria-label="KI-Einstellungen">
+<div class="aiHead"><h2>KI-Einstellungen</h2><button (click)="aiSettings.close()" aria-label="KI-Einstellungen schließen">Fertig</button></div>
+<p>Wähle den Standardweg für Ananta, Infinity und Luna. Es wird dabei keine Anfrage gestartet.</p>
+<div class="choices">
+@if(hosted){<button [attr.aria-pressed]="routeName()==='free'" (click)="selectRoute('free')">Gratis · OpenRouter</button><button [attr.aria-pressed]="routeName()==='budget'" (click)="selectRoute('budget')">Budget · DeepSeek</button><button [attr.aria-pressed]="routeName()==='budget-router'" (click)="selectRoute('budget-router')">Budget · OpenRouter</button>}
+<button [attr.aria-pressed]="routeName()==='browser'" (click)="selectRoute('browser')">Browser-Qwen · lokal</button>
+<button [attr.aria-pressed]="routeName()==='own'" (click)="selectRoute('own');advanced=true">Eigene Schlüssel</button>
+</div>
+<p><b>Aktiv:</b> {{routeSummary()}}</p>
+@if(hosted){<p>{{access()}}</p><a href="/codecompass/api/auth/login">Mit Ananta-Konto anmelden</a>}
+<div class="settingsTabs"><button [attr.aria-pressed]="!analysisVisible" (click)="analysisVisible=false">Konfiguration</button><button [attr.aria-pressed]="analysisVisible" (click)="analyseAccess()">Statusanalyse</button></div>
+@if(analysisVisible){
+<section class="analysisBox" aria-label="KI-Statusanalyse">
+<p role="status">{{analysisNote()}}</p>
+@for(row of analysisRows();track row.name){<div class="analysisRow"><b>{{row.name}}</b><span>{{row.status}}</span></div>}
+</section>
+}@else{
+<section><h3>Schnellwahl in der Agenten-Ansicht</h3>
+@if(hosted){<label><input type="checkbox" [ngModel]="showBudget" (ngModelChange)="showBudget=$event;saveDisplay()"> Budgetmodelle anzeigen</label>}
+<label><input type="checkbox" [ngModel]="showBrowser" (ngModelChange)="showBrowser=$event;saveDisplay()"> Browsermodelle anzeigen</label>
+<label><input type="checkbox" [ngModel]="showOwn" (ngModelChange)="showOwn=$event;saveDisplay()"> Eigene Schlüssel anzeigen</label>
+<label>Bei Anbieterfehler zur Auswahl wechseln <select aria-label="Ausweichmodus" [ngModel]="fallbackRoute" (ngModelChange)="fallbackRoute=$event;saveDisplay()">
+<option value="">Keine Änderung</option>@if(hosted){<option value="free">Gratis</option><option value="budget">Budget · DeepSeek</option>}</select></label>
+<small>Es wird nicht automatisch eine weitere oder kostenpflichtige Anfrage abgesendet.</small></section>
+<button (click)="advanced=!advanced" [attr.aria-expanded]="advanced">Erweiterte Einstellungen {{advanced?'ausblenden':'anzeigen'}}</button>
+@if(advanced){
 <label class="agentPick">Anbieter auswählen · Browser / DeepSeek / OpenRouter <select aria-label="Anbieter" [disabled]="busy()" [ngModel]="provider" (ngModelChange)="selectProvider($event)">
 <option value="">Browser-Qwen</option><option>DeepSeek</option><option>OpenRouter</option></select></label>
 @if(provider){
 <fieldset [disabled]="busy()" class="remote">
+@if(remote?.shared){
+<label>Modell auswählen <select aria-label="Modell-ID" [ngModel]="remoteModel" (ngModelChange)="remoteModel=$event">
+@if(provider==='OpenRouter'){
+<option value="openrouter/free">Gratis · automatisch verfügbares Modell</option>
+<option value="google/gemma-4-26b-a4b-it:free">Gratis · Gemma 4</option>
+<option value="z-ai/glm-5.3:free">Gratis · GLM 5.3</option>
+<option value="deepseek/deepseek-v4.1-flash">Budget · DeepSeek Flash über OpenRouter</option>
+}@else{<option value="deepseek-flash">Budget · DeepSeek Flash</option>}
+</select></label>
+}@else{
 <label>Modell-ID <input aria-label="Modell-ID" [ngModel]="remoteModel" (ngModelChange)="remoteModel=$event" maxlength="120" spellcheck="false"></label>
+}
 @if(hosted){
 <div aria-label="Zugang">
 <button type="button" [attr.aria-pressed]="!!remote?.shared" (click)="connectCommunity()">Gemeinschaftszugang nutzen</button>
@@ -31,7 +81,7 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 @if(remote?.shared){
 <p role="status" class="access">{{access()}}</p>
 <a href="/codecompass/api/auth/login">Mit Ananta-Konto anmelden</a>
-<small>Gemeinschaft: {{factor()}}× gebremst; Tages- und Monatslimit. Kein eigener Schlüssel nötig. Ein eigener Schlüssel vermeidet die künstliche Bremse.</small>
+<small>Gemeinschaft: {{factor()}}× gebremst; täglich bis zu 20 Anfragen und kleines budgetiertes Guthaben. Gratis-Modelle ohne Modellkosten, Budgetmodelle innerhalb der Limits. Kein eigener Schlüssel nötig. Ein eigener Schlüssel vermeidet die künstliche Bremse.</small>
 }
 }@else{
 <p>Gemeinschaftszugang ist in der <a href="https://webrtc.ananta.de/codecompass/" target="_blank" rel="noopener">Server-Version auf webrtc.ananta.de</a> verfügbar.</p>
@@ -55,7 +105,6 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 <a href="/codecompass/api/auth/login">Gemeinschaft anmelden</a>
 <button [disabled]="jevBusy()" (click)="decideJev(jevState.value,jevQ.value)">Entscheidung prüfen</button>
 <output aria-live="polite">{{jevResult()}}</output></details>}
-<label class="agentPick">Agent <select aria-label="Rolle" [disabled]="busy()" [ngModel]="role" (ngModelChange)="change(+$event);roleSelected.emit(+$event)">@for(r of roles; track r.name;let j=$index){<option [value]="j">{{actors[j][0]}} · {{r.name}}</option>}</select></label>
 @if(!provider){<details #setup [open]="!ready()" class="setup"><summary>{{cfg.name}} · {{modelName()}} · {{ready()?'Einstellungen':'Modell wählen'}}</summary>
 <fieldset [disabled]="busy()">
 
@@ -91,6 +140,10 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 <p>Nur mit serve_dory.py auf diesem Gerät. Fragen und Belege gehen dann an 127.0.0.1:18756.</p>
 <input #token type="password" autocomplete="off" placeholder="Sitzungsschlüssel"><button (click)="connect(token)">Verbinden</button></details>}
 </fieldset></details>}
+ }
+}
+</dialog>
+<label class="agentPick">Agent <select aria-label="Rolle" [disabled]="busy()" [ngModel]="role" (ngModelChange)="change(+$event);roleSelected.emit(+$event)">@for(r of roles; track r.name;let j=$index){<option [value]="j">{{actors[j][0]}} · {{r.name}}</option>}</select></label>
 @if(!node){<p>Freie Frage · Für einen Beleg einen Knoten antippen.</p>}
 @if(extra.length){<details><summary>Belegvorschau · {{extra.length}} zusätzlich</summary><small>{{source(provider?2000:620)}}</small></details>}
 <textarea #q (input)="questionText=q.value" rows="2" maxlength="240" aria-label="Frage" [placeholder]="node ? 'Was bedeutet dieser Schritt?' : 'Was ist eine Nullstelle?'"></textarea>
@@ -99,8 +152,8 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 <label [hidden]="!previous()"><input type="checkbox" #pass [disabled]="!previous()"> Letzte Antwort als Entwurf mitgeben</label>
 <div>
 @if(provider){
-<button [disabled]="busy()||!remote||!remoteModel.trim()" (click)="cloud(q.value.trim()||q.placeholder,pass.checked,false);pass.checked=false">{{actors[role][0]}} fragen · 1 Anfrage</button>
-<button [disabled]="busy()||!remote||!remoteModel.trim()" (click)="cloud(q.value.trim()||q.placeholder,pass.checked,true);pass.checked=false">Trio · bis zu 3 Anfragen</button>
+<button [disabled]="busy()" (click)="cloud(q.value.trim()||q.placeholder,pass.checked,false);pass.checked=false">{{actors[role][0]}} fragen · 1 Anfrage</button>
+<button [disabled]="busy()" (click)="cloud(q.value.trim()||q.placeholder,pass.checked,true);pass.checked=false">Trio · bis zu 3 Anfragen</button>
 }@else{<button [disabled]="busy()||!ready()" (click)="ask(q.value.trim()||q.placeholder,pass.checked);pass.checked=false">Fragen</button>}
 @if(busy()){<button (click)="cancel?.abort()" [disabled]="!cancel">Stopp</button>}
 @else if(!provider){<button (click)="reset()">Entladen</button>}
@@ -139,6 +192,8 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 @if(!busy()){<button (click)="readAloud.emit(reading.length?reading:[{actor:author,text:reply()}])">Antwort vorlesen</button>}}
 <small>KI kann irren. Wikipedia liefert Hintergrundwissen. Aussagen im Lean-Original haben Vorrang.</small>
 `,styles:[`
+.quickAI{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.quickAI label{flex:1;min-width:145px;margin:0}.quickAI select{width:100%}.quickAI small{flex-basis:100%;margin:1px 0}.settingsButton{white-space:nowrap;margin:0}
+.aiSettings{visibility:visible;pointer-events:auto!important;max-width:min(620px,96vw);width:100%;max-height:88vh;overflow:auto;border:1px solid #aec5ce;border-radius:16px;padding:14px;background:#fff;color:#203542;box-sizing:border-box}.aiSettings::backdrop{background:#152c38aa}.aiHead{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:#fff;z-index:2}.aiHead h2{margin:0;font-size:19px}.aiSettings section{background:#f2f7f6;border-radius:12px;padding:10px;margin:10px 0}.choices,.settingsTabs{display:flex;gap:6px;flex-wrap:wrap}.choices button,.settingsTabs button{background:#e2f5ef;color:#07564d}.choices [aria-pressed=true],.settingsTabs [aria-pressed=true]{background:#0d695d;color:white}.analysisRow{display:grid;grid-template-columns: minmax(100px,1fr) minmax(120px,2fr);gap:10px;padding:8px 0;border-bottom:1px solid #ccdedb;font-size:14px}.analysisRow span{overflow-wrap:anywhere}
 :host{display:block;width:100%;padding:10px 14px;border-top:1px solid #b5ddd5;background:#f4fffc;background:#fff;overflow:auto;overflow-wrap:anywhere}
 [hidden]{display:none!important}.setup>summary{color:#075a51;background:#def6ef;padding:11px;border-radius:12px;font-size:16px;font-weight:650}
 input,select,textarea,button{font:inherit;font-size:16px;border:1px solid #aec5ce;border-radius:10px}select,button,input[type=file]{min-height:42px}
@@ -159,6 +214,67 @@ export class Chat implements OnDestroy{
  speaker(role:number){return role===1?1:role===2||role===3?2:0}
  @Output() roleSelected=new EventEmitter<number>();
  actors=personas;
+ @ViewChild('aiSettings') aiSettings?:ElementRef<HTMLDialogElement>;
+ advanced=false;analysisVisible=false;showBudget=true;showBrowser=true;showOwn=true;fallbackRoute:'free'|'budget'|''='free';
+ analysisRows=signal<{name:string,status:string}[]>([]);analysisNote=signal('Noch nicht geprüft');sessionReady=signal(false);
+ ngOnInit(){
+  let selected='free';
+  try{const p=JSON.parse(localStorage.getItem('cc-ai-display-v1')||'{}');
+   if(typeof p.showBudget==='boolean')this.showBudget=p.showBudget;
+   if(typeof p.showBrowser==='boolean')this.showBrowser=p.showBrowser;
+   if(typeof p.showOwn==='boolean')this.showOwn=p.showOwn;
+   if(['free','budget',''].includes(p.fallbackRoute))this.fallbackRoute=p.fallbackRoute;
+   if(['free','budget','budget-router','browser'].includes(p.route))selected=p.route;
+  }catch{}
+  if(this.hosted)void this.selectRoute(selected);
+ }
+ saveDisplay(){
+  try{const route=this.routeName();localStorage.setItem('cc-ai-display-v1',JSON.stringify({showBudget:this.showBudget,showBrowser:this.showBrowser,showOwn:this.showOwn,fallbackRoute:this.fallbackRoute,route:route==='own'?'free':route}))}catch{}
+ }
+ routeName(){
+  if(!this.provider)return 'browser';
+  if(!this.remote?.shared)return 'own';
+  if(this.provider==='DeepSeek')return 'budget';
+  return this.remoteModel==='openrouter/free'||this.remoteModel.endsWith(':free')?'free':'budget-router';
+ }
+ routeSummary(){
+  if(!this.provider)return 'Browser · '+this.modelName()+(this.ready()?' · bereit':' · Modelldatei fehlt');
+  return (this.routeName()==='free'?'Gratis':this.remote?.shared?'Budget':'Eigener Schlüssel')+' · '+this.provider+' · '+(this.remoteModel||'Modell wählen');
+ }
+ openSettings(){const d=this.aiSettings?.nativeElement;if(d&&!d.open)d.showModal()}
+ async selectRoute(route:string){
+  if(this.busy())return;
+  if(route==='browser'){await this.selectProvider('');this.saveDisplay();return}
+  if(route==='own'){
+   if(!this.provider)await this.selectProvider('OpenRouter');
+   this.chooseOwn();this.advanced=true;this.analysisVisible=false;this.openSettings();return
+  }
+  if(!this.hosted)return;
+  await this.selectProvider(route==='budget'?'DeepSeek':'OpenRouter');
+  if(route==='budget-router')this.remoteModel='deepseek/deepseek-v4.1-flash';
+  this.saveDisplay();this.cd.markForCheck();
+ }
+ async analyseAccess(){
+  this.analysisVisible=true;this.analysisNote.set('Prüfe Server und eigene Sitzung …');
+  const rows=[{name:'Aktiver Weg',status:this.routeSummary()},{name:'Browser-Qwen',status:this.ready()?'Modelldatei gewählt':'Modelldatei noch nicht gewählt'},{name:'Eigener API-Schlüssel',status:this.remote&&!this.remote.shared?'Im Tab übernommen (nicht angezeigt)':'Nicht hinterlegt'}];
+  if(!this.hosted){this.analysisRows.set(rows);this.analysisNote.set('Offline-Version · Gemeinschaft nur auf webrtc.ananta.de');return}
+  try{
+   const [hr,sr]=await Promise.all([fetch('/codecompass/api/health',{cache:'no-store',signal:AbortSignal.timeout(8000)}),fetch('/codecompass/api/auth/session',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(8000)})]);
+   if(!hr.ok||!sr.ok)throw Error('Serverstatus nicht erreichbar');
+   const h=await hr.json(),d=await sr.json();
+   rows.push({name:'Ananta-Anmeldung',status:d.authenticated?'Angemeldet · '+d.roles.join(', '):'Nicht angemeldet'});
+   for(const [key,name] of [['deepseek','DeepSeek'],['openrouter','OpenRouter'],['typesafe','TypeSafe JEV']]){
+    const x=h.providers?.[key];rows.push({name,status:x?.configured&&x?.enabled?'Server-Schlüssel bereit (geschützt)':'Nicht verfügbar / deaktiviert'});
+   }
+   rows.push({name:'Fish Audio',status:h.fish?.configured&&h.fish?.enabled?'Gratis-Modell konfiguriert · abhängig von Rolle':'Browserstimmen als Ersatz'});
+   rows.push({name:'Gast-Chat',status:d.guest_chat_enabled?'Begrenzter Gastversuch aktiv':'Gastversuch aus'});
+   rows.push({name:'Drosselung',status:String(d.factor)+'× bei Gemeinschaft'});
+   if(d.limits){rows.push({name:'Dein Tageslimit',status:d.limits.requests+' Anfragen · '+(d.limits.daily_microusd/1000000).toFixed(2)+' USD'});rows.push({name:'Gesamtrahmen',status:(d.limits.global_daily_microusd/1000000).toFixed(2)+' USD/Tag · '+(d.limits.monthly_microusd/1000000).toFixed(2)+' USD/Monat'})}
+   rows.push({name:'Gratis-Router',status:'Nullpreis-Modus · Auslastung erst bei Anfrage prüfbar'});
+   this.analysisNote.set('Serverkonfiguration gelesen. Keine Modellanfrage, keine Kosten.');
+  }catch{this.analysisNote.set('Serverstatus nicht erreichbar. Eigenen Schlüssel oder Browser verwenden.')}
+  this.analysisRows.set(rows)
+ }
  provider:Provider|''='';
  remoteModel='';
  remote?:Remote;
@@ -172,6 +288,7 @@ export class Chat implements OnDestroy{
  }
  chooseOwn(){
   this.clearKey();
+  if(this.provider)this.remoteModel=defaults[this.provider];
   this.status.set('Eigenen API-Schlüssel eingeben und für diesen Tab übernehmen.');
  }
  async communityReady(client:Remote):Promise<boolean>{
@@ -181,10 +298,11 @@ export class Chat implements OnDestroy{
    const d=await r.json();if(this.remote!==client)return false;
    if(typeof d.factor==='number')this.factor.set(d.factor);
    const message=!d.authenticated?'Bitte mit deinem Ananta-Konto anmelden. Ein eigener API-Schlüssel ist nicht nötig.':
-    !d.roles?.some((x:string)=>['user','teacher','premium','admin'].includes(x))?'Deine Rolle erlaubt noch keinen Gemeinschaftszugang.':
+    !d.roles?.some((x:string)=>['user','teacher','premium','admin'].includes(x)||(x==='guest'&&d.guest_chat_enabled))?'Deine Rolle erlaubt noch keinen Gemeinschaftszugang.':
     !d.chat_enabled?'Gemeinschafts-Chat ist derzeit deaktiviert.':'Gemeinschaft bereit · Serverbudget und Rechte werden bei jeder Anfrage geprüft.';
    this.access.set(message);
-   return !!d.authenticated&&!!d.chat_enabled&&d.roles?.some((x:string)=>['user','teacher','premium','admin'].includes(x));
+   this.sessionReady.set(!!d.authenticated&&!!d.chat_enabled&&d.roles?.some((x:string)=>['user','teacher','premium','admin'].includes(x)||(x==='guest'&&d.guest_chat_enabled)));
+   return !!d.authenticated&&!!d.chat_enabled&&d.roles?.some((x:string)=>['user','teacher','premium','admin'].includes(x)||(x==='guest'&&d.guest_chat_enabled));
   }catch{if(this.remote===client)this.access.set('Anmeldestatus nicht erreichbar. Erneut anmelden oder eigenen Schlüssel verwenden.');return false}
  }
  connectKey(input:HTMLInputElement){
@@ -197,17 +315,19 @@ export class Chat implements OnDestroy{
  connectCommunity(){
    if(!this.hosted||!this.provider)return;
    this.remote=new Remote(this.provider,'',true);
+   this.remoteModel=this.provider==='OpenRouter'?'openrouter/free':defaults[this.provider];
    this.status.set('Gemeinschaft gewählt. Du brauchst keinen eigenen Schlüssel.');
-   this.access.set('Anmeldestatus wird geprüft …');void this.communityReady(this.remote);
+   this.sessionReady.set(false);this.access.set('Anmeldestatus wird geprüft …');void this.communityReady(this.remote);
   }
  @HostListener('window:pagehide') clearKey(){
   if(this.remote)this.cancel?.abort();
    this.jevKey='';
-  this.remote?.clear();this.remote=undefined;
+  this.remote?.clear();this.remote=undefined;this.sessionReady.set(false);
   this.status.set('Schlüssel entfernt.');
  }
  async cloud(question:string,pass:boolean,trio:boolean){
-  if(this.busy()||!this.remote||!this.provider||!this.remoteModel.trim())return;
+  if(this.busy()||!this.provider)return;
+  if(!this.remote||!this.remoteModel.trim()){this.status.set(this.hosted?'Gemeinschaft wählen oder eigenen API-Schlüssel übernehmen.':'Server-Version öffnen oder eigenen Schlüssel übernehmen.');return;}
   const n=this.node,client=this.remote,model=this.remoteModel.trim();
   if(client.shared){this.busy.set(true);try{if(!await this.communityReady(client)){this.status.set(this.access());return;}}finally{this.busy.set(false)}}
   this.capture();const source=this.source(2000,this.lastWiki);
@@ -228,6 +348,7 @@ export class Chat implements OnDestroy{
    this.previous.set(this.reply());this.status.set(ctl.signal.aborted?'Gestoppt':'Fertig · '+answers.length+(answers.length===1?' Antwort':' Antworten'));
   }catch(e){
    this.status.set(ctl.signal.aborted?'Abgebrochen oder Zeitlimit erreicht.':e instanceof TypeError?'Verbindung fehlgeschlagen.':e instanceof SyntaxError?'Ungültige Anbieterantwort.':String(e));
+   if(!ctl.signal.aborted&&this.hosted&&this.fallbackRoute&&this.routeName()!==this.fallbackRoute){const why=this.status();this.busy.set(false);await this.selectRoute(this.fallbackRoute);this.status.set(why+' · Ausweichmodell gewählt; erneut fragen, wenn gewünscht.');}
   }finally{clearTimeout(timer);this.busy.set(false);this.cancel=undefined}
  }
  @Input() learning='';
