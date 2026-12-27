@@ -36,7 +36,7 @@ for(const [kind,d] of Object.entries(demos)) {
   assert.ok(Number.isFinite(d.f(...p)));
  }
 }
-console.log('15 function experiments: verified mappings, bounds and numerical comparisons');
+console.log('27 function experiments: verified mappings, bounds and numerical comparisons');
 
 const {predictionFor}=await compile('function-demos');
 for(const kind of Object.keys(demos)){
@@ -49,4 +49,8 @@ for(const kind of Object.keys(demos)){
   else assert.equal(Number(p.choices[p.correct].replace(',','.')),Number(p.delta.toFixed(kind==='zeta'?5:3)));
  }
 }
-console.log('75 guided prediction variants verified against actual experiment values');
+console.log('135 guided prediction variants verified against actual experiment values');
+
+const newExpected={"Logarithmus":["logarithm",2,1],"Determinante":["determinant",3,0],"Skalarprodukt":["dot",3,0],"Euklidische Norm":["norm",1.4142135623730951,2.8284271247461903],"Euklidischer Abstand":["norm",1.4142135623730951,2.8284271247461903],"Satz des Pythagoras":["pythagoras",5,7.211102550927978],"Varianz (Stochastik)":["variance",4,0],"Wahrscheinlichkeit":["probability",0.2,0.32],"Bedingte Wahrscheinlichkeit":["conditional",0.4,0.25],"Lineare Funktion":["linear",3,5],"Quadratische Funktion":["quadratic",4,-4],"Kreis":["sector",1.5707963267948966,6.283185307179586],"Wurzel (Mathematik)":["sqrt",2,4]};
+for(const [title,[key,before,after]] of Object.entries(newExpected)){assert.equal(demoKind(title),key);const e=experiments[key],d=demos[key];assert.ok(Math.abs(d.f(...e.from)-before)<1e-10);assert.ok(Math.abs(d.f(...e.to)-after)<1e-10);}
+console.log('12 topic-specific Wiki experiments verified');
