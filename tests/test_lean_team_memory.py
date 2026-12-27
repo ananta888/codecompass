@@ -42,6 +42,20 @@ class TeamJournalTests(unittest.TestCase):
         self.assertNotIn("team", writer.paths)
         self.assertFalse(writer.paths["creator"].exists())
 
+    def test_scope_model_and_profile_isolation(self):
+        settings = role_config({"creator": {"memory": "recall"}})
+
+        def memory(alias):
+            return RoleMemory(self.reply, settings, routes={"creator": {"model": alias}})
+
+        memory("a").save_team([dict(self.event, reason="missing_evidence")])
+        self.assertTrue(memory("a").recall_team())
+        self.assertEqual(memory("b").recall_team(), [])
+        with patch.dict(os.environ, {"CODECOMPASS_ROLE_MEMORY_SCOPE": "different-experiment"}):
+            self.assertEqual(memory("a").recall_team(), [])
+        settings["creator"]["evidence_review"] = True
+        self.assertEqual(memory("a").recall_team(), [])
+
     def test_invalid_write_keeps_previous_journal(self):
         memory = self.memory()
         memory.save_team([self.event])

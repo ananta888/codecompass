@@ -31,6 +31,43 @@ class RoleTests(unittest.TestCase):
         with patch("codecompass_slice.lean_role_context.role_context", return_value=self.bundle):
             return _pipeline(self.reply, self.settings, self, {})
 
+    def test_review_v2_distinguishes_missing_evidence(self):
+        self.settings = role_config({"creator": {"evidence_review": True}})
+        self.answers = ["0", "Bad", "First [1]", "2", "3", "Better [1]", "1", "1", "1"]
+        result = self.pipeline()
+        self.assertEqual(result["team"][2]["reason"], "missing_evidence")
+        self.assertEqual(result["artifacts"]["verdicts"][0]["vote"], "insufficient")
+        self.assertEqual(result["content"], "Better [1]")
+        self.assertFalse(result["answer_verified"])
+
+    def test_evidence_veto_distinct_from_raw_vote(self):
+        self.settings = role_config({"creator": {"evidence_review": True, "retries": 0}})
+        self.answers = ["0", "Bad", "Draft [1, 2]", "1"]
+        self.bundle["citations"].append({"number": 2})
+
+        def view(reply, role, *args, **kwargs):
+            if role == "critic":
+                return dict(self.bundle, citations=[dict(number=1)])
+            return self.bundle
+
+        with patch("codecompass_slice.lean_role_context.role_context", side_effect=view):
+            result = _pipeline(self.reply, self.settings, self, {})
+        v = result["artifacts"]["verdicts"][0]
+        self.assertEqual((v["vote"], v["host_error"]), ("supported", "citations"))
+        self.assertEqual(result["status"], "abstained")
+        with self.assertRaises(ValueError):
+            role_config({"creator": {"evidence_review": 1}})
+
+    def test_review_unknown_or_wrong_cannot_approve(self):
+        self.settings = role_config({"creator": {"evidence_review": True, "retries": 0}})
+        self.answers = ["0", "Independent [1]", "Draft [1]", "1", "2", "0"]
+        result = self.pipeline()
+        self.assertEqual(result["status"], "abstained")
+        self.assertEqual(
+            [v["vote"] for v in result["artifacts"]["verdicts"]], ["supported", "insufficient", "contradicted"]
+        )
+        self.assertFalse(any(c[0] == "finalizer" for c in self.calls))
+
     def test_isolation_and_selection(self):
         result = self.pipeline()
         self.assertEqual(self.calls[1][0], "critic")
