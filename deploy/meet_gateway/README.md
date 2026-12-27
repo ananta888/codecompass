@@ -261,3 +261,5 @@ Web-only release, based on previously validated R17b. Each of the 15 determinist
 
 75 numerical variants checked and the existing actual-data mobile/desktop Chromium + mobile Firefox candidate regression passed, including wrong/correct predictions, measured signs, source linkage, reference limits and simulated provider payload.
 Server web image codecompass-prediction:20261227-r18 (sha256:7dfc6247ef5b481d17de41e4d16bd201918e5c3112a6f5cd8622373c400bd0a8). Exact HTML SHA256 722f28016486253e44a004e482fbc5fe73503f01f2f02d03a8e326b3c39de4bd verified in server image and public HTTPS. API R15 and Meet R1f IDs unchanged; both healthy. Rollback web only to codecompass-pair:20261227-r17b through existing compose, no API or Meet restart.
+
+Public HTTPS browser run logged all three assertions PASS (Chromium 390 and 1320, Firefox 390), including wrong/correct prediction, real Wiki and simulation payload; no page errors, no actual provider calls. The outer command wrapper reported exit 1 after all three PASS lines without additional error text; candidate full browser run was clean exit 0. Server health and exact served hash rechecked.
