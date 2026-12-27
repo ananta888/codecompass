@@ -7,6 +7,8 @@ and consumable as a git submodule.
 
 [Lean proof chains, evidence cards and small-model prompts](docs/lean-context.md)
 
+[Hierarchical Lean evidence, recursive Qwen selection and formal checks](docs/lean-recursive.md)
+
 ## Multilingual semantic search
 
 Use the [local MiniLM setup](docs/semantic-search.md) for CPU embeddings.
