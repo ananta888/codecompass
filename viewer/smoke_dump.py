@@ -31,6 +31,7 @@ with sync_playwright() as pw:
         for q in queries:
             panel.get_by_label("Wikipedia durchsuchen").fill(q)
             panel.get_by_text("Suchen", exact=True).click()
+            expect(picker).to_be_enabled(timeout=25000)
             expect(panel.locator("button.title").first).to_have_text(q)
             print(width, q, flush=True)
         picker.set_input_files(
