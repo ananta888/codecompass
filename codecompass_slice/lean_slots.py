@@ -45,12 +45,13 @@ def _erase(port, slot):
     return erased
 
 
-def _routes(default_port):
+def _routes(default_port, raw=None):
     """Only operator-controlled configuration may select endpoints or adapters."""
-    path = os.getenv("CODECOMPASS_ROLE_ROUTES")
-    if path is None:
-        return {}
-    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    if raw is None:
+        path = os.getenv("CODECOMPASS_ROLE_ROUTES")
+        if path is None:
+            return {}
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(raw, dict) or raw.keys() - set(ROLES):
         raise ValueError("Invalid role routes")
 
@@ -74,7 +75,7 @@ def _routes(default_port):
         elif "scale" in route:
             raise ValueError("Scale requires a LoRA adapter")
         template = route.get("template", "qwen3")
-        if template not in ("qwen3", "server"):
+        if template not in ("qwen3", "server", "dory2"):
             raise ValueError("Invalid template")
         return dict(port=port, model=alias, lora=route.get("lora"), scale=route.get("scale", 1.0), template=template)
 
@@ -148,9 +149,9 @@ def _check_route(payload, route, expected):
 
 
 class IsolatedSlots:
-    def __init__(self, server):
+    def __init__(self, server, *, routes=None):
         self.port = port_from_url(server)
-        self.routes = _routes(self.port)
+        self.routes = _routes(self.port, routes)
         self.active = False
 
     def __enter__(self):
@@ -204,7 +205,7 @@ class IsolatedSlots:
         if "secondary" in route and turn and (route["switch"] == "fallback" or turn % 2):
             route = route["secondary"]
         port = route.get("port", self.port)
-        if route.get("template") == "server":
+        if route.get("template") in ("server", "dory2"):
             if thinking:
                 raise ValueError("Qwen3 thinking requires the Qwen3 template")
             rendered = _http(
@@ -213,6 +214,11 @@ class IsolatedSlots:
             prompt = rendered.get("prompt")
             if not isinstance(prompt, str) or not prompt.strip() or prompt.rstrip().endswith("<think>"):
                 raise RuntimeError("Need a non-thinking server chat template")
+            if route["template"] == "dory2":
+                expected = data["prompt"].removesuffix("\n\n</think>\n\n") + "</think>"
+                if prompt != expected:
+                    raise RuntimeError("Unexpected Dory 2.0 non-thinking template")
+                data.update(top_k=0, top_p=0.95, min_p=0.0, repeat_penalty=1.0)
             data["prompt"] = prompt
         if self.routes:
             data["lora"] = [
