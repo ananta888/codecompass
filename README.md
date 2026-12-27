@@ -11,6 +11,8 @@ and consumable as a git submodule.
 
 ## Isolated Qwen roles for Lean
 
+[12 deutsche Lektionen](docs/lean-lessons.md) · [Models and adapters](docs/lean-modelle.md) · [New three-way review trial](docs/lean-review-results.md) · [Experimental overlays](docs/lean-overlays.md) · [Causal training](docs/lean-causal-lora.md) · [Work plan](docs/lean-workplan.md) · [XERJ trial](docs/xerj-lean.md)
+
 [Qwen and Dory 2.0 setup](docs/lean-dory.md) · [Paired Lean results](docs/lean-dory-results.md)
 
 Experimental. Both [Qwen runs](docs/lean-roles-results.md) abstained on all twelve questions.
