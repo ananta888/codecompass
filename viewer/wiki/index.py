@@ -257,9 +257,9 @@ def compact(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
 
-def build(db, paths, *, roots=("Mathematik",), exclude=(), depth=10, limit=900, all_pages=False):
+def build(db, paths, *, roots=("Mathematik",), exclude=(), depth=10, limit=900, all_pages=False, discovery_paths=None):
     initialize(db)
-    selected = discover(db, paths, roots, exclude, depth)
+    selected = discover(db, paths if discovery_paths is None else discovery_paths, roots, exclude, depth)
     stats = Counter(categories=0 if all_pages else len(selected))
     seen_categories = set()
     written = 0
