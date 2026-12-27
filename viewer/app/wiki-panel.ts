@@ -2,7 +2,7 @@ import {Component,computed,input,signal} from '@angular/core';
 import {binary,hash} from './runner';
 import {Article,Hit,WikiIndex,rankTitles} from './math-wiki';
 
-type Manifest={version:number,shards:{file:string,sha256:string,count:number}[],titles?:Record<string,number>,count:number};
+type Manifest={version:number,shards:{file:string,sha256:string,count:number,offset?:number,compressed?:number,bytes?:number}[],titles?:Record<string,number>,count:number};
 const limitBytes=48*1024*1024;
 function checkManifest(m:Manifest){
  if(m?.version!==1||!Array.isArray(m.shards)||!m.shards.length||!Number.isSafeInteger(m.count)||
@@ -20,15 +20,16 @@ async function validated(blob:Blob,item:Manifest['shards'][number]){
 }
 @Component({selector:'cc-wiki',standalone:true,template:`
 <details>
-<summary>Wikipedia · Mathematik <b>{{index().articles.size}} Artikel</b></summary>
+<summary>Wikipedia · Mathematik <b>{{manifest?.count??index().articles.size}} Artikel</b></summary>
 <div class="wp">
 <small>Hintergrundwissen zum ausgewählten Thema. Ein Artikel kann einen Begriff erklären, aber keinen Lean-Schritt bestätigen.</small>
 <div class="controls">
+<label class="file">Dump öffnen<input type="file" aria-label="Wikipedia-Dump" accept=".ccwiki" [disabled]="loading()||busy()" (change)="openDump($any($event.target))"></label>
 <label class="file">Paket öffnen<input type="file" aria-label="Wikipedia-Paket" multiple accept=".json" [disabled]="loading()||busy()" (change)="files($any($event.target))"></label>
 @if(embedded){<button [disabled]="loading()||busy()" (click)="restore()">Startpaket</button>}
 @if(hosted){<button [disabled]="loading()||busy()" (click)="server()">Server-Index</button>}
 </div>
-<small>Lokale JSON-Dateien bis 48 MiB. Mit manifest.json prüfen wir die gewählten Teile. Der Server-Index lädt bei der Suche passende Teile nach.</small>
+<small>Eine .ccwiki-Datei bleibt auf diesem Gerät. Nur passende Teile werden eingelesen. Für einzelne JSON-Dateien gilt die Grenze von 48 MiB. Mit manifest.json prüfen wir die gewählten Teile. Der Server-Index lädt bei der Suche passende Teile nach.</small>
 @if(note()){<small aria-live="polite">{{note()}}</small>}
 @if(index().articles.size||manifest){
 <div class="controls"><input type="search" aria-label="Wikipedia durchsuchen" [value]="query()" (input)="setQuery($any($event.target).value)" placeholder="Begriff oder Frage" (keydown.enter)="lookup()">
@@ -84,6 +85,7 @@ export class WikiPanel{
  embedded=!!document.getElementById('mathwiki')?.textContent?.trim();
  hosted=/^https?:$/.test(location.protocol);
  manifest?:Manifest;
+ private archive?:{file:File,start:number};
  private pages=new Map<number,{pack:unknown,bytes:number}>();
  private search=signal({topic:'',text:''});
  private pinned=signal<{topic:string,hits:Hit[]}>({topic:'',hits:[]});
@@ -119,7 +121,7 @@ export class WikiPanel{
  private install(data:unknown[],m?:Manifest){
   const idx=new WikiIndex(data);
   if(!idx.articles.size&&!m)throw Error('Keine Artikel gefunden.');
-  this.manifest=m;this.pages.clear();this.index.set(idx);this.auto.set(false);this.pinned.set({topic:'',hits:[]});
+  this.manifest=m;this.archive=undefined;this.pages.clear();this.index.set(idx);this.auto.set(false);this.pinned.set({topic:'',hits:[]});
   this.setQuery('');this.show.set(6)
  }
  private async run(fn:()=>Promise<void>){
@@ -145,6 +147,39 @@ export class WikiPanel{
    }
    this.install(data)
   })
+ }
+ async openDump(input:HTMLInputElement){
+  const file=input.files?.[0];input.value='';if(!file)return;
+  await this.run(async()=>{
+   const head=await file.slice(0,12).arrayBuffer();
+   if(head.byteLength!==12||new TextDecoder().decode(head.slice(0,8))!=='CCWIKI1\n')throw Error('Keine gültige .ccwiki-Datei.');
+   const start=12+new DataView(head).getUint32(8,true);
+   if(start-12>limitBytes||start>=file.size)throw Error('Ungültiger Index.');
+   const m=checkManifest(JSON.parse(await file.slice(12,start).text()));
+   let cursor=0,count=0;
+   for(const shard of m.shards){
+    if(shard.offset!==cursor||![shard.bytes,shard.compressed,shard.count].every(v=>Number.isSafeInteger(v)&&v!>0&&v!<=limitBytes))throw Error('Ungültiger Paketteil.');
+    count+=shard.count;cursor+=shard.compressed!
+   }
+   if(start+cursor!==file.size||count!==m.count||Object.keys(m.titles??{}).length!==count)throw Error('Unvollständiger Dump.');
+   const archive={file,start},part=m.shards[0],blob=await this.readArchive(archive,part);
+   const pack=await validated(blob,part);
+   this.install([pack],m);this.archive=archive;this.pages.set(0,{pack,bytes:blob.size})
+  })
+ }
+ private async readArchive(archive:{file:File,start:number},part:Manifest['shards'][number]){
+  const offset=archive.start+part.offset!;
+  const reader=archive.file.slice(offset,offset+part.compressed!).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const pieces:BlobPart[]=[];let total=0;
+  try{
+   for(;;){
+    const chunk=await reader.read();if(chunk.done)break;
+    total+=chunk.value.byteLength;if(total>part.bytes!)throw Error('Fehlerhafte Paketgröße.');
+    pieces.push(new Uint8Array(chunk.value))
+   }
+  }finally{await reader.cancel()}
+  if(total!==part.bytes)throw Error('Unvollständige Daten.');
+  return new Blob(pieces)
  }
  private async fetchPart(path:string){
   const r=await fetch('./wiki/current/'+path,{mode:'same-origin',redirect:'error',credentials:'same-origin',signal:AbortSignal.timeout(20000)});
@@ -172,10 +207,10 @@ export class WikiPanel{
    const cached=next.get(id);next.delete(id);
    if(cached)next.set(id,cached);
    else{
-    const part=m.shards[id],blob=await this.fetchPart(part.file);
+    const part=m.shards[id],blob=this.archive?await this.readArchive(this.archive,part):await this.fetchPart(part.file);
     next.set(id,{pack:await validated(blob,part),bytes:blob.size})
    }
-   while([...next.values()].reduce((s,v)=>s+v.bytes,0)>limitBytes)next.delete(next.keys().next().value!)
+   while(next.size>1&&(next.size>6||[...next.values()].reduce((s,v)=>s+v.bytes,0)>12*1024*1024))next.delete(next.keys().next().value!)
   }
   this.index.set(new WikiIndex([...next.values()].map(v=>v.pack)));this.pages=next
  }
