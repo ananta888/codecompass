@@ -3,7 +3,7 @@ import {WikiPanel} from './wiki-panel';
 import type {Hit} from './math-wiki';
 import type {Turn} from './fish';
 import {FormsModule} from '@angular/forms';
-import {Remote,Provider,defaults,personas} from "./remote";
+import {Remote,Provider,defaults,personas,RemoteError} from "./remote";
 import {Output,EventEmitter,HostListener,ChangeDetectorRef,inject,Component,Input,OnDestroy,signal,ViewChild,ElementRef} from '@angular/core';
 import type {GraphNode} from './graph.model';
 import {Dory} from './dory';
@@ -347,8 +347,8 @@ export class Chat implements OnDestroy{
    }
    this.previous.set(this.reply());this.status.set(ctl.signal.aborted?'Gestoppt':'Fertig · '+answers.length+(answers.length===1?' Antwort':' Antworten'));
   }catch(e){
-   this.status.set(ctl.signal.aborted?'Abgebrochen oder Zeitlimit erreicht.':e instanceof TypeError?'Verbindung fehlgeschlagen.':e instanceof SyntaxError?'Ungültige Anbieterantwort.':String(e));
-   if(!ctl.signal.aborted&&this.hosted&&this.fallbackRoute&&this.routeName()!==this.fallbackRoute){const why=this.status();this.busy.set(false);await this.selectRoute(this.fallbackRoute);this.status.set(why+' · Ausweichmodell gewählt; erneut fragen, wenn gewünscht.');}
+   this.status.set(ctl.signal.aborted?'Abgebrochen oder Zeitlimit erreicht.':e instanceof TypeError?'Verbindung fehlgeschlagen.':e instanceof SyntaxError?'Ungültige Anbieterantwort.':e instanceof RemoteError?e.message:String(e));
+   if(!ctl.signal.aborted&&e instanceof RemoteError&&e.mayFallback&&this.hosted&&this.fallbackRoute&&this.routeName()!==this.fallbackRoute){const why=this.status();this.busy.set(false);await this.selectRoute(this.fallbackRoute);this.status.set(why+' · Ausweichmodell gewählt; erneut fragen, wenn gewünscht.');}
   }finally{clearTimeout(timer);this.busy.set(false);this.cancel=undefined}
  }
  @Input() learning='';
@@ -419,7 +419,7 @@ export class Chat implements OnDestroy{
     body={model:'jev-1.16.0',state:image?{text:state,image:asset}:state,questions:{answer:{type:'noul',instructions:question}},...(image?{assets:{[asset]:{type:'image',...image}}}:{})};
     if(image)headers['TypeSafe-Danger-Zone-Images']='true';
    }
-   const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),credentials:own?'omit':'same-origin',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)});
+   const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),credentials:own?'omit':'same-origin',cache:'no-store',redirect:'error',referrerPolicy:own?'no-referrer':'same-origin',signal:AbortSignal.timeout(45000)});
    if(!r.ok)throw Error('JEV HTTP '+r.status);
    const d=await r.json();const x=own?d.answers?.answer?.noul:d.probability_yes;
    if(typeof x!=='number'||x<0||x>1)throw Error('Ungültige Entscheidung');

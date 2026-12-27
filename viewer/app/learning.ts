@@ -39,7 +39,7 @@ export class Learning {
  async storeRemote(){
   try{
    const entries=[...this.entries].map(([key,v])=>({scope:JSON.parse(key),...(v.level!==undefined?{level:v.level}:{}),...(v.skills?{skills:v.skills}:{}),...(v.scores?{scores:v.scores}:{})}));
-   const r=await fetch(await this.remoteUrl(),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries}),cache:'no-store'});
+   const r=await fetch(await this.remoteUrl(),{method:'POST',credentials:'same-origin',referrerPolicy:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries}),cache:'no-store'});
    if(!r.ok)throw Error('HTTP '+r.status);this.remoteStatus.set('Lernstand sicher am Server gespeichert.');
   }catch(e){this.remoteStatus.set('Speichern fehlgeschlagen: '+String(e))}
  }

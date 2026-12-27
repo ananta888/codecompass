@@ -104,3 +104,28 @@ Coordination: https://github.com/ananta888/codecompass/issues/1
 R9, 27 Dec: backend-only participant access; existing R8 viewer unchanged. Tests cover new roleless subjects, shared inference quota and revocation for all three routes, anonymous/wrong-origin denial, and admin isolation. The existing realm self-registration setting is enabled. No Keycloak realm permissions or total budget were changed.
 
 R10: web-only level-guided learning extension. Five source-grounded entries in total (DepthBounds maximum, HasLargeSplit.mono, gaussianMonomial, IsCarriedBy, riemannHypothesis), level-specific L1–L5 introductions, three agent steps and quiz. Other entries use clearly marked index-text/linked-reference learning plans and domain exercises; no claim of independently verified proofs or full-corpus fine-tuning. Actual public Chromium mobile and desktop tests passed. R9 gateway unchanged; status analysis now explicitly lists the authenticated guest inference routes.
+
+### R12 browser-origin regression (2026-12-27)
+
+Firefox sends an invalid Origin with an explicit no-referrer policy for
+these same-origin Community POST requests. The gateway correctly rejected
+those requests with origin_denied. The browser now uses same-origin
+referrer policy only for same-origin shared Chat, Fish, JEV and profile
+POSTs. Direct BYOK remains no-referrer; the gateway continues checking
+the exact Origin and authenticated roles on every request.
+No caller-supplied Origin workaround or server-side exception.
+Shared chat distinguishes provider errors, login/role/Origin and
+participant limit refusals; only an actual provider failure may select
+the preconfigured alternative, with no automatic resend.
+
+Chromium and Firefox mobile-viewport candidate and live UI requests
+without a real cookie now pass Origin and receive 401 login_required.
+The real roleless Keycloak guest Firefox Budget DeepSeek response was
+HTTP 200. OpenRouter free router returned upstream 502; Gemma and GLM
+free returned upstream 429. These are provider availability failures,
+not role/Origin failures or paid automatic fallback.
+R12 web image codecompass-origin:20261227-r12; API R9, Wiki R11 full
+index, Meet and Keycloak unchanged. Rollback web only to
+codecompass-fullwiki:20261227-r11. The admin page is served by the API;
+apply explicit same-origin referrer policy for its POST in the next
+API-only release rather than invalidating active sessions for this fix.

@@ -8,6 +8,9 @@ export const personas=[
  ['Luna','Prüfe Annahmen und Aussagen am Beleg. Sage, was offen bleibt, und stelle eine kurze Verständnisfrage.'],
  ['Redaktion','Formuliere die Antwort knapp und verständlich.']
 ];
+export class RemoteError extends Error {
+ constructor(message:string,readonly mayFallback:boolean){super(message);this.name='RemoteError'}
+}
 export class Remote {
  #key='';
  constructor(readonly provider:Provider,key:string,readonly shared=false){this.#key=key}
@@ -26,9 +29,27 @@ export class Remote {
      {role:'user',content:JSON.stringify(data)}
     ]
   });
-  const result=await fetch(url,{method:'POST',mode:this.shared?'same-origin':'cors',credentials:this.shared?'same-origin':'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal,
+  const result=await fetch(url,{method:'POST',mode:this.shared?'same-origin':'cors',credentials:this.shared?'same-origin':'omit',cache:'no-store',redirect:'error',referrerPolicy:this.shared?'same-origin':'no-referrer',signal,
    headers:{...(this.shared?{}:{Authorization:'Bearer '+this.#key}),'Content-Type':'application/json'},body});
-  if(!result.ok)throw Error(({401:this.shared?'Sitzung abgelaufen. Bitte erneut mit Ananta-Konto anmelden.':'Schlüssel prüfen',402:'Guthaben prüfen',403:'Zugriff verweigert',429:this.shared?'Gemeinschaftslimit oder parallele Anfrage. Später erneut versuchen, Browser-Qwen lokal nutzen oder Gemeinschaft trennen und eigenen API-Schlüssel für diesen Tab eintragen.':'Anfragelimit erreicht'} as Record<number,string>)[result.status]||'Anbieter meldet HTTP '+result.status);
+  if(!result.ok){
+   let code='';if(this.shared){try{const d=await result.json();if(typeof d?.error==='string')code=d.error}catch{}}
+   const messages:Record<string,string>={
+    origin_denied:'Browser-Schutzprüfung: Bitte CodeCompass neu laden (Server-Version).',
+    role_denied:'Dein Konto ist nicht für den Gemeinschaftszugang freigeschaltet.',
+    login_required:'Bitte mit deinem Ananta-Konto anmelden.',
+    invalid_session:'Sitzung abgelaufen. Bitte erneut mit Ananta-Konto anmelden.',
+    upstream_unavailable:'Der Modellanbieter ist gerade nicht verfügbar oder verweigert den Zugriff.',
+    participant_daily_limit:'Dein persönliches Tageslimit ist erreicht.',
+    paid_operator_lock:'Bezahlte Modelle sind wegen der Kostenkontrolle vorübergehend deaktiviert.',
+    price_review_required:'Bezahlte Modelle warten auf die Preisprüfung.'
+   };
+   const status:Record<number,string>={401:this.shared?'Sitzung abgelaufen. Bitte erneut mit Ananta-Konto anmelden.':'Schlüssel prüfen',402:'Guthaben prüfen',403:'Zugriff verweigert',429:this.shared?'Gemeinschaftslimit oder parallele Anfrage. Später erneut versuchen, Browser-Qwen lokal nutzen oder eigenen API-Schlüssel für diesen Tab eintragen.':'Anfragelimit erreicht'};
+   // A model change does not fix authentication, Origin or exhausted shared
+   // limits. Never re-send; only offer a previously chosen alternative
+   // for an actual provider failure.
+   throw new RemoteError(messages[code]||status[result.status]||'Anbieter meldet HTTP '+result.status,
+    this.shared?code==='upstream_unavailable':result.status===429||result.status>=500);
+  }
   const parsed=await result.json();
   const text=parsed?.choices?.[0]?.message?.content;
   if(typeof text!=='string'||!text.trim()||parsed.error)throw Error('Keine Textantwort. Modell und Limit prüfen.');

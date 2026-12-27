@@ -30,7 +30,7 @@ export class Fish {
   const headers:Record<string,string>={'Content-Type':'application/json'};
   if(!this.shared)headers['Authorization']='Bearer '+this.#key;
   const response=await fetch(this.shared?'/codecompass/api/audio/speech':'https://openrouter.ai/api/v1/audio/speech',{
-   method:'POST',credentials:this.shared?'same-origin':'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal,
+   method:'POST',credentials:this.shared?'same-origin':'omit',cache:'no-store',redirect:'error',referrerPolicy:this.shared?'same-origin':'no-referrer',signal,
    headers,
    body:JSON.stringify({model:'fish-audio/s3-pro:free',voice:fishVoices[turn.actor][1],
     input:turn.text,response_format:'mp3',speed})
