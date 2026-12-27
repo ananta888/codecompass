@@ -5,6 +5,83 @@ kernel (L1), the first vertical slice (repository scan → graph index →
 ranked evidence), a stdlib MCP server, and a CLI — all standalone-runnable
 and consumable as a git submodule.
 
+## RAG challenge 01 · Simplifying the Lean proof of the Riemann hypothesis
+
+Can an assistant explain the argument in fewer steps while preserving the
+hypotheses and citing the lemmas it relies on? The first CodeCompass stress
+test uses the [compact Lean development by Luke Sernau and collaborators](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact)
+based on the work of Levent Alpöge and Claude. The Apache-2.0 corpus stays
+upstream. The [benchmark](scripts/riemann_rag.py) pins the revision and verifies
+the source manifest. No Lean execution, model credentials or network calls
+are needed after checkout.
+
+### Reproduce the retrieval test
+
+Run from the CodeCompass root with Python 3.11+ and Git. Keep the corpus
+outside this checkout.
+
+```sh
+git clone https://github.com/lsernau/grh-lean.git ../grh-lean
+git -C ../grh-lean checkout --detach 72fead102f663d5c7a407964a13dc0cf9d977207
+src=../grh-lean/grh-compact/src
+python scripts/riemann_rag.py "$src" --check > results.json
+```
+
+The report includes the questions, expected declarations, retrieved excerpts,
+source IDs and misses. A failed manifest check rejects a changed corpus.
+The optional --check flag requires a positive macro recall gain.
+
+### Reference run on 794 files and 10,246 declarations
+
+| Retrieval method | Mean recall at 5 | All target declarations found |
+| --- | ---: | ---: |
+| BM25 with exact symbol lookup | 31.25% | 0/8 |
+| Same lookup and BM25 plus CodeCompass references | 88.54% | 5/8 |
+
+Both arms receive the same eight named-symbol questions, the same passages
+(up to 40 lines and 2,000 characters each) and five slots. Each passage starts
+at a recognized declaration and stops before the next recognized declaration
+or at the cap. The graph arm keeps the top lexical hit and reranks candidates
+with a two-hop bonus for outgoing references, favoring lemmas and theorems.
+Recall is the fraction of target declaration IDs present, averaged over cases.
+The hand-selected targets include the starting symbol. This is a development
+set tailored to dependency questions. It measures evidence retrieval only.
+It does not establish improved model answers, proof correctness or performance
+on unrelated queries. The expansion lives in the benchmark script.
+
+For example, the graph retrieves both New.grh and New.zeta_zeros_on_line
+for riemannHypothesis. Three cases still miss evidence. The window argument
+misses exists_data, the geometric comparison misses Data.exists_family_covolumeSq_le,
+and the analytic criterion misses exists_entireL_quadTwist_ne_zero.
+
+### AI task and acceptance criteria
+
+Generate matched inputs without target lists, scores or method labels.
+
+```sh
+python scripts/riemann_rag.py "$src" --blind bm25 > lexical.json
+python scripts/riemann_rag.py "$src" --blind graph > expanded.json
+```
+
+Give the same model each question separately with its five excerpts, in a
+fresh context and with identical generation settings. Randomize the order for
+review. Use this instruction in both runs.
+
+> Explain the requested step in at most 120 words. Cite source IDs for every
+> premise. Keep essential hypotheses, distinguish aliases from new reasoning,
+> and identify any missing evidence. Do not silently assume the conclusion.
+
+Score one point each for correct reasoning, preserved hypotheses, supported
+citations and staying within the length limit. Record unsupported claims
+separately. This generation stage has no measured score yet.
+
+The final challenge is to shorten the formal development while retaining
+the five original statements. Compare changed source lines and dependencies,
+build in the pinned Lean environment, check axioms and run the upstream
+statement comparator. Reject placeholders, extra axioms, weakened conclusions
+and moving the same work to another file. A shorter explanation alone does
+not pass the formal challenge.
+
 ## Layout
 
 | Path | Role |
