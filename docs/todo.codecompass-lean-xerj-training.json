@@ -2,10 +2,10 @@
   "$schema": "todo.track.schema.json",
   "id": "todo.codecompass-lean-xerj-training",
   "title": "CodeCompass und Ananta – Lean-Belege, Rollenprüfung, Trainingsdaten und optionale XERJ-Evaluation",
-  "version": "1.0",
+  "version": "1.1",
   "owner": "Peter Stuiber / Ananta",
   "track": "codecompass-lean-xerj-training",
-  "status": "todo",
+  "status": "in_progress",
   "created_at": "2026-12-27",
   "updated_at": "2026-12-27",
   "purpose": "Ermitteln, ob Fehler bei Suche, Kontextauswahl, Erklärung oder Prüfung entstehen. Getrennte, nachvollziehbare Verbesserungen für jede Stufe testen.",
@@ -348,7 +348,7 @@
         "XERJ-005",
         "XERJ-006"
       ],
-      "status": "todo",
+      "status": "partial",
       "exit_criteria": [
         "Verifizierte Ist-Matrix, XERJ-Feature-Matrix, Architecture Decision und Benchmarkhypothesen"
       ]
@@ -365,7 +365,7 @@
         "XERJ-012",
         "XERJ-013"
       ],
-      "status": "todo",
+      "status": "partial",
       "exit_criteria": [
         "Vertrag/Security-Deny-Tests und Privacy/Egress-Gate dokumentiert"
       ]
@@ -382,7 +382,7 @@
         "XERJ-019",
         "XERJ-020"
       ],
-      "status": "todo",
+      "status": "partial",
       "exit_criteria": [
         "Isolierter optionaler Provider mit Tests, Rollback, keinem zweiten Ranking"
       ]
@@ -414,7 +414,7 @@
         "XERJ-031",
         "XERJ-032"
       ],
-      "status": "todo",
+      "status": "partial",
       "exit_criteria": [
         "Agent-/Tool-Integration mit unabhängigen Scopes und referenzklaren Evidence-Bundles"
       ]
@@ -432,7 +432,7 @@
         "XERJ-039",
         "XERJ-040"
       ],
-      "status": "todo",
+      "status": "partial",
       "exit_criteria": [
         "Machine-readable reproduzierbarer A/B-Bericht inkl. negativer Resultate"
       ]
@@ -447,7 +447,7 @@
         "XERJ-044",
         "XERJ-045"
       ],
-      "status": "todo",
+      "status": "partial",
       "exit_criteria": [
         "Operatives Runbook, Audit, Observability und Security-Review"
       ]
@@ -464,7 +464,7 @@
         "XERJ-051",
         "XERJ-052"
       ],
-      "status": "todo",
+      "status": "partial",
       "exit_criteria": [
         "Release ADR, Scorecard, optionaler Rollout und Rückbaupfad"
       ]
@@ -486,7 +486,7 @@
         "XERJ-063",
         "XERJ-064"
       ],
-      "status": "todo",
+      "status": "partial",
       "exit_criteria": [
         "Symbolische Programme und Quellbelege unabhängig validiert",
         "Reader-1 vs JEV mit adversarialen Benchmarks bewertet",
@@ -496,7 +496,7 @@
     {
       "id": "M10",
       "title": "Ausgangsdaten und unabhängige Testfamilien",
-      "status": "todo",
+      "status": "partial",
       "task_ids": [
         "LEAN-001",
         "LEAN-002",
@@ -512,7 +512,7 @@
     {
       "id": "M11",
       "title": "Suche und Herkunft der Belege",
-      "status": "todo",
+      "status": "partial",
       "task_ids": [
         "LEAN-007",
         "LEAN-008",
@@ -526,7 +526,7 @@
     {
       "id": "M12",
       "title": "Schlussketten, Axiome und formale Teilprüfungen",
-      "status": "todo",
+      "status": "partial",
       "task_ids": [
         "LEAN-011",
         "LEAN-012",
@@ -541,7 +541,7 @@
     {
       "id": "M13",
       "title": "Prüfer, Rückfragen und Freigabe",
-      "status": "todo",
+      "status": "partial",
       "task_ids": [
         "LEAN-016",
         "LEAN-017",
@@ -556,7 +556,7 @@
     {
       "id": "M14",
       "title": "Trainingsdaten, Gedächtnis und LoRA",
-      "status": "todo",
+      "status": "partial",
       "task_ids": [
         "LEAN-021",
         "LEAN-022",
@@ -572,7 +572,7 @@
     {
       "id": "M15",
       "title": "Kontrollierte Modellvergleiche und Blindtest",
-      "status": "todo",
+      "status": "partial",
       "task_ids": [
         "LEAN-027",
         "LEAN-028",
@@ -587,7 +587,7 @@
     {
       "id": "M16",
       "title": "Pilotversuche, Regression und Freigabe",
-      "status": "todo",
+      "status": "partial",
       "task_ids": [
         "LEAN-032",
         "LEAN-033",
@@ -674,10 +674,10 @@
       "id": "LEAN-001",
       "title": "Ausgangslauf reproduzierbar sichern",
       "type": "M10",
-      "status": "todo",
+      "status": "done",
       "priority": "P0",
       "risk": "medium",
-      "progress_percent": 0,
+      "progress_percent": 100,
       "depends_on": [],
       "related_xerj": [
         "XERJ-001",
@@ -693,16 +693,25 @@
       "deliverables": [
         "evidence/LEAN-001/baseline.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "226 physische Anfragen im gepaarten Archiv, gemeinsame Antworten und Prompt-Hashes beim Import geprüft.",
+      "remaining": "",
+      "evidence": [
+        "docs/lean-dory-answers.json",
+        "docs/lean-training-audit.json",
+        "tests/test_lean_loop_dataset.py"
+      ],
+      "open_dependencies": [],
+      "local_status": "done"
     },
     {
       "id": "LEAN-002",
       "title": "Qualitätsnoten und Ablehnungen nachrechnen",
       "type": "M10",
-      "status": "todo",
+      "status": "done",
       "priority": "P0",
       "risk": "medium",
-      "progress_percent": 0,
+      "progress_percent": 100,
       "depends_on": [
         "LEAN-001"
       ],
@@ -720,16 +729,28 @@
       "deliverables": [
         "evidence/LEAN-002/score-audit.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "48 Noten bestätigt, Summe pro Arm 15/11/13/11 und nachträgliche Obergrenze 19 von 48. Vier Volltreffer bei Frage 1.",
+      "remaining": "",
+      "evidence": [
+        "docs/lean-dory-answers.json",
+        "docs/lean-training-audit.json",
+        "tests/test_lean_loop_dataset.py",
+        "docs/lean-training-gates.md",
+        "scripts/lean_loop_dataset.py",
+        "tests/test_lean_loop_dataset.py"
+      ],
+      "open_dependencies": [],
+      "local_status": "done"
     },
     {
       "id": "LEAN-003",
       "title": "Belegfluss pro Rolle erfassen",
       "type": "M10",
-      "status": "todo",
+      "status": "done",
       "priority": "P0",
       "risk": "medium",
-      "progress_percent": 0,
+      "progress_percent": 100,
       "depends_on": [
         "LEAN-001"
       ],
@@ -748,13 +769,22 @@
       "deliverables": [
         "evidence/LEAN-003/evidence-flow.jsonl"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "30 ausgewählte Textstellen in 48 Rollenansichten verfolgt. Erste Abweichung im archivierten Belegfluss lokalisierbar. Kein Nachweis semantischer Vollständigkeit.",
+      "remaining": "",
+      "evidence": [
+        "docs/lean-visibility.json",
+        "docs/lean-visibility.md",
+        "tests/test_lean_visibility.py"
+      ],
+      "open_dependencies": [],
+      "local_status": "done"
     },
     {
       "id": "LEAN-004",
       "title": "Bewertungsplan vorab festschreiben",
       "type": "M10",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -776,13 +806,20 @@
       "deliverables": [
         "evidence/LEAN-004/protocol.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Prospektives Protokoll liegt vor.",
+      "remaining": "Versuchsmanifest und Referenzen vor einem neuen Blindlauf versiegeln.",
+      "evidence": [
+        "docs/lean-evaluation-protocol.json"
+      ],
+      "open_dependencies": [],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-005",
       "title": "Beweisfamilien und Referenzurteile aufbauen",
       "type": "M10",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -804,13 +841,26 @@
       "deliverables": [
         "evidence/LEAN-005/families.jsonl"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Drei getrennte Lean-Core-Gruppen für Textkontrollen und zwölf bekannte deutsche Referenzantworten.",
+      "remaining": "Neue fachlich annotierte Familien isolieren und nahe Duplikate prüfen.",
+      "evidence": [
+        "docs/lean-family-holdout.md",
+        "docs/lean-family-holdout.json",
+        "docs/lean-evaluation-protocol.json",
+        "docs/lean-teacher-targets.md",
+        "tests/test_lean_teacher_targets.py"
+      ],
+      "open_dependencies": [
+        "LEAN-004"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-006",
       "title": "Vertraulichkeit der Laufdaten absichern",
       "type": "M10",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -833,13 +883,22 @@
       "deliverables": [
         "evidence/LEAN-006/privacy-tests.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Lokaler Import und Freigabefilter mit getrennten privaten Dateien.",
+      "remaining": "Löschprobe inklusive Ableitungen und vollständige Lecktests durchführen.",
+      "evidence": [
+        "docs/lean-training-gates.md",
+        "scripts/lean_loop_dataset.py",
+        "tests/test_lean_loop_dataset.py"
+      ],
+      "open_dependencies": [],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-007",
       "title": "Eindeutige Lean-Symbole auflösen",
       "type": "M11",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "medium",
       "progress_percent": 0,
@@ -862,13 +921,24 @@
       "deliverables": [
         "evidence/LEAN-007/symbol-cases.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Exakte Namen, Mehrdeutigkeit und Enthaltungen getrennt getestet. Keine Treffer für die zwölf namenlosen deutschen Umschreibungen im exakten Resolver.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: LEAN-005.",
+      "evidence": [
+        "docs/lean-claims.md",
+        "docs/lean-claim-results.json",
+        "tests/test_lean_claims.py"
+      ],
+      "open_dependencies": [
+        "LEAN-005"
+      ],
+      "local_status": "done"
     },
     {
       "id": "LEAN-008",
       "title": "Beweisgrenzen und Kürzung testen",
       "type": "M11",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "medium",
       "progress_percent": 0,
@@ -891,13 +961,24 @@
       "deliverables": [
         "evidence/LEAN-008/truncation.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Nachladen dreier gekürzter Deklarationen und Ablehnung geänderter Enden getestet.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: LEAN-005.",
+      "evidence": [
+        "docs/lean-claims.md",
+        "docs/lean-claim-results.json",
+        "tests/test_lean_claims.py"
+      ],
+      "open_dependencies": [
+        "LEAN-005"
+      ],
+      "local_status": "done"
     },
     {
       "id": "LEAN-009",
       "title": "Stabile Quellenstellen je Revision",
       "type": "M11",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -920,13 +1001,24 @@
       "deliverables": [
         "evidence/LEAN-009/spans.jsonl"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Revisionsgebundene Bytebereiche mit Unicode, Verschiebung und manipulierten Belegen getestet.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: LEAN-006.",
+      "evidence": [
+        "docs/lean-claims.md",
+        "docs/lean-claim-results.json",
+        "tests/test_lean_claims.py"
+      ],
+      "open_dependencies": [
+        "LEAN-006"
+      ],
+      "local_status": "done"
     },
     {
       "id": "LEAN-010",
       "title": "Belegnummern rollenübergreifend abgleichen",
       "type": "M11",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -949,13 +1041,25 @@
       "deliverables": [
         "evidence/LEAN-010/citation-tests.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Gruppierte und einzelne Verweise über stabile IDs geprüft. Ungültige Zuordnungen liefern Belegfehler.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: LEAN-008, LEAN-009.",
+      "evidence": [
+        "docs/lean-claims.md",
+        "docs/lean-claim-results.json",
+        "tests/test_lean_claims.py"
+      ],
+      "open_dependencies": [
+        "LEAN-008",
+        "LEAN-009"
+      ],
+      "local_status": "done"
     },
     {
       "id": "LEAN-011",
       "title": "Strukturierte Behauptungen definieren",
       "type": "M12",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -976,13 +1080,24 @@
       "deliverables": [
         "evidence/LEAN-011/claim.schema.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Typisierte Behauptungen und lokale Abhängigkeitsprüfung vorhanden.",
+      "remaining": "Mehrstufige mathematische Schranke mit vollständigen Referenzen demonstrieren.",
+      "evidence": [
+        "docs/lean-claims.md",
+        "docs/lean-claim-results.json",
+        "tests/test_lean_claims.py"
+      ],
+      "open_dependencies": [
+        "LEAN-009"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-012",
       "title": "Begrenzte symbolische Prüfungen ausführen",
       "type": "M12",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1003,13 +1118,24 @@
       "deliverables": [
         "evidence/LEAN-012/operation-tests.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Begrenzte Textoperationen mit Negativtests vorhanden.",
+      "remaining": "Symbolische Rechenregeln einschließlich Randfällen und Ressourcenlimits belegen.",
+      "evidence": [
+        "docs/lean-claims.md",
+        "docs/lean-claim-results.json",
+        "tests/test_lean_claims.py"
+      ],
+      "open_dependencies": [
+        "LEAN-011"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-013",
       "title": "Formale Reichweite und Axiome ausweisen",
       "type": "M12",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -1032,13 +1158,27 @@
       "deliverables": [
         "evidence/LEAN-013/formal-scope.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Axiomabfrage für 36 Lean-Core-Deklarationen mit Lean 4.19.",
+      "remaining": "Originalprojekt mit passender Toolchain bauen und Axiome pro Deklaration erfassen.",
+      "evidence": [
+        "docs/lean-claims.md",
+        "docs/lean-claim-results.json",
+        "tests/test_lean_claims.py",
+        "docs/lean-family-holdout.md",
+        "docs/lean-family-holdout.json"
+      ],
+      "open_dependencies": [
+        "LEAN-009",
+        "LEAN-011"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-014",
       "title": "Abstraktionsebenen mit dem Original verbinden",
       "type": "M12",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "medium",
       "progress_percent": 0,
@@ -1062,13 +1202,28 @@
       "deliverables": [
         "evidence/LEAN-014/explanation-map.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Quellenbindungen für ausgewählte Aussagen und deutsche Referenzen vorhanden.",
+      "remaining": "Alle Ebenen bis zum Original und zu den geprüften Axiomen durchgängig verbinden.",
+      "evidence": [
+        "docs/lean-claims.md",
+        "docs/lean-claim-results.json",
+        "tests/test_lean_claims.py",
+        "docs/lean-teacher-targets.md",
+        "tests/test_lean_teacher_targets.py"
+      ],
+      "open_dependencies": [
+        "LEAN-010",
+        "LEAN-011",
+        "LEAN-013"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-015",
       "title": "Minimale Gegenbeispiele erstellen",
       "type": "M12",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1092,13 +1247,26 @@
       "deliverables": [
         "evidence/LEAN-015/contrast-cases.jsonl"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "36 lokale Textkontrollen mit gezielten Veränderungen und fehlenden Belegen.",
+      "remaining": "Unabhängige Fachprüfung einschließlich semantisch falscher Umformungen nachholen.",
+      "evidence": [
+        "docs/lean-claims.md",
+        "docs/lean-claim-results.json",
+        "tests/test_lean_claims.py"
+      ],
+      "open_dependencies": [
+        "LEAN-005",
+        "LEAN-012",
+        "LEAN-013"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-016",
       "title": "Prüfentscheidungen entflechten",
       "type": "M13",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1120,13 +1288,24 @@
       "deliverables": [
         "evidence/LEAN-016/verdict-events.jsonl"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Modellstimme, Belegfehler und Sperrgrund werden getrennt geprüft.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: LEAN-010, LEAN-011.",
+      "evidence": [
+        "codecompass_slice/lean_roles.py",
+        "tests/test_lean_roles.py"
+      ],
+      "open_dependencies": [
+        "LEAN-010",
+        "LEAN-011"
+      ],
+      "local_status": "done"
     },
     {
       "id": "LEAN-017",
       "title": "Prüfer unabhängig vergleichen",
       "type": "M13",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1149,13 +1328,30 @@
       "deliverables": [
         "evidence/LEAN-017/review-matrix.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "144 Entscheidungen von zwei Modellen und zwei Rollen, Fehlerraten und Dreiklassenmatrizen protokolliert. Konstante Zustimmungen und Ablehnungen durch Negativtests erfasst.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: LEAN-015, LEAN-016.",
+      "evidence": [
+        "docs/lean-controls-qwen.json",
+        "docs/lean-controls-dory.json",
+        "scripts/lean_blind_controls.py",
+        "tests/test_lean_blind_controls.py",
+        "scripts/lean_review_report.py",
+        "tests/test_lean_review_report.py",
+        "docs/lean-review-results.md",
+        "docs/lean-ops.md"
+      ],
+      "open_dependencies": [
+        "LEAN-015",
+        "LEAN-016"
+      ],
+      "local_status": "done"
     },
     {
       "id": "LEAN-018",
       "title": "Enthaltungen und Sicherheit kalibrieren",
       "type": "M13",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1176,13 +1372,30 @@
       "deliverables": [
         "evidence/LEAN-018/calibration.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Klassen und Enthaltungen getrennt auswertbar.",
+      "remaining": "Entwicklungsschwellen fixieren und unabhängige Unsicherheiten pro Klasse berechnen.",
+      "evidence": [
+        "docs/lean-controls-qwen.json",
+        "docs/lean-controls-dory.json",
+        "scripts/lean_blind_controls.py",
+        "tests/test_lean_blind_controls.py",
+        "docs/lean-evaluation-protocol.json",
+        "scripts/lean_review_report.py",
+        "tests/test_lean_review_report.py",
+        "docs/lean-review-results.md",
+        "docs/lean-ops.md"
+      ],
+      "open_dependencies": [
+        "LEAN-017"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-019",
       "title": "Gezielte Rückfragen und Schleifenabbruch",
       "type": "M13",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "high",
       "progress_percent": 0,
@@ -1205,13 +1418,24 @@
       "deliverables": [
         "evidence/LEAN-019/feedback-replay.jsonl"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Rückmeldung, erneute Prüfung und Abbruch bei Wiederholung getestet.",
+      "remaining": "Für jede Revision nachweisen, dass neue Evidenz oder ein belegter Korrekturauftrag vorlag.",
+      "evidence": [
+        "codecompass_slice/lean_roles.py",
+        "tests/test_lean_roles.py"
+      ],
+      "open_dependencies": [
+        "LEAN-016",
+        "LEAN-018"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-020",
       "title": "Finalisierer gegen Fehlentscheidungen testen",
       "type": "M13",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "high",
       "progress_percent": 0,
@@ -1233,13 +1457,24 @@
       "deliverables": [
         "evidence/LEAN-020/finalizer-tests.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Lokale Tests prüfen Kandidatenauswahl, Ablehnung, erneute Prüfung und bindendes Veto. Keine historische Finalisiererleistung gemessen.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: LEAN-018, LEAN-019.",
+      "evidence": [
+        "codecompass_slice/lean_roles.py",
+        "tests/test_lean_roles.py"
+      ],
+      "open_dependencies": [
+        "LEAN-018",
+        "LEAN-019"
+      ],
+      "local_status": "done"
     },
     {
       "id": "LEAN-021",
       "title": "Alle Agentenrunden eindeutig erfassen",
       "type": "M14",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1261,13 +1496,28 @@
       "deliverables": [
         "evidence/LEAN-021/trace-links.jsonl"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "394 Pfadeinträge auf 226 physische Aufrufe abgebildet. 168 gemeinsame Aufrufe werden nur einmal gewichtet.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: LEAN-006, LEAN-016.",
+      "evidence": [
+        "docs/lean-dory-answers.json",
+        "docs/lean-training-audit.json",
+        "tests/test_lean_loop_dataset.py",
+        "docs/lean-training-gates.md",
+        "scripts/lean_loop_dataset.py",
+        "tests/test_lean_loop_dataset.py"
+      ],
+      "open_dependencies": [
+        "LEAN-006",
+        "LEAN-016"
+      ],
+      "local_status": "done"
     },
     {
       "id": "LEAN-022",
       "title": "Unabhängige Bewertungen vervollständigen",
       "type": "M14",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1290,13 +1540,28 @@
       "deliverables": [
         "evidence/LEAN-022/independent-reviews.jsonl"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "60 Entwürfe separat nachbewertet, davon zwölf Kritikertexte. Kein automatisches Trainingsurteil aus Vetos.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: LEAN-005, LEAN-021.",
+      "evidence": [
+        "docs/lean-dory-answers.json",
+        "docs/lean-training-audit.json",
+        "tests/test_lean_loop_dataset.py",
+        "docs/lean-training-gates.md",
+        "scripts/lean_loop_dataset.py",
+        "tests/test_lean_loop_dataset.py"
+      ],
+      "open_dependencies": [
+        "LEAN-005",
+        "LEAN-021"
+      ],
+      "local_status": "done"
     },
     {
       "id": "LEAN-023",
       "title": "Teilfortschritt und Rückschritte speichern",
       "type": "M14",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "medium",
       "progress_percent": 0,
@@ -1318,13 +1583,27 @@
       "deliverables": [
         "evidence/LEAN-023/round-deltas.jsonl"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Einzelkriterien und Veränderungen je Entwurf erfasst. Verlässlichkeit getrennt vom mathematischen Kern ausgewiesen.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: LEAN-022.",
+      "evidence": [
+        "docs/lean-dory-answers.json",
+        "docs/lean-training-audit.json",
+        "tests/test_lean_loop_dataset.py",
+        "docs/lean-training-gates.md",
+        "scripts/lean_loop_dataset.py",
+        "tests/test_lean_loop_dataset.py"
+      ],
+      "open_dependencies": [
+        "LEAN-022"
+      ],
+      "local_status": "done"
     },
     {
       "id": "LEAN-024",
       "title": "Rollenbezogene Trainingssätze exportieren",
       "type": "M14",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -1348,13 +1627,28 @@
       "deliverables": [
         "evidence/LEAN-024/dataset-manifest.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Familiengetrennter Export mit Manifest und Ausschlüssen getestet. Keine der 226 historischen Anfragen freigegeben. Separate Referenzdaten bleiben Entwicklungsdaten.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: LEAN-006, LEAN-022, LEAN-023.",
+      "evidence": [
+        "docs/lean-training-gates.md",
+        "scripts/lean_loop_dataset.py",
+        "tests/test_lean_loop_dataset.py",
+        "docs/lean-teacher-targets.md",
+        "tests/test_lean_teacher_targets.py"
+      ],
+      "open_dependencies": [
+        "LEAN-006",
+        "LEAN-022",
+        "LEAN-023"
+      ],
+      "local_status": "done"
     },
     {
       "id": "LEAN-025",
       "title": "Kleine Rollenmodelle und LoRA prüfen",
       "type": "M14",
-      "status": "todo",
+      "status": "partial",
       "priority": "P2",
       "risk": "high",
       "progress_percent": 0,
@@ -1377,13 +1671,29 @@
       "deliverables": [
         "evidence/LEAN-025/adapter-evaluation.json"
       ],
-      "execution_scope": "optional_training"
+      "execution_scope": "optional_training",
+      "assessment": "170 GGUF-Adapter geladen. Separates Prüfertraining mit 60 Schritten, 13 von 36 Treffern vorher und nachher, Freigabe verfehlt. Lexikalische Anpassung allein belegt keinen Antwortgewinn.",
+      "remaining": "Unabhängigen Nutzentest mit eingefrorener Basis, Adapter und freigegebenen Familien durchführen.",
+      "evidence": [
+        "docs/lean-causal-lora.md",
+        "scripts/lean_overlays.py",
+        "scripts/lean_verdict_lora.py",
+        "docs/lean-verdict-lora.json",
+        "docs/lean-overlays.md",
+        "docs/lean-teacher-targets.md",
+        "tests/test_lean_teacher_targets.py"
+      ],
+      "open_dependencies": [
+        "LEAN-024",
+        "LEAN-018"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-026",
       "title": "Rollenisolation und Gedächtnis kontrollieren",
       "type": "M14",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "high",
       "progress_percent": 0,
@@ -1406,13 +1716,27 @@
       "deliverables": [
         "evidence/LEAN-026/isolation-tests.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Slotbindung, Speichertrennung und Adapterzuordnung lokal getestet.",
+      "remaining": "Cache-Löschung für jeden echten Aufruf und kalte Blindstarts belegen.",
+      "evidence": [
+        "docs/lean-training-gates.md",
+        "scripts/lean_loop_dataset.py",
+        "tests/test_lean_loop_dataset.py",
+        "tests/test_lean_slots.py",
+        "tests/test_lean_team_memory.py"
+      ],
+      "open_dependencies": [
+        "LEAN-006",
+        "LEAN-021"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-027",
       "title": "Kontextvarianten getrennt messen",
       "type": "M15",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "medium",
       "progress_percent": 0,
@@ -1436,13 +1760,31 @@
       "deliverables": [
         "evidence/LEAN-027/context-ablation.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Frühere Kontextvergleiche und getrennte Sichtbarkeitsanalyse vorhanden.",
+      "remaining": "Frage 1 kontrolliert mit und ohne vorgegebene Erklärung messen.",
+      "evidence": [
+        "docs/lean-chain-results.md",
+        "docs/lean-visibility.json",
+        "docs/lean-visibility.md",
+        "tests/test_lean_visibility.py",
+        "scripts/lean_review_report.py",
+        "tests/test_lean_review_report.py",
+        "docs/lean-review-results.md",
+        "docs/lean-ops.md"
+      ],
+      "open_dependencies": [
+        "LEAN-004",
+        "LEAN-014",
+        "LEAN-026"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-028",
       "title": "Autor und Prüfer unabhängig wechseln",
       "type": "M15",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1466,13 +1808,32 @@
       "deliverables": [
         "evidence/LEAN-028/model-factorial.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Gepaarte historische Modellwechsel und Auswertung für Rollen vorhanden.",
+      "remaining": "Alle Rollen einzeln bei festen übrigen Bedingungen vergleichen.",
+      "evidence": [
+        "docs/lean-dory-answers.json",
+        "docs/lean-training-audit.json",
+        "tests/test_lean_loop_dataset.py",
+        "docs/lean-recursive.md",
+        "docs/lean-dory-results.md",
+        "scripts/lean_review_report.py",
+        "tests/test_lean_review_report.py",
+        "docs/lean-review-results.md",
+        "docs/lean-ops.md"
+      ],
+      "open_dependencies": [
+        "LEAN-017",
+        "LEAN-026",
+        "LEAN-027"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-029",
       "title": "NCM, RLM und interne Modellschleifen isolieren",
       "type": "M15",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "high",
       "progress_percent": 0,
@@ -1495,13 +1856,24 @@
       "deliverables": [
         "evidence/LEAN-029/reasoning-ablation.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Rekursive Kontexte und Modellschleifen dokumentiert.",
+      "remaining": "NCM, RLM und interne Schleifen jeweils isoliert mit verifizierter Laufzeitkonfiguration messen.",
+      "evidence": [
+        "docs/lean-recursive.md",
+        "docs/lean-dory-results.md"
+      ],
+      "open_dependencies": [
+        "LEAN-026",
+        "LEAN-028"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-030",
       "title": "Kosten und Fehlerursachen zusammenführen",
       "type": "M15",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "medium",
       "progress_percent": 0,
@@ -1526,13 +1898,30 @@
       "deliverables": [
         "evidence/LEAN-030/cost-report.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Historische Pfade mit 204 und 190 Aufrufen und gemeinsamem Anteil rekonstruiert.",
+      "remaining": "Token, Laufzeit und Ursachen je richtiger Freigabe mit definiertem Nenner zusammenführen.",
+      "evidence": [
+        "docs/lean-dory-answers.json",
+        "docs/lean-training-audit.json",
+        "tests/test_lean_loop_dataset.py",
+        "scripts/lean_review_report.py",
+        "tests/test_lean_review_report.py",
+        "docs/lean-review-results.md",
+        "docs/lean-ops.md"
+      ],
+      "open_dependencies": [
+        "LEAN-019",
+        "LEAN-023",
+        "LEAN-028"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-031",
       "title": "Lokalen Blindtest abschließen",
       "type": "M15",
-      "status": "todo",
+      "status": "blocked",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1560,13 +1949,28 @@
       "deliverables": [
         "evidence/LEAN-031/local-decision.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Bekannte zwölf Fragen sind Entwicklungsdaten.",
+      "remaining": "Mindestens 100 neue unabhängige Familien mit vorab fixierten Urteilen bereitstellen.",
+      "evidence": [
+        "docs/lean-evaluation-protocol.json",
+        "docs/lean-workplan.md"
+      ],
+      "open_dependencies": [
+        "LEAN-007",
+        "LEAN-020",
+        "LEAN-027",
+        "LEAN-028",
+        "LEAN-029",
+        "LEAN-030"
+      ],
+      "local_status": "blocked"
     },
     {
       "id": "LEAN-032",
       "title": "Optionalen Lean-Suchvergleich durchführen",
       "type": "M16",
-      "status": "todo",
+      "status": "partial",
       "priority": "P2",
       "risk": "critical",
       "progress_percent": 0,
@@ -1602,13 +2006,36 @@
       "deliverables": [
         "evidence/LEAN-032/lean-provider-trial.json"
       ],
-      "execution_scope": "optional_provider"
+      "execution_scope": "optional_provider",
+      "assessment": "Drei Sucharme für 24 Symbolanfragen einschließlich Fehler- und Duplikatkontrollen getestet.",
+      "remaining": "Belegbereiche und alle geplanten Vergleichsarme über die Symbolsuche hinaus abnehmen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "LEAN-007",
+        "LEAN-008",
+        "LEAN-009",
+        "LEAN-027",
+        "XERJ-014",
+        "XERJ-016",
+        "XERJ-017",
+        "XERJ-018",
+        "XERJ-019",
+        "XERJ-020",
+        "XERJ-034",
+        "XERJ-035",
+        "XERJ-043"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-033",
       "title": "Reader-1 und JEV mit denselben Fällen vergleichen",
       "type": "M16",
-      "status": "todo",
+      "status": "blocked",
       "priority": "P2",
       "risk": "critical",
       "progress_percent": 0,
@@ -1636,13 +2063,27 @@
       "deliverables": [
         "evidence/LEAN-033/reader-lean-trial.json"
       ],
-      "execution_scope": "optional_provider"
+      "execution_scope": "optional_provider",
+      "assessment": "Nur lokaler Dokumentvertrag mit synthetischen Fällen verfügbar.",
+      "remaining": "Reader-1 und JEV mit geprüftem Zugang und erlaubtem Datenfluss bereitstellen.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "LEAN-015",
+        "LEAN-017",
+        "LEAN-018",
+        "XERJ-060",
+        "XERJ-061"
+      ],
+      "local_status": "blocked"
     },
     {
       "id": "LEAN-034",
       "title": "Offline-Regression und Berichte automatisieren",
       "type": "M16",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "medium",
       "progress_percent": 0,
@@ -1669,13 +2110,34 @@
       "deliverables": [
         "evidence/LEAN-034/ci-report.json"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Offline-Tests für Belege, Rollen, Familien und Aufgabenstand vorhanden.",
+      "remaining": "Vollständigen CI-Lauf mit expliziter Ausweisung sämtlicher fehlender Live-Prüfungen liefern.",
+      "evidence": [
+        "docs/lean-training-gates.md",
+        "scripts/lean_loop_dataset.py",
+        "tests/test_lean_loop_dataset.py",
+        "docs/lean-claims.md",
+        "docs/lean-claim-results.json",
+        "tests/test_lean_claims.py",
+        "codecompass_slice/lean_roles.py",
+        "tests/test_lean_roles.py",
+        "docs/lean-workplan.md"
+      ],
+      "open_dependencies": [
+        "LEAN-010",
+        "LEAN-015",
+        "LEAN-016",
+        "LEAN-021",
+        "LEAN-024"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "LEAN-035",
       "title": "Lokale Freigabe und Rückkehr zur Basis",
       "type": "M16",
-      "status": "todo",
+      "status": "blocked",
       "priority": "P1",
       "risk": "high",
       "progress_percent": 0,
@@ -1699,13 +2161,24 @@
       "deliverables": [
         "evidence/LEAN-035/local-release.md"
       ],
-      "execution_scope": "local"
+      "execution_scope": "local",
+      "assessment": "Lokale Basiskonfiguration bleibt bestehen.",
+      "remaining": "Unabhängige Abnahme, Zuständigkeit und Rückfallprobe dokumentieren.",
+      "evidence": [
+        "docs/lean-evaluation-protocol.json",
+        "docs/lean-workplan.md"
+      ],
+      "open_dependencies": [
+        "LEAN-031",
+        "LEAN-034"
+      ],
+      "local_status": "blocked"
     },
     {
       "id": "LEAN-036",
       "title": "Optionale Integrationen getrennt entscheiden",
       "type": "M16",
-      "status": "todo",
+      "status": "blocked",
       "priority": "P2",
       "risk": "high",
       "progress_percent": 0,
@@ -1732,13 +2205,31 @@
       "deliverables": [
         "evidence/LEAN-036/integration-decisions.json"
       ],
-      "execution_scope": "optional_provider"
+      "execution_scope": "optional_provider",
+      "assessment": "Suchpilot und Dokumentvertrag werden separat bewertet.",
+      "remaining": "Vor Freigabe die ausstehenden Anbieter- und Betriebsprüfungen abschließen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py",
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py",
+        "docs/lean-workplan.md"
+      ],
+      "open_dependencies": [
+        "LEAN-032",
+        "LEAN-033",
+        "LEAN-035",
+        "XERJ-048",
+        "XERJ-063"
+      ],
+      "local_status": "blocked"
     },
     {
       "id": "XERJ-001",
       "title": "Ist-Aufnahme: tatsächliche CodeCompass-Retrieval-Pfade",
       "type": "M1",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1760,13 +2251,21 @@
           "LEAN-001",
           "LEAN-003"
         ]
-      }
+      },
+      "assessment": "51 statische Prüfungen am gepinnten Ananta-Stand bestanden.",
+      "remaining": "Reale Laufzeitpfade im Host verfolgen.",
+      "evidence": [
+        "docs/xerj-architecture.json",
+        "docs/xerj-architecture.md"
+      ],
+      "open_dependencies": [],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-002",
       "title": "XERJ-Feature- und API-Matrix anhand gepinnter Version",
       "type": "M1",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "medium",
       "progress_percent": 0,
@@ -1785,13 +2284,24 @@
         "category": "P",
         "action": "Vor dem ersten Vergleich die konkrete Version und ihre lokal verfügbaren Suchmodi mit einer festen Probe prüfen.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Gepinnter lokaler Suchserver im Symbolpilot erprobt.",
+      "remaining": "Alle Fähigkeiten und Betriebsgrenzen der geforderten Version prüfen.",
+      "evidence": [
+        "docs/xerj-architecture.json",
+        "docs/xerj-architecture.md",
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-003",
       "title": "Duplikat-/Reuse-Matrix zu bestehenden Tracks",
       "type": "M1",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "medium",
       "progress_percent": 0,
@@ -1812,13 +2322,23 @@
         "category": "L",
         "action": "Bestehende Belegkarten, Graphzertifikate und Rollenprotokolle weiterverwenden. Pro Information genau einen verantwortlichen Dienst benennen.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Wiederverwendung und Lücken in acht verwandten Tracks zugeordnet. Pilot bleibt separat.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: XERJ-001.",
+      "evidence": [
+        "docs/xerj-architecture.json",
+        "docs/xerj-architecture.md"
+      ],
+      "open_dependencies": [
+        "XERJ-001"
+      ],
+      "local_status": "done"
     },
     {
       "id": "XERJ-004",
       "title": "Hypothesen, Vergleichsgruppen und Abbruchkriterien vorregistrieren",
       "type": "M1",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "medium",
       "progress_percent": 0,
@@ -1843,13 +2363,26 @@
         "related_tasks": [
           "LEAN-004"
         ]
-      }
+      },
+      "assessment": "Vergleichsarme und Grenzen beschrieben.",
+      "remaining": "XERJ-spezifische Schwellen und Abbruchregeln vor dem Vollversuch fixieren.",
+      "evidence": [
+        "docs/lean-evaluation-protocol.json",
+        "docs/xerj-architecture.json",
+        "docs/xerj-architecture.md"
+      ],
+      "open_dependencies": [
+        "XERJ-001",
+        "XERJ-002",
+        "XERJ-003"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-005",
       "title": "Rechte, Lizenzen und externe Datenflusskarte",
       "type": "M1",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -1870,13 +2403,26 @@
         "category": "P",
         "action": "Rechte an Engine, Lean-Quellen und Trainingsausgaben getrennt dokumentieren. Ungeklärte Bestände vom Export ausschließen.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Datenfluss des lokalen Symbolpiloten eingegrenzt.",
+      "remaining": "Rechte und Lizenzen für alle Quellen, Modelle und Ausgaben prüfen.",
+      "evidence": [
+        "docs/xerj-architecture.json",
+        "docs/xerj-architecture.md",
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-002"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-006",
       "title": "Architektur-ADR: Additive Provider-Integration statt neuer Retrieval-Stack",
       "type": "M1",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1900,13 +2446,29 @@
         "category": "P",
         "action": "Zusatzkanal gegen unverändertes CodeCompass vergleichen. Der Standardlauf muss ohne Zusatzprozess funktionieren.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Additiver Ansatz im Pilot umgesetzt.",
+      "remaining": "Host-ADR einschließlich Betriebsfolgen abnehmen.",
+      "evidence": [
+        "docs/xerj-architecture.json",
+        "docs/xerj-architecture.md",
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-001",
+        "XERJ-002",
+        "XERJ-003",
+        "XERJ-005"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-007",
       "title": "Versionierter XERJ-Provider-Vertrag und Capability Discovery",
       "type": "M2",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -1927,13 +2489,24 @@
         "category": "P",
         "action": "Suchanfrage an Projekt, Revision, erlaubte Quellen und Budget binden. Bei unbekannter Fähigkeit keinen Treffer vortäuschen.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Lokaler Suchvertrag implementiert.",
+      "remaining": "Versionierte Erkennung aller Anbieterfähigkeiten ergänzen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-006"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-008",
       "title": "Externe Referenzinhalte strikt vom Workspace trennen",
       "type": "M2",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -1957,13 +2530,25 @@
         "related_tasks": [
           "LEAN-026"
         ]
-      }
+      },
+      "assessment": "Bereichsprüfung auf den lokalen Symbolindex begrenzt.",
+      "remaining": "Fremdkorpora und Workspace im Host nachweislich isolieren.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-005",
+        "XERJ-007"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-009",
       "title": "Network- und Egress-Policy einschließlich JEV/Reranking",
       "type": "M2",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -1987,13 +2572,25 @@
         "related_tasks": [
           "LEAN-006"
         ]
-      }
+      },
+      "assessment": "Client auf lokale Verbindung beschränkt.",
+      "remaining": "Netzwerkgrenzen einschließlich Reranking und JEV im Betrieb testen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-005",
+        "XERJ-007"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-010",
       "title": "Authentifizierung, Least Privilege und Isolation des XERJ-Nodes",
       "type": "M2",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -2017,13 +2614,25 @@
         "related_tasks": [
           "LEAN-026"
         ]
-      }
+      },
+      "assessment": "Schreib- und Fremdindexzugriff abgewiesen, unerwartete Rechteanzeige dokumentiert.",
+      "remaining": "Abweichende Rechteanzeige klären und Prozessisolation belegen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-007",
+        "XERJ-009"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-011",
       "title": "Secrets-, PII- und Path-Leakage-Schutz vor Ingest und Ausgabe",
       "type": "M2",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -2048,13 +2657,25 @@
           "LEAN-006",
           "LEAN-024"
         ]
-      }
+      },
+      "assessment": "Nur reduzierte Symbolmetadaten im lokalen Pilot.",
+      "remaining": "Lecktests über Ingest, Ausgabe und Protokolle vervollständigen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-008",
+        "XERJ-009"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-012",
       "title": "Untrusted Content und Prompt-Injection-Grenzen",
       "type": "M2",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -2077,13 +2698,26 @@
         "related_tasks": [
           "LEAN-006"
         ]
-      }
+      },
+      "assessment": "Externe Treffer liefern IDs, Dokumentprogramme nutzen begrenzte Operationen.",
+      "remaining": "Injektionstests bis zum Agenten und seinen Werkzeugen durchführen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py",
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "XERJ-008"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-013",
       "title": "Trust-/Integrity-Bindings und sichere Revisionsverweise",
       "type": "M2",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -2107,13 +2741,25 @@
         "related_tasks": [
           "LEAN-009"
         ]
-      }
+      },
+      "assessment": "Revisions- und Digest-Prüfungen für Symbole vorhanden.",
+      "remaining": "Signatur, Manifest, Alias und Pfad für alle Quelltypen prüfen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-008",
+        "XERJ-011"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-014",
       "title": "Minimaler XERJ-Client-Adapter für read-only Suchoperationen",
       "type": "M3",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -2138,13 +2784,26 @@
         "related_tasks": [
           "LEAN-032"
         ]
-      }
+      },
+      "assessment": "Lokaler Suchclient gegen echten Server geprüft.",
+      "remaining": "Vollständigen Hostvertrag samt Fehlerfällen nachweisen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-007",
+        "XERJ-009",
+        "XERJ-010"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-015",
       "title": "XERJ-Mapping und Code-/Doc-Indexierung",
       "type": "M3",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "high",
       "progress_percent": 0,
@@ -2169,13 +2828,25 @@
           "LEAN-007",
           "LEAN-008"
         ]
-      }
+      },
+      "assessment": "10.246 Lean-Symbole lokal indexiert.",
+      "remaining": "Dokumente, Beweiskörper und weitere Sprachen ergänzen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-013",
+        "XERJ-014"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-016",
       "title": "Inkrementelles Ingest, Löschung und Invalidierung",
       "type": "M3",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -2199,13 +2870,25 @@
         "related_tasks": [
           "LEAN-009"
         ]
-      }
+      },
+      "assessment": "Veraltete Treffer verworfen.",
+      "remaining": "Inkrementelle Updates und Löschungen einschließlich Recovery erproben.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-013",
+        "XERJ-015"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-017",
       "title": "Retrieval-Fusion ohne Doppelzählung",
       "type": "M3",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -2230,13 +2913,26 @@
         "related_tasks": [
           "LEAN-032"
         ]
-      }
+      },
+      "assessment": "Wiederholte Treffer werden dedupliziert.",
+      "remaining": "Vektor-, Hybrid- und SIRA-Ablationen nachholen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-006",
+        "XERJ-014",
+        "XERJ-015"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-018",
       "title": "GraphRAG, Symbole und SIRA bleiben maßgeblich",
       "type": "M3",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "high",
       "progress_percent": 0,
@@ -2261,13 +2957,26 @@
           "LEAN-013",
           "LEAN-014"
         ]
-      }
+      },
+      "assessment": "Originale lokale Symbole bleiben maßgeblich.",
+      "remaining": "GraphRAG und SIRA im Host prüfen.",
+      "evidence": [
+        "docs/xerj-architecture.json",
+        "docs/xerj-architecture.md",
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-017"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-019",
       "title": "Resilience, Circuit Breaker und kontrollierter Fallback",
       "type": "M3",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -2291,13 +3000,25 @@
         "related_tasks": [
           "LEAN-019"
         ]
-      }
+      },
+      "assessment": "Kontrollierter Rückfall bei ungültigen oder fehlenden Treffern getestet.",
+      "remaining": "Circuit Breaker und Wiederanlauf unter Last prüfen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-014",
+        "XERJ-017"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-020",
       "title": "Lokaler Rust-Sidecar: Packaging, Ressourcen und Supply Chain",
       "type": "M3",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "high",
       "progress_percent": 0,
@@ -2319,7 +3040,19 @@
         "category": "P",
         "action": "Nur für einen echten Pilotbetrieb notwendig. Version, Herkunft, Speicherlimit und Start ohne Netzwerk dokumentieren.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Lokaler Linux-Server erprobt.",
+      "remaining": "Plattformpakete, Ressourcenlimits und Softwarestückliste prüfen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-010",
+        "XERJ-014"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-021",
@@ -2348,7 +3081,16 @@
         "category": "S",
         "action": "Der lokale Lean-Test braucht keinen Hub. Später tatsächlich verfügbare Paketfunktionen einzeln nachweisen.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Corpus-Hub-Fähigkeiten und Reifegrade erfassen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-002",
+        "XERJ-005",
+        "XERJ-013"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-022",
@@ -2377,7 +3119,16 @@
         "category": "S",
         "action": "Für externe Lean- oder Mathlib-Beispiele eine widerrufbare Liste zugelassener Versionen führen.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Quellenregister und Positivliste erstellen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-008",
+        "XERJ-013",
+        "XERJ-021"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-023",
@@ -2407,7 +3158,17 @@
         "category": "S",
         "action": "Vor dem ersten Paketimport Herkunft, Größenlimits und Integrität prüfen. Bei unklarer Herkunft abbrechen.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Korpuspakete vor Import authentifizieren und sicher entpacken.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-011",
+        "XERJ-013",
+        "XERJ-021",
+        "XERJ-022"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-024",
@@ -2436,7 +3197,16 @@
         "category": "S",
         "action": "Vergleichbare Beweismuster als Lernhilfe erproben. Zielbeweis und Referenzlösung aus dem Suchbestand des Tests fernhalten, soweit sie die Testantwort vorwegnehmen.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Referenzsuche für Implementierungsaufgaben aufbauen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-017",
+        "XERJ-022",
+        "XERJ-023"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-025",
@@ -2465,7 +3235,14 @@
         "related_tasks": [
           "LEAN-015"
         ]
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Übertragbarkeit und Gegenbeispiele annotieren.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-024"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-026",
@@ -2494,7 +3271,16 @@
         "category": "S",
         "action": "Nur bei Übernahme von Code relevant. Herkunft und Freigabe je übernommener Stelle dokumentieren.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Lizenz- und Attributionsprüfung in den Patchprozess integrieren.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-005",
+        "XERJ-024",
+        "XERJ-025"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-027",
@@ -2523,7 +3309,16 @@
         "category": "S",
         "action": "Widerruf eines externen Beispiels bis in Cache und abgeleitete Datensätze verfolgen. Keine Vermischung privater und öffentlicher Quellen.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Aktualisierung und Widerruf getrennter Korpora umsetzen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-016",
+        "XERJ-022",
+        "XERJ-023"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-028",
@@ -2553,13 +3348,23 @@
         "category": "P",
         "action": "Referenzsuche als explizite Option im Plan führen. Eine Modellanfrage allein darf keine neue Quelle freischalten.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Quelltypwahl im Host-Planner ohne zusätzliche Rechte ergänzen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-007",
+        "XERJ-008",
+        "XERJ-017",
+        "XERJ-024"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-029",
       "title": "Agent Context Packaging: Evidenz statt Anweisung",
       "type": "M5",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -2589,7 +3394,21 @@
           "LEAN-014",
           "LEAN-027"
         ]
-      }
+      },
+      "assessment": "Originalsymbole lokal aus IDs aufgelöst.",
+      "remaining": "Agentenkontext im Host gegen nicht vertrauenswürdige Anweisungen absichern.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-012",
+        "XERJ-013",
+        "XERJ-024",
+        "XERJ-028"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-030",
@@ -2618,7 +3437,16 @@
         "category": "S",
         "action": "Erst nach einem lokalen Nachweis über bestehende MCP- und n8n-Wege integrieren. Gleiche Suchrechte über alle Zugänge testen.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Werkzeug- und MCP-Schnittstellen im Host anbinden.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-014",
+        "XERJ-028",
+        "XERJ-029"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-031",
@@ -2647,7 +3475,16 @@
         "category": "S",
         "action": "Lean als eigenen Versuch führen. Keine Übertragung der Ergebnisse auf ATS, Sicherheitsaufgaben oder Selbstentwicklung ohne eigene Tests.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Getrennte Piloten für alle drei Arbeitsabläufe durchführen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-024",
+        "XERJ-029",
+        "XERJ-030"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-032",
@@ -2681,13 +3518,21 @@
           "LEAN-023",
           "LEAN-030"
         ]
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Aufwand an die vorhandene Effizienzmessung anbinden.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-024",
+        "XERJ-029"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-033",
       "title": "Gold-Dataset aus realistischen Repositories und Query-Klassen",
       "type": "M6",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -2715,13 +3560,27 @@
           "LEAN-005",
           "LEAN-022"
         ]
-      }
+      },
+      "assessment": "Zwölf Fragen je mit und ohne Symbolnamen geprüft.",
+      "remaining": "Weitere Repositories und unabhängige Anfrageklassen annotieren.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-001",
+        "XERJ-004",
+        "XERJ-015",
+        "XERJ-021"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-034",
       "title": "Fairer Retrieval-A/B-Versuchsaufbau",
       "type": "M6",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -2747,13 +3606,26 @@
           "LEAN-007",
           "LEAN-032"
         ]
-      }
+      },
+      "assessment": "Identische Anfragen in drei lokalen Sucharmen geprüft.",
+      "remaining": "Vollständigen Versuchsplan mit gleichen Ressourcen und mehreren Korpora ausführen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-004",
+        "XERJ-017",
+        "XERJ-033"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-035",
       "title": "Ranking-Qualitätsgate mit geschützten Query-Klassen",
       "type": "M6",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -2780,7 +3652,19 @@
           "LEAN-031",
           "LEAN-032"
         ]
-      }
+      },
+      "assessment": "Trefferquote unter den ersten fünf für zwei Anfrageklassen erhoben.",
+      "remaining": "Schutzschwellen je Klasse festlegen und statistisch prüfen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-033",
+        "XERJ-034"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-036",
@@ -2817,7 +3701,17 @@
           "LEAN-028",
           "LEAN-031"
         ]
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Endgültige Codeänderungen mit Tests und Review vergleichen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-024",
+        "XERJ-031",
+        "XERJ-033",
+        "XERJ-034"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-037",
@@ -2849,7 +3743,16 @@
           "LEAN-029",
           "LEAN-030"
         ]
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Index- und Ressourcenmessungen unter reproduzierbarer Last durchführen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-016",
+        "XERJ-020",
+        "XERJ-034"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-038",
@@ -2882,13 +3785,22 @@
           "LEAN-029",
           "LEAN-030"
         ]
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Gesamtaufwand einschließlich Energie und Modellkosten messen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-032",
+        "XERJ-036",
+        "XERJ-037"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-039",
       "title": "Ablationen und Generalisierungs-/Leakage-Kontrollen",
       "type": "M6",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "high",
       "progress_percent": 0,
@@ -2922,13 +3834,26 @@
           "LEAN-029",
           "LEAN-031"
         ]
-      }
+      },
+      "assessment": "Symbolnamen kontrolliert entfernt.",
+      "remaining": "Weitere Ablationen und unabhängige Repository-Splits untersuchen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-035",
+        "XERJ-036",
+        "XERJ-038"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-040",
       "title": "Automatisierter reproduzierbarer Eval-/CI-Gate",
       "type": "M6",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -2954,7 +3879,21 @@
         "related_tasks": [
           "LEAN-034"
         ]
-      }
+      },
+      "assessment": "Offline-Regression und lokales Versuchsskript vorhanden.",
+      "remaining": "Reproduzierbare CI-Abnahme aller Anbieterarme einrichten.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-034",
+        "XERJ-035",
+        "XERJ-036",
+        "XERJ-037"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-041",
@@ -2992,7 +3931,16 @@
           "LEAN-030",
           "LEAN-034"
         ]
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Einheitliche Korrelation der Host- und Provider-Spuren einrichten.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-014",
+        "XERJ-019",
+        "XERJ-032"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-042",
@@ -3021,13 +3969,22 @@
         "category": "P",
         "action": "Wiederaufbau eines beschädigten Index prüfen. Der Datenordner gehört außerhalb des eingelesenen Quellbaums.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Wiederherstellung und Indexwechsel betrieblich testen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-016",
+        "XERJ-019",
+        "XERJ-020"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-043",
       "title": "Sicherheitsaudit von Integrationsfläche und Upstream-Version",
       "type": "M7",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -3055,7 +4012,23 @@
         "related_tasks": [
           "LEAN-032"
         ]
-      }
+      },
+      "assessment": "Negative Rechte- und Revisionstests vorhanden.",
+      "remaining": "Unabhängiges Audit einschließlich Lieferkette durchführen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-010",
+        "XERJ-011",
+        "XERJ-012",
+        "XERJ-020",
+        "XERJ-023",
+        "XERJ-029"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-044",
@@ -3088,7 +4061,16 @@
           "LEAN-034",
           "LEAN-035"
         ]
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Betriebsanzeigen und Nutzerhinweise im Host umsetzen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-028",
+        "XERJ-029",
+        "XERJ-041"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-045",
@@ -3118,13 +4100,23 @@
         "category": "S",
         "action": "Vor breiter Nutzung Herkunft, Aufbewahrung, Weitergabe und Verantwortlichkeit dokumentieren.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Lizenz-, Datenschutz- und Community-Dokumentation vervollständigen.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-005",
+        "XERJ-022",
+        "XERJ-026",
+        "XERJ-043"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-046",
       "title": "Featureflags und stufenweiser Pilot",
       "type": "M8",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -3150,13 +4142,27 @@
         "related_tasks": [
           "LEAN-035"
         ]
-      }
+      },
+      "assessment": "Lokale Modi mit deaktiviertem Standard verfügbar.",
+      "remaining": "Stufenweise Freigabe im Host erproben.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-019",
+        "XERJ-035",
+        "XERJ-040",
+        "XERJ-043"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-047",
       "title": "Shadow-Mode und Canary-Telemetrie",
       "type": "M8",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "high",
       "progress_percent": 0,
@@ -3178,13 +4184,25 @@
         "category": "P",
         "action": "Parallelmessung nur auf freigegebenen Daten. Unerwartete Übertragung oder Überlastung beendet den Versuch.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Paralleler Vergleich lokal möglich.",
+      "remaining": "Canary-Telemetrie und automatische Rücknahme im Host prüfen.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-041",
+        "XERJ-046"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-048",
       "title": "Aktivierungsentscheid aufgrund gemeinsamer Scorecard",
       "type": "M8",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -3215,7 +4233,24 @@
           "LEAN-035",
           "LEAN-036"
         ]
-      }
+      },
+      "assessment": "Kein Vorteil bei der lokalen Symbolsuche beobachtet.",
+      "remaining": "Gesamte Entscheidungsmatrix einschließlich Betrieb und Sicherheit auswerten.",
+      "evidence": [
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-004",
+        "XERJ-035",
+        "XERJ-036",
+        "XERJ-037",
+        "XERJ-038",
+        "XERJ-043",
+        "XERJ-047"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-049",
@@ -3244,13 +4279,22 @@
         "category": "P",
         "action": "Vertragstests für Versionswechsel. Ohne Provider müssen alte Aufrufe unverändert funktionieren.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Kompatibilitäts- und Upgrade-Proben einrichten.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-020",
+        "XERJ-040",
+        "XERJ-048"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-050",
       "title": "Release-Artefakte, ADR und Wartungsentscheidung",
       "type": "M8",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "medium",
       "progress_percent": 0,
@@ -3277,13 +4321,29 @@
           "LEAN-035",
           "LEAN-036"
         ]
-      }
+      },
+      "assessment": "Pilot und Architekturgrenzen dokumentiert.",
+      "remaining": "Release-Artefakte und Wartungszuständigkeit festlegen.",
+      "evidence": [
+        "docs/xerj-architecture.json",
+        "docs/xerj-architecture.md",
+        "docs/xerj-lean.md",
+        "docs/xerj-lean-results.json",
+        "tests/test_xerj.py"
+      ],
+      "open_dependencies": [
+        "XERJ-042",
+        "XERJ-045",
+        "XERJ-048",
+        "XERJ-049"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-051",
       "title": "Optionaler öffentlicher XERJ-Corpus-Beitrag als getrennte Aktion",
       "type": "M8",
-      "status": "todo",
+      "status": "blocked",
       "priority": "P2",
       "risk": "medium",
       "progress_percent": 0,
@@ -3307,7 +4367,19 @@
         "category": "S",
         "action": "Kein öffentlicher Beitrag im Lean-Pilot. Separate Entscheidung für jede Veröffentlichung.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Keine externe Korpusveröffentlichung erfolgt.",
+      "remaining": "Separate Rechteprüfung und ausdrückliche Freigabe für diesen Beitrag einholen.",
+      "evidence": [
+        "docs/lean-workplan.md"
+      ],
+      "open_dependencies": [
+        "XERJ-023",
+        "XERJ-026",
+        "XERJ-045",
+        "XERJ-048"
+      ],
+      "local_status": "blocked"
     },
     {
       "id": "XERJ-052",
@@ -3335,13 +4407,21 @@
         "category": "S",
         "action": "Bei Änderungen der Quelle oder Engine neu messen. Ein Versionshinweis darf keine automatische Aktivierung auslösen.",
         "related_tasks": []
-      }
+      },
+      "assessment": "Kein eigener Abnahmenachweis vorhanden.",
+      "remaining": "Regelmäßige Neubewertung mit Versionsbeobachtung einrichten.",
+      "evidence": [],
+      "open_dependencies": [
+        "XERJ-048",
+        "XERJ-049"
+      ],
+      "local_status": "todo"
     },
     {
       "id": "XERJ-053",
       "title": "Reader-1 Capability- und Vertragsprüfung",
       "type": "M9",
-      "status": "todo",
+      "status": "blocked",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -3361,13 +4441,21 @@
         "related_tasks": [
           "LEAN-033"
         ]
-      }
+      },
+      "assessment": "Nativer Reader-1-Vertrag unbestätigt.",
+      "remaining": "Prüfbaren Anbieterzugang und Originalschema beschaffen.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [],
+      "local_status": "blocked"
     },
     {
       "id": "XERJ-054",
       "title": "Typed Answer / Program / Evidence Contract",
       "type": "M9",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -3393,13 +4481,23 @@
           "LEAN-016",
           "LEAN-033"
         ]
-      }
+      },
+      "assessment": "Lokales typisiertes Format mit festen Testfällen implementiert.",
+      "remaining": "Alle angeforderten Typen gegen den nativen Vertrag prüfen.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "XERJ-053"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-055",
       "title": "Symbolische Engine: sichere Ausführung",
       "type": "M9",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -3421,13 +4519,23 @@
         "related_tasks": [
           "LEAN-012"
         ]
-      }
+      },
+      "assessment": "Begrenzte Grammatik mit festen Byte- und Operationslimits getestet.",
+      "remaining": "Isolierung und Ressourcenlimits der nativen Ausführung prüfen.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "XERJ-054"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-056",
       "title": "Provenance und Span-Verifikation",
       "type": "M9",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -3453,13 +4561,23 @@
           "LEAN-011",
           "LEAN-013"
         ]
-      }
+      },
+      "assessment": "Lokaler Vertrag prüft jeden Operanden gegen exakte Bytebereiche und Dokumentrevision.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: XERJ-054.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "XERJ-054"
+      ],
+      "local_status": "done"
     },
     {
       "id": "XERJ-057",
       "title": "Semantik und falsche Programme adversarial testen",
       "type": "M9",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -3483,13 +4601,24 @@
           "LEAN-012",
           "LEAN-015"
         ]
-      }
+      },
+      "assessment": "Lokale Tests verwerfen rechnerisch richtige Programme mit falscher Operation oder falschem Beleg.",
+      "remaining": "Lokale Kriterien erfüllt. Zuerst Voraussetzungen abschließen und Ergebnis erneut prüfen: XERJ-055, XERJ-056.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "XERJ-055",
+        "XERJ-056"
+      ],
+      "local_status": "done"
     },
     {
       "id": "XERJ-058",
       "title": "Abstention und Confidence-Kalibrierung",
       "type": "M9",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -3517,13 +4646,23 @@
           "LEAN-022",
           "LEAN-023"
         ]
-      }
+      },
+      "assessment": "Sechs Enthaltungsfälle im lokalen Testkorpus.",
+      "remaining": "Konfidenz auf unabhängigen Anbieterantworten kalibrieren.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "XERJ-056"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-059",
       "title": "JEV/Decision-Runner Adapter (read-only)",
       "type": "M9",
-      "status": "todo",
+      "status": "blocked",
       "priority": "P1",
       "risk": "high",
       "progress_percent": 0,
@@ -3546,13 +4685,24 @@
         "related_tasks": [
           "LEAN-033"
         ]
-      }
+      },
+      "assessment": "Lokales Vergleichsformat ohne bestätigte JEV-Anbindung.",
+      "remaining": "Kompatiblen JEV-Vertrag und Testzugang verifizieren.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "XERJ-054",
+        "XERJ-055"
+      ],
+      "local_status": "blocked"
     },
     {
       "id": "XERJ-060",
       "title": "Vergleichsbenchmark Reader-1 vs JEV/LLM",
       "type": "M9",
-      "status": "todo",
+      "status": "blocked",
       "priority": "P0",
       "risk": "high",
       "progress_percent": 0,
@@ -3578,13 +4728,25 @@
           "LEAN-028",
           "LEAN-033"
         ]
-      }
+      },
+      "assessment": "Kein echter Vergleich mit Reader-1 möglich.",
+      "remaining": "Beide Systeme unter identischen freigegebenen Bedingungen messen.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "XERJ-057",
+        "XERJ-058",
+        "XERJ-059"
+      ],
+      "local_status": "blocked"
     },
     {
       "id": "XERJ-061",
       "title": "Prompt-Injection und Datenabfluss",
       "type": "M9",
-      "status": "todo",
+      "status": "partial",
       "priority": "P0",
       "risk": "critical",
       "progress_percent": 0,
@@ -3608,13 +4770,24 @@
           "LEAN-006",
           "LEAN-033"
         ]
-      }
+      },
+      "assessment": "Lokale Grammatik und manipulierte Eingaben getestet.",
+      "remaining": "Ausgehende Datenflüsse im integrierten System prüfen.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "XERJ-055",
+        "XERJ-056"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-062",
       "title": "Dokument- und Log-Testkorpus",
       "type": "M9",
-      "status": "todo",
+      "status": "partial",
       "priority": "P1",
       "risk": "medium",
       "progress_percent": 0,
@@ -3636,13 +4809,23 @@
         "related_tasks": [
           "LEAN-005"
         ]
-      }
+      },
+      "assessment": "15 synthetische Dokumentfälle und 500 deterministische Mutationen vorhanden.",
+      "remaining": "Geforderte Dokument- und Logklassen vollständig abdecken und Rechte dokumentieren.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "XERJ-053"
+      ],
+      "local_status": "partial"
     },
     {
       "id": "XERJ-063",
       "title": "Go/No-Go, Rollback und Feedback an Ivan",
       "type": "M9",
-      "status": "todo",
+      "status": "blocked",
       "priority": "P1",
       "risk": "medium",
       "progress_percent": 0,
@@ -3666,13 +4849,26 @@
         "related_tasks": [
           "LEAN-036"
         ]
-      }
+      },
+      "assessment": "Keine Anbieterfreigabe oder externe Rückmeldung erfolgt.",
+      "remaining": "Vergleich, Rückfallprobe und gesonderte Zustimmung vor externer Kommunikation einholen.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py",
+        "docs/lean-workplan.md"
+      ],
+      "open_dependencies": [
+        "XERJ-060",
+        "XERJ-061",
+        "XERJ-062"
+      ],
+      "local_status": "blocked"
     },
     {
       "id": "XERJ-064",
       "title": "Upstream-Versionierung und Regression",
       "type": "M9",
-      "status": "todo",
+      "status": "blocked",
       "priority": "P2",
       "risk": "medium",
       "progress_percent": 0,
@@ -3694,19 +4890,29 @@
         "related_tasks": [
           "LEAN-036"
         ]
-      }
+      },
+      "assessment": "Nativer Anbieterstand fehlt.",
+      "remaining": "Version binden und Regression bei Änderungen erproben.",
+      "evidence": [
+        "docs/xerj-reader.md",
+        "tests/test_xerj_reader.py"
+      ],
+      "open_dependencies": [
+        "XERJ-063"
+      ],
+      "local_status": "blocked"
     }
   ],
   "tasks_status_summary": {
     "total": 100,
     "by_status": {
-      "todo": 100,
+      "todo": 20,
       "in_progress": 0,
-      "partial": 0,
-      "blocked": 0,
-      "done": 0
+      "partial": 67,
+      "blocked": 10,
+      "done": 3
     },
-    "progress_percent_done": 0,
+    "progress_percent_done": 3,
     "by_priority": {
       "P0": 63,
       "P1": 29,
@@ -3721,14 +4927,14 @@
     },
     "critical_path": {
       "total": 67,
-      "done": 0,
-      "remaining": 67
+      "done": 3,
+      "remaining": 64
     },
     "milestones": {
       "total": 16,
-      "todo": 16,
+      "todo": 1,
       "in_progress": 0,
-      "partial": 0,
+      "partial": 15,
       "blocked": 0,
       "done": 0
     }
@@ -3739,13 +4945,13 @@
       "M1": {
         "total": 6,
         "done": 0,
-        "partial": 0,
+        "partial": 6,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 6,
+          "todo": 0,
           "in_progress": 0,
-          "partial": 0,
+          "partial": 6,
           "blocked": 0,
           "done": 0
         }
@@ -3753,13 +4959,13 @@
       "M2": {
         "total": 7,
         "done": 0,
-        "partial": 0,
+        "partial": 7,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 7,
+          "todo": 0,
           "in_progress": 0,
-          "partial": 0,
+          "partial": 7,
           "blocked": 0,
           "done": 0
         }
@@ -3767,13 +4973,13 @@
       "M3": {
         "total": 7,
         "done": 0,
-        "partial": 0,
+        "partial": 7,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 7,
+          "todo": 0,
           "in_progress": 0,
-          "partial": 0,
+          "partial": 7,
           "blocked": 0,
           "done": 0
         }
@@ -3783,7 +4989,7 @@
         "done": 0,
         "partial": 0,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 0.0,
         "by_status": {
           "todo": 7,
           "in_progress": 0,
@@ -3795,13 +5001,13 @@
       "M5": {
         "total": 5,
         "done": 0,
-        "partial": 0,
+        "partial": 1,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 5,
+          "todo": 4,
           "in_progress": 0,
-          "partial": 0,
+          "partial": 1,
           "blocked": 0,
           "done": 0
         }
@@ -3809,13 +5015,13 @@
       "M6": {
         "total": 8,
         "done": 0,
-        "partial": 0,
+        "partial": 5,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 8,
+          "todo": 3,
           "in_progress": 0,
-          "partial": 0,
+          "partial": 5,
           "blocked": 0,
           "done": 0
         }
@@ -3823,13 +5029,13 @@
       "M7": {
         "total": 5,
         "done": 0,
-        "partial": 0,
+        "partial": 1,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 5,
+          "todo": 4,
           "in_progress": 0,
-          "partial": 0,
+          "partial": 1,
           "blocked": 0,
           "done": 0
         }
@@ -3837,55 +5043,55 @@
       "M8": {
         "total": 7,
         "done": 0,
-        "partial": 0,
-        "blocked": 0,
-        "progress_percent": 0,
+        "partial": 4,
+        "blocked": 1,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 7,
+          "todo": 2,
           "in_progress": 0,
-          "partial": 0,
-          "blocked": 0,
+          "partial": 4,
+          "blocked": 1,
           "done": 0
         }
       },
       "M9": {
         "total": 12,
         "done": 0,
-        "partial": 0,
-        "blocked": 0,
-        "progress_percent": 0,
+        "partial": 7,
+        "blocked": 5,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 12,
+          "todo": 0,
           "in_progress": 0,
-          "partial": 0,
-          "blocked": 0,
+          "partial": 7,
+          "blocked": 5,
           "done": 0
         }
       },
       "M10": {
         "total": 6,
-        "done": 0,
-        "partial": 0,
+        "done": 3,
+        "partial": 3,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 50.0,
         "by_status": {
-          "todo": 6,
+          "todo": 0,
           "in_progress": 0,
-          "partial": 0,
+          "partial": 3,
           "blocked": 0,
-          "done": 0
+          "done": 3
         }
       },
       "M11": {
         "total": 4,
         "done": 0,
-        "partial": 0,
+        "partial": 4,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 4,
+          "todo": 0,
           "in_progress": 0,
-          "partial": 0,
+          "partial": 4,
           "blocked": 0,
           "done": 0
         }
@@ -3893,13 +5099,13 @@
       "M12": {
         "total": 5,
         "done": 0,
-        "partial": 0,
+        "partial": 5,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 5,
+          "todo": 0,
           "in_progress": 0,
-          "partial": 0,
+          "partial": 5,
           "blocked": 0,
           "done": 0
         }
@@ -3907,13 +5113,13 @@
       "M13": {
         "total": 5,
         "done": 0,
-        "partial": 0,
+        "partial": 5,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 5,
+          "todo": 0,
           "in_progress": 0,
-          "partial": 0,
+          "partial": 5,
           "blocked": 0,
           "done": 0
         }
@@ -3921,13 +5127,13 @@
       "M14": {
         "total": 6,
         "done": 0,
-        "partial": 0,
+        "partial": 6,
         "blocked": 0,
-        "progress_percent": 0,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 6,
+          "todo": 0,
           "in_progress": 0,
-          "partial": 0,
+          "partial": 6,
           "blocked": 0,
           "done": 0
         }
@@ -3935,43 +5141,44 @@
       "M15": {
         "total": 5,
         "done": 0,
-        "partial": 0,
-        "blocked": 0,
-        "progress_percent": 0,
+        "partial": 4,
+        "blocked": 1,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 5,
+          "todo": 0,
           "in_progress": 0,
-          "partial": 0,
-          "blocked": 0,
+          "partial": 4,
+          "blocked": 1,
           "done": 0
         }
       },
       "M16": {
         "total": 5,
         "done": 0,
-        "partial": 0,
-        "blocked": 0,
-        "progress_percent": 0,
+        "partial": 2,
+        "blocked": 3,
+        "progress_percent": 0.0,
         "by_status": {
-          "todo": 5,
+          "todo": 0,
           "in_progress": 0,
-          "partial": 0,
-          "blocked": 0,
+          "partial": 2,
+          "blocked": 3,
           "done": 0
         }
       }
     }
   },
   "progress_summary": {
-    "state": "todo",
-    "todo_remaining": 100,
+    "state": "in_progress",
+    "todo_remaining": 20,
     "in_progress": 0,
-    "partial": 0,
-    "blocked": 0,
-    "done": 0
+    "partial": 67,
+    "blocked": 10,
+    "done": 3
   },
   "summary_notes": [
-    "64 ursprüngliche XERJ-Aufgaben und 36 neue Lean-Aufgaben. Die Ausgangswerte sind frühere Beobachtungen. Die geplanten Abnahmen stehen aus."
+    "Nur done mit vollständigen Voraussetzungen zählt zum Fortschritt. local_status beschreibt den isolierten Stand. Keine Produktionsfreigabe. Siehe docs/lean-workplan.md.",
+    "deliverables bleiben Planziele. evidence verweist auf reale lokale Nachweise oder dokumentierte Grenzen. open_dependencies enthält direkte offene Vorgänger."
   ],
   "definition_of_done": [
     "Lokale Freigabe anhand neuer Beweisfamilien begründet oder nachvollziehbar abgelehnt.",
@@ -3986,5 +5193,25 @@
     "Independent proof of higher utility for defined workload (or documented negative decision)",
     "Supply chain/licensing/privacy/attribution verified and rollback tested",
     "Final scorecard, runbook, ADR and maintained owner recorded"
+  ],
+  "protocol_sha256": "8fa02ab4bb5e33c63874f75bbbe7ed56d358554e3b85ca177d2deca410ca136c",
+  "local_criteria_met": [
+    "LEAN-001",
+    "LEAN-002",
+    "LEAN-003",
+    "LEAN-007",
+    "LEAN-008",
+    "LEAN-009",
+    "LEAN-010",
+    "LEAN-016",
+    "LEAN-017",
+    "LEAN-020",
+    "LEAN-021",
+    "LEAN-022",
+    "LEAN-023",
+    "LEAN-024",
+    "XERJ-003",
+    "XERJ-056",
+    "XERJ-057"
   ]
 }

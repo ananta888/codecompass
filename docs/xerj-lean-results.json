@@ -1,0 +1,319 @@
+{
+  "schema": "codecompass.xerj_trial.v1",
+  "index": "cc-lean-848513ded2ab9b1cd650f23ee43deb5365227a862f8ac6c5d59a061c0d09ae13",
+  "symbols": 10246,
+  "scope": [
+    "lsernau/grh-lean",
+    "72fead102f663d5c7a407964a13dc0cf9d977207",
+    "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c"
+  ],
+  "mode": "pilot",
+  "rows": [
+    {
+      "case": 1,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 101.726,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 1,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 2.066,
+      "local": null,
+      "provider": null,
+      "selected": null
+    },
+    {
+      "case": 2,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 4.248,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 2,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 3.62,
+      "local": null,
+      "provider": null,
+      "selected": null
+    },
+    {
+      "case": 3,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 6.157,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 3,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 4.9,
+      "local": null,
+      "provider": null,
+      "selected": null
+    },
+    {
+      "case": 4,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 10.306,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 4,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 7.735,
+      "local": null,
+      "provider": null,
+      "selected": null
+    },
+    {
+      "case": 5,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 7.992,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 5,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 8.089,
+      "local": null,
+      "provider": null,
+      "selected": null
+    },
+    {
+      "case": 6,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 9.207,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 6,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 3.473,
+      "local": null,
+      "provider": null,
+      "selected": null
+    },
+    {
+      "case": 7,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 6.204,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 7,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 3.039,
+      "local": null,
+      "provider": null,
+      "selected": null
+    },
+    {
+      "case": 8,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 8.57,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 8,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 6.909,
+      "local": null,
+      "provider": null,
+      "selected": null
+    },
+    {
+      "case": 9,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 11.63,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 9,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 7.073,
+      "local": null,
+      "provider": null,
+      "selected": null
+    },
+    {
+      "case": 10,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 7.757,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 10,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 4.571,
+      "local": 1,
+      "provider": 2,
+      "selected": 1
+    },
+    {
+      "case": 11,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 3.842,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 11,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 2.758,
+      "local": null,
+      "provider": null,
+      "selected": null
+    },
+    {
+      "case": 12,
+      "kind": "named",
+      "status": "ok",
+      "combined_ms": 5.386,
+      "local": 1,
+      "provider": 1,
+      "selected": 1
+    },
+    {
+      "case": 12,
+      "kind": "masked",
+      "status": "ok",
+      "combined_ms": 2.965,
+      "local": null,
+      "provider": null,
+      "selected": null
+    }
+  ],
+  "named": {
+    "total": 12,
+    "complete": true,
+    "local": {
+      "hits": {
+        "1": 12,
+        "5": 12,
+        "10": 12,
+        "50": 12
+      },
+      "mrr50": 1.0
+    },
+    "provider": {
+      "hits": {
+        "1": 12,
+        "5": 12,
+        "10": 12,
+        "50": 12
+      },
+      "mrr50": 1.0
+    },
+    "selected": {
+      "hits": {
+        "1": 12,
+        "5": 12,
+        "10": 12,
+        "50": 12
+      },
+      "mrr50": 1.0
+    }
+  },
+  "masked": {
+    "total": 12,
+    "complete": true,
+    "local": {
+      "hits": {
+        "1": 1,
+        "5": 1,
+        "10": 1,
+        "50": 1
+      },
+      "mrr50": 0.0833
+    },
+    "provider": {
+      "hits": {
+        "1": 0,
+        "5": 1,
+        "10": 1,
+        "50": 1
+      },
+      "mrr50": 0.0417
+    },
+    "selected": {
+      "hits": {
+        "1": 1,
+        "5": 1,
+        "10": 1,
+        "50": 1
+      },
+      "mrr50": 0.0833
+    }
+  },
+  "engine": {
+    "name": "XERJ",
+    "version": "1.0.0-rc.107",
+    "release": "https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107",
+    "target_commitish": "aaaebb6d45e61eed8086aac099945d7e6f276c65",
+    "asset": "xerj-1.0.0-rc.107-x86_64-unknown-linux-musl.tar.gz",
+    "archive_sha256": "9db2b69303c52b6a08475633fefa42b286f311280fd3a45c0e7aef91dd840c02",
+    "executable_sha256": "a70c68625f774b4cb52f0237b2c5f05b08fa9c9b72e15f31cc80639155d12bc9",
+    "search": "match on symbol terms"
+  },
+  "constraints": {
+    "scope": "public Lean symbol retrieval only",
+    "blind": false,
+    "reader_1_tested": false,
+    "private_sources": false,
+    "pre_registered": false,
+    "generative_model_used": false
+  },
+  "access_control_probe": {
+    "scope": "disposable fixture",
+    "http_search": 200,
+    "http_document_write": 403,
+    "http_foreign_index_search": 403,
+    "advertised_write": true,
+    "advertised_manage": true,
+    "status": "discrepancy_requires_review"
+  },
+  "decision": "keep_disabled"
+}

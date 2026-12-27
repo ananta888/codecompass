@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-27",
+  "cpu": "AMD EPYC 9V74",
+  "visible_logical_cpus": 9,
+  "threads": 2,
+  "device": "cpu",
+  "input_tokens": 128,
+  "decode_steps": 32,
+  "warmup_excluded": true,
+  "models": {
+    "qwen": {
+      "model": "Qwen3-1.7B Q4_K_M",
+      "input_seconds": [
+        1.04222,
+        0.964322,
+        0.9620789999999999
+      ],
+      "input_tokens_per_second_median": 132.73574594378226,
+      "decode_tokens_per_second": [
+        15.134052232343645,
+        16.143613586465193,
+        15.182354308704708
+      ],
+      "decode_tokens_per_second_median": 15.182354308704708
+    },
+    "dory": {
+      "model": "Dory2.0-4B DMix Q4_K_M",
+      "input_seconds": [
+        4.558058,
+        5.0362860000000005,
+        4.469535
+      ],
+      "input_tokens_per_second_median": 28.08213497941448,
+      "decode_tokens_per_second": [
+        3.974176299179966,
+        4.150321533191029,
+        4.666765252082617
+      ],
+      "decode_tokens_per_second_median": 4.150321533191029
+    },
+    "student": {
+      "model": "Qwen3-0.6B BF16",
+      "input_seconds": [
+        0.541619609000918,
+        0.7538399379991461,
+        0.5292986009990273
+      ],
+      "input_tokens_per_second_median": 236.32822348531892,
+      "decode_tokens_per_second": [
+        8.004876282454104,
+        8.763594817100788,
+        7.486241173037753
+      ],
+      "decode_tokens_per_second_median": 8.004876282454104
+    },
+    "mini": {
+      "model": "paraphrase-multilingual-MiniLM-L12-v2",
+      "input_seconds": [
+        0.03240368600017973,
+        0.026812950000021374,
+        0.026725186999101425,
+        0.027923495003051357,
+        0.03315298500092467,
+        0.027760978999140207,
+        0.027640888998575974,
+        0.02715817100033746,
+        0.02751801199701731,
+        0.02963487400120357,
+        0.029231436001282418
+      ],
+      "input_tokens_per_second_median": 4610.788402093613,
+      "decode_tokens_per_second": [],
+      "decode_tokens_per_second_median": null
+    },
+    "tiny": {
+      "model": "TinyStories VQ-VAE",
+      "input_seconds": [
+        0.06847820500115631,
+        0.06420392300060485,
+        0.06669208399762283,
+        0.06337637800243101,
+        0.06335421599942492,
+        0.06270189399947412,
+        0.06305895100013004,
+        0.06372575600107666,
+        0.06403345099897706,
+        0.0609590770000068,
+        0.0634413180014235
+      ],
+      "input_tokens_per_second_median": 2017.6125596433533,
+      "decode_tokens_per_second": [],
+      "decode_tokens_per_second_median": null
+    }
+  },
+  "decision": {
+    "input_tokens": 159,
+    "seconds": [
+      0.5678913119991194,
+      0.645004145000712,
+      0.5873040510014107,
+      0.5897131509991596,
+      0.6545950309991895
+    ],
+    "median": 0.5897131509991596
+  },
+  "runner_buffers_mib": {
+    "qwen": 1957,
+    "dory": 2994
+  },
+  "peak_rss_kib": {
+    "student_2048": 1730328,
+    "student_speed": 2327992,
+    "mini_speed": 556104,
+    "tiny_speed": 654120
+  }
+}

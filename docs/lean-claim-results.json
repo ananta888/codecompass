@@ -1,0 +1,1284 @@
+{
+  "schema": "codecompass.lean_lexical_controls.v1",
+  "scope": "lexical_source_only",
+  "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+  "totals": {
+    "supported": 12,
+    "contradicted": 12,
+    "insufficient_evidence": 12
+  },
+  "cases": [
+    {
+      "i": 1,
+      "source": {
+        "id": "47108260335765b3b15c7800f9e64515752eb822d07db2f88d0d189fd1fd1bfd",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:Main.lean:6::riemannZeta_eq_zero_re",
+        "file_sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+        "start": 145,
+        "end": 222,
+        "line_start": 6,
+        "line_end": 6,
+        "sha256": "460d0cb584d520dfb78203a3f1b79011ca9e0d72a57d1a51f2b20b43ab781bc8",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "Explain why riemannZeta_eq_zero_re needs no second proof.",
+        "german_query": "Warum wird der Satz über Realteile der Zetafunktionsnullstellen direkt übernommen?",
+        "statement": "theorem riemannZeta_eq_zero_re : RiemannZetaZerosOnLine",
+        "literal": "riemannHypothesis",
+        "origin": "47108260335765b3b15c7800f9e64515752eb822d07db2f88d0d189fd1fd1bfd",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "direct_alias",
+          "expected": "riemannHypothesis",
+          "source": "47108260335765b3b15c7800f9e64515752eb822d07db2f88d0d189fd1fd1bfd",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "direct_alias",
+          "expected": "New.zeta_zeros_on_line New.grh",
+          "source": "47108260335765b3b15c7800f9e64515752eb822d07db2f88d0d189fd1fd1bfd",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "direct_alias",
+          "expected": "riemannHypothesis",
+          "source": "47108260335765b3b15c7800f9e64515752eb822d07db2f88d0d189fd1fd1bfd",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "47108260335765b3b15c7800f9e64515752eb822d07db2f88d0d189fd1fd1bfd"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    },
+    {
+      "i": 2,
+      "source": {
+        "id": "444173c5c465d0ed91d796fdd0858f17fa95ef6189e6df0730ec5ca1affdbb2b",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:Main.lean:4::riemannHypothesis",
+        "file_sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+        "start": 64,
+        "end": 144,
+        "line_start": 4,
+        "line_end": 4,
+        "sha256": "e5db4c5d0aa944cb4a77571e6b4563ed1965cd4a911b56997368e2ee87514310",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "Simplify riemannHypothesis into a right half-plane argument and reflection.",
+        "german_query": "Wie folgt die Riemannsche Vermutung aus Spiegelung und Nullstellenfreiheit?",
+        "statement": "theorem riemannHypothesis : RiemannHypothesis",
+        "literal": "New.zeta_zeros_on_line New.grh",
+        "origin": "444173c5c465d0ed91d796fdd0858f17fa95ef6189e6df0730ec5ca1affdbb2b",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "proof_term",
+          "expected": "New.zeta_zeros_on_line New.grh",
+          "source": "444173c5c465d0ed91d796fdd0858f17fa95ef6189e6df0730ec5ca1affdbb2b",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "proof_term",
+          "expected": "New.zeta_zeros_on_line New.zeros_on_line",
+          "source": "444173c5c465d0ed91d796fdd0858f17fa95ef6189e6df0730ec5ca1affdbb2b",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "proof_term",
+          "expected": "New.zeta_zeros_on_line New.grh",
+          "source": "444173c5c465d0ed91d796fdd0858f17fa95ef6189e6df0730ec5ca1affdbb2b",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "444173c5c465d0ed91d796fdd0858f17fa95ef6189e6df0730ec5ca1affdbb2b"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    },
+    {
+      "i": 3,
+      "source": {
+        "id": "0529650567d794ed23da543d2a55ad876cfb0f07156c2aee1342d3acecdda7cd",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:New/Main.lean:174::New.grh",
+        "file_sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+        "start": 10372,
+        "end": 11447,
+        "line_start": 174,
+        "line_end": 190,
+        "sha256": "b9c979d2c2b1280d9943d62fa0216cc61dcd4f8cd6c9202cd98206a7b2c669ee",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "Explain New.grh using the prime error bound and analytic criterion.",
+        "german_query": "Wie benutzt der Beweis die Primzahlfehlerschranke und das analytische Kriterium?",
+        "statement": "lemma New.grh : DirichletLNonvanishingRightOfHalf",
+        "literal": "lemma New.grh : DirichletLNonvanishingRightOfHalf",
+        "origin": "0529650567d794ed23da543d2a55ad876cfb0f07156c2aee1342d3acecdda7cd",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma New.grh : DirichletLNonvanishingRightOfHalf",
+          "source": "0529650567d794ed23da543d2a55ad876cfb0f07156c2aee1342d3acecdda7cd",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma New.grh : DirichletLZerosOnLine",
+          "source": "0529650567d794ed23da543d2a55ad876cfb0f07156c2aee1342d3acecdda7cd",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma New.grh : DirichletLNonvanishingRightOfHalf",
+          "source": "0529650567d794ed23da543d2a55ad876cfb0f07156c2aee1342d3acecdda7cd",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "0529650567d794ed23da543d2a55ad876cfb0f07156c2aee1342d3acecdda7cd"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    },
+    {
+      "i": 4,
+      "source": {
+        "id": "6952d849798557288ca689099de51dd841db671f34a19c0229b5b0ae6eac3aa2",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+        "file_sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+        "start": 8620,
+        "end": 10091,
+        "line_start": 149,
+        "line_end": 167,
+        "sha256": "4c2e67a6ced13fcb17916d077a87c2ff2623a5eb80210bad86ec76785f660305",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "Reduce eventually_primeError_le_rpow to the choice of data, window and main inequality.",
+        "german_query": "Wie wird der Exponent der asymptotischen Fehlerschranke bestimmt?",
+        "statement": "lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 ∧ ε < 1 / 100) : ∀ᶠ x in atTop, primeError P.d P.N₀ x ≤ x ^ (8 * ε + 2⁻¹ - 1)",
+        "literal": "lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 ∧ ε < 1 / 100) : ∀ᶠ x in atTop, primeError P.d P.N₀ x ≤ x ^ (8 * ε + 2⁻¹ - 1)",
+        "origin": "6952d849798557288ca689099de51dd841db671f34a19c0229b5b0ae6eac3aa2",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 ∧ ε < 1 / 100) : ∀ᶠ x in atTop, primeError P.d P.N₀ x ≤ x ^ (8 * ε + 2⁻¹ - 1)",
+          "source": "6952d849798557288ca689099de51dd841db671f34a19c0229b5b0ae6eac3aa2",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 ∧ ε < 1 / 100) : ∀ᶠ x in atTop, primeError P.d P.N₀ x ≤ x ^ (6 * ε + 2⁻¹ - 1)",
+          "source": "6952d849798557288ca689099de51dd841db671f34a19c0229b5b0ae6eac3aa2",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 ∧ ε < 1 / 100) : ∀ᶠ x in atTop, primeError P.d P.N₀ x ≤ x ^ (8 * ε + 2⁻¹ - 1)",
+          "source": "6952d849798557288ca689099de51dd841db671f34a19c0229b5b0ae6eac3aa2",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "6952d849798557288ca689099de51dd841db671f34a19c0229b5b0ae6eac3aa2"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    },
+    {
+      "i": 5,
+      "source": {
+        "id": "4af68a9b04697cd184a032e45169dfd79fb9863e700d6aee1b0828d31964354a",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:New/Main.lean:121::star_inequality",
+        "file_sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+        "start": 6903,
+        "end": 8448,
+        "line_start": 121,
+        "line_end": 145,
+        "sha256": "2c784ebbf6e0bb62c7375bed953fa6ac9cc4b665db28180bfe0e26e8ac7073ae",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "Explain the two geometric inputs before cancelling the common height in star_inequality.",
+        "german_query": "Welche zwei geometrischen Schranken werden vor der Kürzung kombiniert?",
+        "statement": "lemma star_inequality {P} {D : Data P} : D.m * D.remainder ≤ D.logB ^ 2 * D.budget",
+        "literal": "lemma star_inequality {P} {D : Data P} : D.m * D.remainder ≤ D.logB ^ 2 * D.budget",
+        "origin": "4af68a9b04697cd184a032e45169dfd79fb9863e700d6aee1b0828d31964354a",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma star_inequality {P} {D : Data P} : D.m * D.remainder ≤ D.logB ^ 2 * D.budget",
+          "source": "4af68a9b04697cd184a032e45169dfd79fb9863e700d6aee1b0828d31964354a",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma star_inequality {P} {D : Data P} : D.m * D.remainder ≤ D.logB ^ 3 * D.budget",
+          "source": "4af68a9b04697cd184a032e45169dfd79fb9863e700d6aee1b0828d31964354a",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma star_inequality {P} {D : Data P} : D.m * D.remainder ≤ D.logB ^ 2 * D.budget",
+          "source": "4af68a9b04697cd184a032e45169dfd79fb9863e700d6aee1b0828d31964354a",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "4af68a9b04697cd184a032e45169dfd79fb9863e700d6aee1b0828d31964354a"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    },
+    {
+      "i": 6,
+      "source": {
+        "id": "d930f71074d1a38eaffe0fe056d127573eb4cccca927207f04b838d29e6633c9",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+        "file_sha256": "a36c9c112b0455f6e4d16a3b2c115cd33e2860b9bba5543082b91c0364ccb502",
+        "start": 1816,
+        "end": 2673,
+        "line_start": 28,
+        "line_end": 36,
+        "sha256": "2d8266b4f4dafe24aeb4741c03c6b1f569447abcf5bb21eec83406e8640b1df5",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "Explain the twist and Landau steps in entireL_ne_zero_of_primeError_le.",
+        "german_query": "Wozu dienen der quadratische Twist und der Satz von Landau?",
+        "statement": "lemma entireL_ne_zero_of_primeError_le {M} [NeZero M] {a : ZMod M} {β} (hβ : 1 / 2 < β) (ha : IsUnit a) (h : ∀ d : Primes, d = a → (d.1 % 8 = 7 ∧ M.Coprime d) ∧ ∀ᶠ x in atTop, primeError d M x ≤ x ^ (β - 1)) ρ (hρ : β < ρ.re) (χ : DirichletCharacter ℂ M) : entireL χ ρ ≠ 0",
+        "literal": "lemma entireL_ne_zero_of_primeError_le {M} [NeZero M] {a : ZMod M} {β} (hβ : 1 / 2 < β) (ha : IsUnit a) (h : ∀ d : Primes, d = a → (d.1 % 8 = 7 ∧ M.Coprime d) ∧ ∀ᶠ x in atTop, primeError d M x ≤ x ^ (β - 1)) ρ (hρ : β < ρ.re) (χ : DirichletCharacter ℂ M) : entireL χ ρ ≠ 0",
+        "origin": "d930f71074d1a38eaffe0fe056d127573eb4cccca927207f04b838d29e6633c9",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma entireL_ne_zero_of_primeError_le {M} [NeZero M] {a : ZMod M} {β} (hβ : 1 / 2 < β) (ha : IsUnit a) (h : ∀ d : Primes, d = a → (d.1 % 8 = 7 ∧ M.Coprime d) ∧ ∀ᶠ x in atTop, primeError d M x ≤ x ^ (β - 1)) ρ (hρ : β < ρ.re) (χ : DirichletCharacter ℂ M) : entireL χ ρ ≠ 0",
+          "source": "d930f71074d1a38eaffe0fe056d127573eb4cccca927207f04b838d29e6633c9",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma entireL_ne_zero_of_primeError_le {M} [NeZero M] {a : ZMod M} {β} (hβ : 1 / 2 < β) (ha : IsUnit a) (h : ∀ d : Primes, d = a → (d.1 % 8 = 7 ∧ M.Coprime d) ∧ ∀ᶠ x in atTop, primeError d M x ≤ x ^ (β - 1)) ρ (hρ : β ≤ ρ.re) (χ : DirichletCharacter ℂ M) : entireL χ ρ ≠ 0",
+          "source": "d930f71074d1a38eaffe0fe056d127573eb4cccca927207f04b838d29e6633c9",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma entireL_ne_zero_of_primeError_le {M} [NeZero M] {a : ZMod M} {β} (hβ : 1 / 2 < β) (ha : IsUnit a) (h : ∀ d : Primes, d = a → (d.1 % 8 = 7 ∧ M.Coprime d) ∧ ∀ᶠ x in atTop, primeError d M x ≤ x ^ (β - 1)) ρ (hρ : β < ρ.re) (χ : DirichletCharacter ℂ M) : entireL χ ρ ≠ 0",
+          "source": "d930f71074d1a38eaffe0fe056d127573eb4cccca927207f04b838d29e6633c9",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "d930f71074d1a38eaffe0fe056d127573eb4cccca927207f04b838d29e6633c9"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    },
+    {
+      "i": 7,
+      "source": {
+        "id": "baf5f8132652cc91fa94817155c25d9005ef03d3753b6f1662dc28bffbbecb76",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:New/Main.lean:194::New.zeros_on_line",
+        "file_sha256": "b6b285737cc0c306f380442eae279fd3127693c1074e7978d80f8ffd14f4078e",
+        "start": 11638,
+        "end": 11908,
+        "line_start": 194,
+        "line_end": 196,
+        "sha256": "0c5facc07f96644a437a12c8002d2f1ff8ed5fee4e46591335b89a84d4dd8098",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "Reduce New.zeros_on_line to reflection and the nonvanishing hypothesis.",
+        "german_query": "Warum liegen die Nullstellen im offenen Streifen auf der Mittellinie?",
+        "statement": "lemma New.zeros_on_line (h : DirichletLNonvanishingRightOfHalf) : DirichletLZerosOnLine",
+        "literal": "lemma New.zeros_on_line (h : DirichletLNonvanishingRightOfHalf) : DirichletLZerosOnLine",
+        "origin": "baf5f8132652cc91fa94817155c25d9005ef03d3753b6f1662dc28bffbbecb76",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma New.zeros_on_line (h : DirichletLNonvanishingRightOfHalf) : DirichletLZerosOnLine",
+          "source": "baf5f8132652cc91fa94817155c25d9005ef03d3753b6f1662dc28bffbbecb76",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma New.zeros_on_line : DirichletLZerosOnLine",
+          "source": "baf5f8132652cc91fa94817155c25d9005ef03d3753b6f1662dc28bffbbecb76",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma New.zeros_on_line (h : DirichletLNonvanishingRightOfHalf) : DirichletLZerosOnLine",
+          "source": "baf5f8132652cc91fa94817155c25d9005ef03d3753b6f1662dc28bffbbecb76",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "baf5f8132652cc91fa94817155c25d9005ef03d3753b6f1662dc28bffbbecb76"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    },
+    {
+      "i": 8,
+      "source": {
+        "id": "57cae5ade1b38b50869c7b23e11b3d0968516b810b778c56f5bcd170efe98d9e",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:Main.lean:12::LFunction_eq_zero_re_of_isPrimitive",
+        "file_sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+        "start": 394,
+        "end": 519,
+        "line_start": 12,
+        "line_end": 13,
+        "sha256": "1e0881f1969fcf4ea429d74ab1041dc2e15a77c579af07642d5503bc5db2a5b3",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "Explain LFunction_eq_zero_re_of_isPrimitive via the general theorem and its proof.",
+        "german_query": "Wie folgt der Spezialfall für primitive Charaktere aus dem allgemeinen Satz?",
+        "statement": "theorem LFunction_eq_zero_re_of_isPrimitive : PrimitiveDirichletLZerosOnLine",
+        "literal": "fun N _ χ _ ↦ LFunction_eq_zero_re N χ",
+        "origin": "57cae5ade1b38b50869c7b23e11b3d0968516b810b778c56f5bcd170efe98d9e",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "proof_term",
+          "expected": "fun N _ χ _ ↦ LFunction_eq_zero_re N χ",
+          "source": "57cae5ade1b38b50869c7b23e11b3d0968516b810b778c56f5bcd170efe98d9e",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "proof_term",
+          "expected": "fun N _ χ _ ↦ riemannZeta_eq_zero_re N χ",
+          "source": "57cae5ade1b38b50869c7b23e11b3d0968516b810b778c56f5bcd170efe98d9e",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "proof_term",
+          "expected": "fun N _ χ _ ↦ LFunction_eq_zero_re N χ",
+          "source": "57cae5ade1b38b50869c7b23e11b3d0968516b810b778c56f5bcd170efe98d9e",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "57cae5ade1b38b50869c7b23e11b3d0968516b810b778c56f5bcd170efe98d9e"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    },
+    {
+      "i": 9,
+      "source": {
+        "id": "0972da591d06db80a0d7e6bb6e3eb1abb8490cd57b7ba6a9aedb68c35403a40b",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+        "file_sha256": "d7bacd5f82387d50694a9b34eba97b444cc89cf7c394acb8c2c92add3fb65fb7",
+        "start": 1441,
+        "end": 1986,
+        "line_start": 27,
+        "line_end": 33,
+        "sha256": "b94f1bbf8b6bee1e330584b4143323cb4c77bc89922544117d7d2c292e2dfb99",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "How does LFunction_one_sub_eq_zero reduce to primitive characters and Euler factors?",
+        "german_query": "Wie wird das Nullstellenargument auf primitive Charaktere reduziert?",
+        "statement": "lemma LFunction_one_sub_eq_zero s (h0 : s.re ≠ 0) (h1 : s ≠ 1) (hs : LFunction χ s = 0) : χ.gammaFactor s = 0 ∨ LFunction χ⁻¹ (1 - s) = 0",
+        "literal": "lemma LFunction_one_sub_eq_zero s (h0 : s.re ≠ 0) (h1 : s ≠ 1) (hs : LFunction χ s = 0) : χ.gammaFactor s = 0 ∨ LFunction χ⁻¹ (1 - s) = 0",
+        "origin": "0972da591d06db80a0d7e6bb6e3eb1abb8490cd57b7ba6a9aedb68c35403a40b",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma LFunction_one_sub_eq_zero s (h0 : s.re ≠ 0) (h1 : s ≠ 1) (hs : LFunction χ s = 0) : χ.gammaFactor s = 0 ∨ LFunction χ⁻¹ (1 - s) = 0",
+          "source": "0972da591d06db80a0d7e6bb6e3eb1abb8490cd57b7ba6a9aedb68c35403a40b",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma LFunction_one_sub_eq_zero s (h0 : s ≠ 0) (h1 : s ≠ 1) (hs : LFunction χ s = 0) : χ.gammaFactor s = 0 ∨ LFunction χ⁻¹ (1 - s) = 0",
+          "source": "0972da591d06db80a0d7e6bb6e3eb1abb8490cd57b7ba6a9aedb68c35403a40b",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma LFunction_one_sub_eq_zero s (h0 : s.re ≠ 0) (h1 : s ≠ 1) (hs : LFunction χ s = 0) : χ.gammaFactor s = 0 ∨ LFunction χ⁻¹ (1 - s) = 0",
+          "source": "0972da591d06db80a0d7e6bb6e3eb1abb8490cd57b7ba6a9aedb68c35403a40b",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "0972da591d06db80a0d7e6bb6e3eb1abb8490cd57b7ba6a9aedb68c35403a40b"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    },
+    {
+      "i": 10,
+      "source": {
+        "id": "927cb1f9483df5b71b8e2f09f05a48ac6567f8786c321a1592503c80fc2ff5e6",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:New/Endgame/PrimeError.lean:60::primeError_eq_sum",
+        "file_sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+        "start": 3189,
+        "end": 3581,
+        "line_start": 60,
+        "line_end": 64,
+        "sha256": "8489e64cf2737892f1f4e9447caf21635ef16eb85b660571dcd58ff5dcf3ddee",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "Expand primeError_eq_sum using the definitions of the weighted sum and error.",
+        "german_query": "Wie entsteht die Summe aus den Definitionen der Gewichte?",
+        "statement": "lemma primeError_eq_sum (A : ℕ) {z : ℝ} (u : 0 < z) (h : z ≤ A) : primeError d M z = ∑ ν ∈ Icc 1 A, lambdaClass d M ν * (A / ν - A / z)⁺ / A - z.log / φ M - re (logDerivMean d M 1)",
+        "literal": "lemma primeError_eq_sum (A : ℕ) {z : ℝ} (u : 0 < z) (h : z ≤ A) : primeError d M z = ∑ ν ∈ Icc 1 A, lambdaClass d M ν * (A / ν - A / z)⁺ / A - z.log / φ M - re (logDerivMean d M 1)",
+        "origin": "927cb1f9483df5b71b8e2f09f05a48ac6567f8786c321a1592503c80fc2ff5e6",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma primeError_eq_sum (A : ℕ) {z : ℝ} (u : 0 < z) (h : z ≤ A) : primeError d M z = ∑ ν ∈ Icc 1 A, lambdaClass d M ν * (A / ν - A / z)⁺ / A - z.log / φ M - re (logDerivMean d M 1)",
+          "source": "927cb1f9483df5b71b8e2f09f05a48ac6567f8786c321a1592503c80fc2ff5e6",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma primeError_eq_sum (A : ℕ) {z : ℝ} (u : 0 < z) (h : z < A) : primeError d M z = ∑ ν ∈ Icc 1 A, lambdaClass d M ν * (A / ν - A / z)⁺ / A - z.log / φ M - re (logDerivMean d M 1)",
+          "source": "927cb1f9483df5b71b8e2f09f05a48ac6567f8786c321a1592503c80fc2ff5e6",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma primeError_eq_sum (A : ℕ) {z : ℝ} (u : 0 < z) (h : z ≤ A) : primeError d M z = ∑ ν ∈ Icc 1 A, lambdaClass d M ν * (A / ν - A / z)⁺ / A - z.log / φ M - re (logDerivMean d M 1)",
+          "source": "927cb1f9483df5b71b8e2f09f05a48ac6567f8786c321a1592503c80fc2ff5e6",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "927cb1f9483df5b71b8e2f09f05a48ac6567f8786c321a1592503c80fc2ff5e6"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    },
+    {
+      "i": 11,
+      "source": {
+        "id": "87f5b1ed1792811a3ab526db14ad7ac47e699659a61432e97439387fe1e7fd7e",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:New/Endgame/PrimeError.lean:38::primeError",
+        "file_sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+        "start": 1871,
+        "end": 1985,
+        "line_start": 38,
+        "line_end": 39,
+        "sha256": "da767cde22b2b0a965aebc7f2d09c6202db08bb1e68a1b90a5dda00d729b2554",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "Explain the weights and logarithmic term of primeError.",
+        "german_query": "Welche Gewichte und logarithmischen Terme enthält der Primzahlfehler?",
+        "statement": "def primeError [NeZero M] x",
+        "literal": "lambdaSum d M 0 x - lambdaSum d M 1 x - x.log / φ M - (logDerivMean d M 1).re",
+        "origin": "87f5b1ed1792811a3ab526db14ad7ac47e699659a61432e97439387fe1e7fd7e",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "proof_term",
+          "expected": "lambdaSum d M 0 x - lambdaSum d M 1 x - x.log / φ M - (logDerivMean d M 1).re",
+          "source": "87f5b1ed1792811a3ab526db14ad7ac47e699659a61432e97439387fe1e7fd7e",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "proof_term",
+          "expected": "lambdaSum d M 0 x - lambdaSum d M 1 x + x.log / φ M - (logDerivMean d M 1).re",
+          "source": "87f5b1ed1792811a3ab526db14ad7ac47e699659a61432e97439387fe1e7fd7e",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "proof_term",
+          "expected": "lambdaSum d M 0 x - lambdaSum d M 1 x - x.log / φ M - (logDerivMean d M 1).re",
+          "source": "87f5b1ed1792811a3ab526db14ad7ac47e699659a61432e97439387fe1e7fd7e",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "87f5b1ed1792811a3ab526db14ad7ac47e699659a61432e97439387fe1e7fd7e"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    },
+    {
+      "i": 12,
+      "source": {
+        "id": "c7bc630ad919b05cb2c0a46e8233ad9bc21370c323f109b13cab6bbd430ad229",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:New/Endgame/PrimeError.lean:45::abs_lambdaSum_exp_le",
+        "file_sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+        "start": 2231,
+        "end": 2564,
+        "line_start": 45,
+        "line_end": 48,
+        "sha256": "7b45b53e5d04bdec000f82f625179fb041468f174636479e7bc708f1cb56fdb3",
+        "truncated": false
+      },
+      "lookup": {
+        "named": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "short": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "question": {
+          "status": "unique",
+          "exact": true,
+          "count": 1
+        },
+        "without_name": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        },
+        "german_paraphrase": {
+          "status": "missing",
+          "exact": false,
+          "count": 0
+        }
+      },
+      "levels": {
+        "question": "Explain abs_lambdaSum_exp_le via the bound on each term.",
+        "german_query": "Wie ergeben Einzelschranke und Dreiecksungleichung die Abschätzung der gewichteten Summe?",
+        "statement": "lemma abs_lambdaSum_exp_le r v : |lambdaSum d M r (rexp v)| ≤ 2 * rexp v",
+        "literal": "lemma abs_lambdaSum_exp_le r v : |lambdaSum d M r (rexp v)| ≤ 2 * rexp v",
+        "origin": "c7bc630ad919b05cb2c0a46e8233ad9bc21370c323f109b13cab6bbd430ad229",
+        "generated_explanation": false
+      },
+      "controls": [
+        {
+          "gold": "supported",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma abs_lambdaSum_exp_le r v : |lambdaSum d M r (rexp v)| ≤ 2 * rexp v",
+          "source": "c7bc630ad919b05cb2c0a46e8233ad9bc21370c323f109b13cab6bbd430ad229",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "supported",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "contradicted",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma abs_lambdaSum_exp_le r v : |lambdaSum d M r (rexp v)| ≤ rexp v",
+          "source": "c7bc630ad919b05cb2c0a46e8233ad9bc21370c323f109b13cab6bbd430ad229",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "contradicted",
+          "unresolved": [],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        },
+        {
+          "gold": "insufficient_evidence",
+          "id": "literal",
+          "rule": "signature",
+          "expected": "lemma abs_lambdaSum_exp_le r v : |lambdaSum d M r (rexp v)| ≤ 2 * rexp v",
+          "source": "c7bc630ad919b05cb2c0a46e8233ad9bc21370c323f109b13cab6bbd430ad229",
+          "premises": [
+            "symbol"
+          ],
+          "verdict": "insufficient_evidence",
+          "unresolved": [
+            "symbol",
+            "c7bc630ad919b05cb2c0a46e8233ad9bc21370c323f109b13cab6bbd430ad229"
+          ],
+          "verification_scope": "lexical_source_only",
+          "answer_verified": false
+        }
+      ],
+      "answer_verified": false
+    }
+  ],
+  "long_sources": [
+    {
+      "key": "lean:Lib/Analytic/Landau/PolarLandau.lean:88::IsPolar.landau",
+      "clipped_characters": 2000,
+      "full_characters": 3849,
+      "full_lines": 49,
+      "clipped_id": "55d5c1fff21e4a402fc429864e59aa4f9e6a2feaf77bbd993fb9ae950c927baa",
+      "reloaded": {
+        "id": "5a360847d994339b8d36676421c0d7a07b6b9c794afcbdd1a4a58a222438b09a",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:Lib/Analytic/Landau/PolarLandau.lean:88::IsPolar.landau",
+        "file_sha256": "e35bde1b697d2574c802a39830eef54e6bddc34d44ecd644aebc0cc99d83107e",
+        "start": 5884,
+        "end": 9926,
+        "line_start": 88,
+        "line_end": 136,
+        "sha256": "7426971be0893e7aa83846422ed602e7cb6eac8d6339cdd19399c4160fd0523f",
+        "truncated": false
+      }
+    },
+    {
+      "key": "lean:New/Data/DataExist.lean:49::exists_data",
+      "clipped_characters": 2000,
+      "full_characters": 4036,
+      "full_lines": 60,
+      "clipped_id": "f52cdc351da9c69f0ba2745f237b1d4ececf592da5264c085088219ce059eb72",
+      "reloaded": {
+        "id": "3bc1f6110c84e486d5f92b2e3e0a973d540d09496171685f702f478e95568d87",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:New/Data/DataExist.lean:49::exists_data",
+        "file_sha256": "2bec9ae60fca331a0f6de1181a3d0f8bd2910cda0d8bad79a70dad3eaf02fc1f",
+        "start": 3210,
+        "end": 7439,
+        "line_start": 49,
+        "line_end": 108,
+        "sha256": "19f085061ff74d26456f0e60965331220a014cdc29c8dbff4bca57480fa6ff67",
+        "truncated": false
+      }
+    },
+    {
+      "key": "lean:New/Endgame/PrimeError.lean:69::isPolar_primeError",
+      "clipped_characters": 2000,
+      "full_characters": 3166,
+      "full_lines": 43,
+      "clipped_id": "2767647052b6f2e33fd26a21ccafe55b939b8459568aa23712ef1280c1dcfd27",
+      "reloaded": {
+        "id": "c328fe3b7eed5731de9b70ef61013d38a06c42ac6473752d1c2b38d27a8ca3f0",
+        "repository": "lsernau/grh-lean",
+        "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "key": "lean:New/Endgame/PrimeError.lean:69::isPolar_primeError",
+        "file_sha256": "2c82bf09ecc6ab9810f456a8e6ab15c79460c19d31c33abec2612d8667240ec5",
+        "start": 3798,
+        "end": 7062,
+        "line_start": 69,
+        "line_end": 111,
+        "sha256": "54bacd82b40c6be13486d2ae7906ce5940eeed8840b13a97a8dc5a4be3ddb607",
+        "truncated": false
+      }
+    }
+  ],
+  "formal_scope": {
+    "expected_toolchain": "leanprover/lean4:v4.35.0",
+    "compiled_module_present": false,
+    "source_build_equivalence_verified": false,
+    "semantic_proof_replayed": false,
+    "requested_names": [
+      "riemannZeta_eq_zero_re",
+      "riemannHypothesis",
+      "New.grh",
+      "eventually_primeError_le_rpow",
+      "star_inequality",
+      "entireL_ne_zero_of_primeError_le",
+      "New.zeros_on_line",
+      "LFunction_eq_zero_re_of_isPrimitive",
+      "LFunction_one_sub_eq_zero",
+      "primeError_eq_sum",
+      "primeError",
+      "abs_lambdaSum_exp_le"
+    ],
+    "graph_certificate_reused": false
+  },
+  "compiled_audit_status": "not_requested"
+}

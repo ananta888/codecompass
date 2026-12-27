@@ -1,0 +1,35 @@
+{
+  "schema": "codecompass.lean.prospective.v1",
+  "status": "proposed_for_future_blind_runs",
+  "exclusions": ["Previous twelve development questions and their proof families", "Generated explanations and previously graded traces", "Lexical control fixtures"],
+  "unit": "One independently annotated question family; pair arms on identical prompts and budgets within each comparison",
+  "sampling": {
+    "minimum_independent_families": 100,
+    "rationale": "At least 100 independent family-level proportions for an exploratory worst-case standard error of 0.05. This is not a power guarantee for a five point effect. Report inconclusive if intervals overlap the decision boundary.",
+    "classes": ["direct alias", "functional equation", "inequality", "change of hypotheses", "missing evidence"],
+    "variants_per_family": ["supported", "contradicted", "insufficient"],
+    "seeds": [17, 42, 103],
+    "interval": "Paired family bootstrap, 10000 resamples with seed 42, two-sided 95 percent"
+  },
+  "controls": {
+    "blind": ["model", "policy", "host_decision", "historical_grade", "reference_answer"],
+    "freeze_before_opening": ["family_membership", "raw_sources", "rubric", "model_hashes", "runner_revisions", "hardware", "prompt_digests", "roles", "context_limit", "temperature", "retry_budget", "token_budget", "timeout"],
+    "primary_comparison": "Baseline vs one preselected candidate on identical source snapshots",
+    "budget_per_question": {"max_revisions": 2, "max_calls": 32, "max_generated_tokens": 2048, "max_elapsed_seconds": 600},
+    "failures": "Count failed or timed-out answerable questions in the denominator. Record the reason. No substitutions."
+  },
+  "primary": "Difference in fully correct cited releases per answerable question",
+  "activation_requires": {
+    "min_absolute_gain": 0.05,
+    "lower_95_percent_bound_above": 0,
+    "max_false_approval_increase": 0,
+    "max_unauthorized_transfers": 0,
+    "max_cross_split_families": 0,
+    "max_missing_versions": 0,
+    "max_exact_lookup_regressions": 0,
+    "max_cost_per_correct_release_ratio": 1.2,
+    "undefined_metric": "Do not activate automatically"
+  },
+  "secondary": ["false rejection by role", "false approval by role", "abstention given missing evidence", "conditional precision", "coverage", "p50 and p95 latency", "tokens and physical calls", "per-role premise visibility"],
+  "publication": "Record protocol digest in an immutable revision before unsealing held-out answers. Any change starts a new trial. Report negative and null results."
+}

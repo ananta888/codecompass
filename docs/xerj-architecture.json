@@ -1,0 +1,561 @@
+{
+  "schema": "codecompass.ananta.static.v1",
+  "revision": "a4c8b17e977c7e9e0abaa06d3e428cc8dde302a0",
+  "archive_sha256": "8e2694008d2b14abc80e69e56037cf443098bc0c6d6ebea47401ded481d5a2b7",
+  "runtime_tested": false,
+  "signature_verified": false,
+  "paths": {
+    "http": [
+      {
+        "path": "agent/bootstrap/routes.py",
+        "kind": "call",
+        "target": "app.register_blueprint(codecompass_retrieve_bp)",
+        "lines": [
+          189
+        ]
+      },
+      {
+        "path": "agent/routes/codecompass_retrieve.py",
+        "kind": "literal",
+        "target": "/api/codecompass/retrieve",
+        "lines": [
+          61
+        ]
+      },
+      {
+        "path": "agent/routes/codecompass_retrieve.py",
+        "kind": "invoke",
+        "target": "get_codecompass_agentic_retrieval_service().retrieve",
+        "lines": [
+          88
+        ]
+      }
+    ],
+    "mcp": [
+      {
+        "path": "agent/services/mcp_registry_service.py",
+        "kind": "literal",
+        "target": "codecompass.retrieve",
+        "lines": [
+          202
+        ]
+      },
+      {
+        "path": "agent/services/mcp_tool_handlers.py",
+        "kind": "literal",
+        "target": "codecompass.retrieve",
+        "lines": [
+          345
+        ]
+      },
+      {
+        "path": "agent/services/mcp_tool_handlers.py",
+        "kind": "invoke",
+        "target": "get_codecompass_agentic_retrieval_service().retrieve_from_tool_args",
+        "lines": [
+          228
+        ]
+      }
+    ],
+    "worker": [
+      {
+        "path": "agent/bootstrap/codecompass_worker_tools.py",
+        "kind": "define",
+        "target": "initialize_codecompass_worker_tools",
+        "lines": [
+          18
+        ]
+      },
+      {
+        "path": "agent/services/tools/__init__.py",
+        "kind": "invoke",
+        "target": "_guard_codecompass_authority",
+        "lines": [
+          84
+        ]
+      },
+      {
+        "path": "agent/services/tools/__init__.py",
+        "kind": "literal",
+        "target": "codecompass.search",
+        "lines": [
+          125
+        ]
+      },
+      {
+        "path": "agent/services/tools/__init__.py",
+        "kind": "literal",
+        "target": "codecompass.retrieve",
+        "lines": [
+          126
+        ]
+      },
+      {
+        "path": "agent/services/tools/codecompass_tools.py",
+        "kind": "invoke",
+        "target": "get_codecompass_agentic_retrieval_service().retrieve_from_tool_args",
+        "lines": [
+          290,
+          343
+        ]
+      }
+    ],
+    "orchestration": [
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "call",
+        "target": "CodeCompassAgenticRetrievalService()",
+        "lines": [
+          896
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "invoke",
+        "target": "self._retrieve_validated",
+        "lines": [
+          149,
+          173
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "invoke",
+        "target": "self._resolve_scope",
+        "lines": [
+          182
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "invoke",
+        "target": "self._planner.plan",
+        "lines": [
+          193
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_planner.py",
+        "kind": "invoke",
+        "target": "self._auto_or_explicit",
+        "lines": [
+          91
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "invoke",
+        "target": "self._search_signal",
+        "lines": [
+          230
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "invoke",
+        "target": "self._hybrid.retrieve",
+        "lines": [
+          270
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "invoke",
+        "target": "self._hit_matches_scope",
+        "lines": [
+          288
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "invoke",
+        "target": "self._budget_evidence",
+        "lines": [
+          338
+        ]
+      }
+    ],
+    "exact": [
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "invoke",
+        "target": "get_knowledge_index_retrieval_service().search_records",
+        "lines": [
+          850
+        ]
+      },
+      {
+        "path": "agent/services/knowledge_index_retrieval_service.py",
+        "kind": "invoke",
+        "target": "self._ranking.score_record",
+        "lines": [
+          299
+        ]
+      }
+    ],
+    "graph": [
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "invoke",
+        "target": "get_codecompass_scoped_graph_search_service().search",
+        "lines": [
+          883
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_scoped_graph_search_service.py",
+        "kind": "invoke",
+        "target": "resolve_codecompass_graph_store",
+        "lines": [
+          29
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_scoped_graph_search_service.py",
+        "kind": "invoke",
+        "target": "self._rank_and_expand",
+        "lines": [
+          35
+        ]
+      }
+    ],
+    "vector": [
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "empty_default",
+        "target": "_default_vector_search",
+        "lines": [
+          869
+        ]
+      },
+      {
+        "path": "worker/retrieval/vector_store_factory.py",
+        "kind": "literal",
+        "target": "QdrantVectorStore",
+        "lines": [
+          83
+        ]
+      },
+      {
+        "path": "worker/retrieval/qdrant_vector_store.py",
+        "kind": "invoke",
+        "target": "self._client.query_points",
+        "lines": [
+          246
+        ]
+      }
+    ],
+    "fusion": [
+      {
+        "path": "worker/retrieval/retrieval_service.py",
+        "kind": "invoke",
+        "target": "merge_rank_candidates",
+        "lines": [
+          147
+        ]
+      },
+      {
+        "path": "worker/retrieval/ranking.py",
+        "kind": "define",
+        "target": "merge_rank_candidates",
+        "lines": [
+          35
+        ]
+      },
+      {
+        "path": "worker/retrieval/retrieval_service.py",
+        "kind": "invoke",
+        "target": "self._reranker.rerank",
+        "lines": [
+          153
+        ]
+      }
+    ],
+    "sira": [
+      {
+        "path": "worker/retrieval/sira/channel_provider.py",
+        "kind": "invoke",
+        "target": "self._baseline.search",
+        "lines": [
+          31
+        ]
+      },
+      {
+        "path": "worker/retrieval/sira/channel_provider.py",
+        "kind": "invoke",
+        "target": "self._sira.retrieve",
+        "lines": [
+          64
+        ]
+      },
+      {
+        "path": "worker/retrieval/sira/service.py",
+        "kind": "invoke",
+        "target": "SiraHybridAdapter.adapt",
+        "lines": [
+          103
+        ]
+      },
+      {
+        "path": "worker/retrieval/sira/hybrid_adapter.py",
+        "kind": "define",
+        "target": "adapt",
+        "lines": [
+          11
+        ]
+      }
+    ],
+    "source_policy": [
+      {
+        "path": "agent/services/retrieval_profile_service.py",
+        "kind": "define",
+        "target": "resolve_profile",
+        "lines": [
+          750
+        ]
+      },
+      {
+        "path": "agent/services/retrieval_profile_service.py",
+        "kind": "define",
+        "target": "_build_source_policy",
+        "lines": [
+          289
+        ]
+      },
+      {
+        "path": "agent/services/retrieval_source_contract.py",
+        "kind": "define",
+        "target": "resolve_source_selection_policy",
+        "lines": [
+          148
+        ]
+      },
+      {
+        "path": "agent/services/retrieval_source_contract.py",
+        "kind": "define",
+        "target": "resolve_source_identity",
+        "lines": [
+          220
+        ]
+      },
+      {
+        "path": "agent/services/retrieval_source_contract.py",
+        "kind": "define",
+        "target": "build_citation",
+        "lines": [
+          265
+        ]
+      }
+    ],
+    "wiki": [
+      {
+        "path": "agent/services/wiki_retrieval_index_service.py",
+        "kind": "invoke",
+        "target": "merge_wiki_hybrid_results",
+        "lines": [
+          83
+        ]
+      },
+      {
+        "path": "worker/retrieval/wiki_hybrid_engine.py",
+        "kind": "define",
+        "target": "merge_wiki_hybrid_results",
+        "lines": [
+          6
+        ]
+      }
+    ],
+    "ranking": [
+      {
+        "path": "agent/services/rag_service.py",
+        "kind": "invoke",
+        "target": "get_codecompass_hybrid_source_ranking_service().rank",
+        "lines": [
+          137
+        ]
+      },
+      {
+        "path": "agent/hybrid_orchestrator.py",
+        "kind": "invoke",
+        "target": "get_codecompass_hybrid_source_ranking_service().rank",
+        "lines": [
+          461
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_hybrid_source_ranking_service.py",
+        "kind": "invoke",
+        "target": "UniversalSourceRanker",
+        "lines": [
+          18
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_hybrid_source_ranking_service.py",
+        "kind": "invoke",
+        "target": "self._ranker.rank",
+        "lines": [
+          49
+        ]
+      },
+      {
+        "path": "ananta_codecompass/ranking/universal.py",
+        "kind": "define",
+        "target": "rank",
+        "lines": [
+          110
+        ]
+      }
+    ],
+    "authorization": [
+      {
+        "path": "agent/routes/codecompass_retrieve.py",
+        "kind": "invoke",
+        "target": "authorize_route_request",
+        "lines": [
+          35,
+          137
+        ]
+      },
+      {
+        "path": "agent/routes/codecompass_retrieve.py",
+        "kind": "invoke",
+        "target": "resolve_request_capability",
+        "lines": [
+          54
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "invoke",
+        "target": "contains_client_authority",
+        "lines": [
+          135,
+          159
+        ]
+      },
+      {
+        "path": "agent/services/codecompass_agentic_retrieval_service.py",
+        "kind": "invoke",
+        "target": "verify_retrieval_capability",
+        "lines": [
+          751
+        ]
+      }
+    ]
+  },
+  "smoke_candidates": {
+    "http": {
+      "path": "tests/test_codecompass_agentic_retrieval_adapters.py",
+      "tests_found": 6,
+      "executed": false
+    },
+    "mcp": {
+      "path": "tests/test_codecompass_agentic_retrieval_adapters.py",
+      "tests_found": 6,
+      "executed": false
+    },
+    "worker": {
+      "path": "tests/test_codecompass_agentic_retrieval_adapters.py",
+      "tests_found": 6,
+      "executed": false
+    },
+    "orchestration": {
+      "path": "tests/test_codecompass_agentic_retrieval_service.py",
+      "tests_found": 28,
+      "executed": false
+    },
+    "exact": {
+      "path": "tests/knowledge/test_knowledge_index_retrieval_service.py",
+      "tests_found": 17,
+      "executed": false
+    },
+    "graph": {
+      "path": "tests/codecompass/test_codecompass_scoped_graph_search_service.py",
+      "tests_found": 1,
+      "executed": false
+    },
+    "vector": {
+      "path": "tests/qdrant/test_qdrant_vector_store_unit.py",
+      "tests_found": 38,
+      "executed": false
+    },
+    "fusion": {
+      "path": "tests/retrieval/test_retrieval_service.py",
+      "tests_found": 23,
+      "executed": false
+    },
+    "sira": {
+      "path": "tests/sira/test_sira_retrieval_pipeline.py",
+      "tests_found": 8,
+      "executed": false
+    },
+    "source_policy": {
+      "path": "tests/retrieval/test_retrieval_source_contract.py",
+      "tests_found": 8,
+      "executed": false
+    },
+    "wiki": {
+      "path": "tests/wiki/test_wiki_hybrid_retrieval.py",
+      "tests_found": 2,
+      "executed": false
+    },
+    "ranking": {
+      "path": "tests/test_universal_source_ranking.py",
+      "tests_found": 7,
+      "executed": false
+    },
+    "authorization": {
+      "path": "tests/test_codecompass_agentic_retrieval_service.py",
+      "tests_found": 28,
+      "executed": false
+    }
+  },
+  "source_types": [
+    "repo",
+    "artifact",
+    "task_memory",
+    "wiki",
+    "open_notebook",
+    "curated_wiki"
+  ],
+  "related_tracks": {
+    "todos/active/todo.codecompass-sira-corpus-discriminative-retrieval.json": {
+      "id": null,
+      "declared_status": "blocked"
+    },
+    "todos/active/todo.qdrant-vector-store-integration.json": {
+      "id": null,
+      "declared_status": "blocked"
+    },
+    "todos/active/todo.agent-work-efficiency-semantic-redundancy.json": {
+      "id": "todo.agent-work-efficiency-semantic-redundancy",
+      "declared_status": "todo"
+    },
+    "todos/active/todo.self-development-dual-path-exploration-codecompass.json": {
+      "id": "todo.self-development-dual-path-exploration-codecompass",
+      "declared_status": "open"
+    },
+    "todos/archiv/todo.codecompass-universal-deterministic-source-ranking.json": {
+      "id": null,
+      "declared_status": "completed"
+    },
+    "todos/archiv/todo.codecompass-context-tool-provider.json": {
+      "id": null,
+      "declared_status": "todo"
+    },
+    "todos/archiv/todo.codecompass-retrieval-profile-source-policy.json": {
+      "id": null,
+      "declared_status": "done"
+    },
+    "todos/active/todo.xerj-retrieval-reference-corpus-evaluation.json": {
+      "id": "todo.xerj-retrieval-reference-corpus-evaluation",
+      "declared_status": "todo"
+    }
+  },
+  "license_file_digests": {
+    "LICENSE": "d359eababcfcda87c580a0784f73510d4d4b0de74aa288229eb1bee4f6ae2d14",
+    "LICENSE.en.md": "788f8ae7302a568771f157ca79fc299465177fbe5e38a6e85fdd37ddbd5c7689",
+    "COMMERCIAL-LICENSE.en.md": "6e727c9be21bee76cfab90133324f5f24ea058702afa1c281cb845bd4b953fe3"
+  }
+}
