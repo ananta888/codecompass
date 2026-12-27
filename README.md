@@ -1,5 +1,7 @@
 # CodeCompass
 
+[Interaktive 3D-Projektkarte mit Angular, Zeta-Fläche und lokalem Qwen-Chat](viewer/README.md)
+
 [7.088 Lean-Sätze auf Deutsch mit Quellen und Lernaufgaben](docs/lean-complete.md)
 
 Graph intelligence for code repositories: a shared, dependency-free graph
