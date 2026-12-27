@@ -40,6 +40,9 @@ def build_parser() -> argparse.ArgumentParser:
     _add_repository_arguments(query_parser)
     query_parser.add_argument("--question", required=True, help="natural-language question")
     query_parser.add_argument("--limit", type=int, default=10, help="maximum number of results (1..50)")
+    mode = query_parser.add_mutually_exclusive_group()
+    mode.add_argument("--lean-chain", action="store_true", help="emit proof-chain chat messages and citations")
+    mode.add_argument("--lean-prompt", action="store_true", help="emit Lean chat messages and citations")
     query_parser.add_argument("--pretty", action="store_true")
 
     node_parser = subcommands.add_parser("node", help="show one graph node with its incident edges")
@@ -111,7 +114,12 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
         return result.as_payload()
     if args.command == "query":
         service = SliceQueryService(repo_root=args.repo, index_path=args.index)
-        return service.query(args.question, limit=args.limit)
+        reply = service.query(args.question, limit=args.limit)
+        if args.lean_prompt or args.lean_chain:
+            from .lean_context import prompt_bundle
+
+            return prompt_bundle(reply, chain=args.lean_chain)
+        return reply
     if args.command == "node":
         service = SliceQueryService(repo_root=args.repo, index_path=args.index)
         return service.node(args.node_id)

@@ -22,6 +22,8 @@ from ananta_codecompass.ranking.file_roles import classify_file_role
 from .concepts import analyze
 from .evidence import QuerySources
 from .graph_evidence import expand_evidence
+from .lean_chain import build_chain
+from .lean_context import build_context
 from .lean_evidence import evidence
 from .manifest import language_for_path
 from .retrieval import Retrieval, expand
@@ -163,6 +165,7 @@ class SliceQueryService:
             lean_hits = [h for h in semantic_hits if lookup.rows[h["id"]].get("language") == "lean"]
             if lean_hits:
                 lean = expand_evidence(self._repo_root, self._store, lean_hits, bounded_limit, sources=sources)
+        context = build_context(lean, sources) if lean else None
         warnings = []
         if metadata.get("warning"):
             warnings.append(metadata["warning"])
@@ -183,6 +186,8 @@ class SliceQueryService:
             "repository_revision": ranking.repository_revision,
             "results": results,
             "lean_evidence": lean,
+            "lean_context": context,
+            "lean_chain": build_chain(context, sources),
             "warnings": warnings,
             "ambiguous_symbols": ambiguous,
             "stale_sources": sorted(sources.stale),
