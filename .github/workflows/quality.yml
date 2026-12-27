@@ -23,6 +23,8 @@ jobs:
         run: python -m pip install '.[adapters]'
       - name: Quality contracts and frozen replay
         run: python -m unittest tests.test_quality tests.test_core_benchmark tests.test_adapters tests.test_polyglot tests.test_incremental
+      - name: Check multilingual retrieval without model downloads
+        run: python -m unittest tests.test_concepts tests.test_graph_evidence tests.test_semantic tests.test_lean_comparison
       - name: Verify the current checkout
         run: |
           python -m codecompass_slice index --repo . --index "$RUNNER_TEMP/live.json" --strict
