@@ -5,6 +5,14 @@ kernel (L1), the first vertical slice (repository scan → graph index →
 ranked evidence), a stdlib MCP server, and a CLI — all standalone-runnable
 and consumable as a git submodule.
 
+## Cross-language verification
+
+Check small integer functions in Python, C and JavaScript against a reviewed
+JSON contract. The [walkthrough](docs/verification.md) covers symbolic paths,
+regression vectors, repair proposals and Lean proofs for the normalized model.
+The [task track](docs/todo.cross-language-verification.json) records scope,
+dependencies, acceptance checks and evidence.
+
 ## RAG challenge 01 · Simplifying the Lean proof of the Riemann hypothesis
 
 Can an assistant explain the argument in fewer steps while preserving the
@@ -29,30 +37,36 @@ python scripts/riemann_rag.py "$src" --check > results.json
 
 The report includes the questions, expected declarations, retrieved excerpts,
 source IDs and misses. A failed manifest check rejects a changed corpus.
-The optional --check flag requires a positive macro recall gain.
+The optional --check flag requires a positive macro recall gain from the
+production Lean evidence ranker compared to the lexical baseline.
 
 ### Reference run on 794 files and 10,246 declarations
 
-| Retrieval method | Mean recall at 5 | All target declarations found |
-| --- | ---: | ---: |
-| BM25 with exact symbol lookup | 31.25% | 0/8 |
-| Same lookup and BM25 plus CodeCompass references | 88.54% | 5/8 |
+| Retrieval method | Mean recall at 5 | Complete | Extra recall at 5 | Extra complete |
+| --- | ---: | ---: | ---: | ---: |
+| BM25 and exact symbol lookup | 31.25% | 0/8 | 29.17% | 0/4 |
+| BM25 with reference expansion | 92.71% | 6/8 | 81.25% | 2/4 |
+| CodeCompass lean_evidence | 100% | 8/8 | 100% | 4/4 |
 
-Both arms receive the same eight named-symbol questions, the same passages
-(up to 40 lines and 2,000 characters each) and five slots. Each passage starts
-at a recognized declaration and stops before the next recognized declaration
-or at the cap. The graph arm keeps the top lexical hit and reranks candidates
-with a two-hop bonus for outgoing references, favoring lemmas and theorems.
-Recall is the fraction of target declaration IDs present, averaged over cases.
-The hand-selected targets include the starting symbol. This is a development
-set tailored to dependency questions. It measures evidence retrieval only.
-It does not establish improved model answers, proof correctness or performance
-on unrelated queries. The expansion lives in the benchmark script.
+Run with --extra for the separate four transfer questions. The earlier graph
+run at commit 296aa84 reached 88.54% on the original eight questions. The
+indexer now recognizes intermediate members of chained Lean references.
+For example, D.some_lemma.elim can lead to the declaration of some_lemma.
 
-For example, the graph retrieves both New.grh and New.zeta_zeros_on_line
-for riemannHypothesis. Three cases still miss evidence. The window argument
-misses exists_data, the geometric comparison misses Data.exists_family_covolumeSq_le,
-and the analytic criterion misses exists_entireL_quadTwist_ne_zero.
+The three arms receive the same named-symbol questions and up to five
+declarations. The benchmark scores declaration IDs and supplies the same
+excerpt format to the generation stage, capped at 40 lines and 2,000 characters
+per declaration. Recall includes the named starting symbol. The graph baseline
+expands the first lexical result over two hops. The production ranker also
+appears in CLI and MCP query responses under lean_evidence. It prefers a
+unique explicit name and ranks nearby references by use count, symbol kind,
+position in the body and question overlap. The via field identifies the parent.
+These are heuristic references, not verified Lean dependencies.
+
+The eight original questions informed development. All twelve are small,
+hand-selected questions from one corpus. These results measure the retrieval
+of targeted declarations only. Generalization and model answer quality require
+additional evaluation.
 
 ### AI task and acceptance criteria
 
@@ -60,7 +74,7 @@ Generate matched inputs without target lists, scores or method labels.
 
 ```sh
 python scripts/riemann_rag.py "$src" --blind bm25 > lexical.json
-python scripts/riemann_rag.py "$src" --blind graph > expanded.json
+python scripts/riemann_rag.py "$src" --blind evidence > expanded.json
 ```
 
 Give the same model each question separately with its five excerpts, in a
