@@ -258,6 +258,7 @@ def fit(name, model, old, work, cache):
     (out / "benchmark.json").write_text(json.dumps(report, indent=2) + "\n")
     a, b = initial
     list(optimize(3, best[1]))
+    report["after_exposure"] = evaluate(2)
     report.update(
         all_sha=save("all"),
         all_train_s=time.perf_counter() - evaluated,
