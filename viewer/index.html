@@ -192,4 +192,22 @@ cc-map.analyzing{height:100dvh;min-height:0;overflow:hidden}
 .switcher .crew .prefsOpen{background:#ffdc81;color:#312342}
 @media(max-width:1150px){.crew .prefsOpen span{display:none}}
 @media(max-width:600px){.switcher .crew{gap:3px;flex-wrap:wrap}.switcher .crew button{padding-inline:5px;min-width:32px}.switcher .crew img{width:29px;height:32px}}
-</style></head><body><cc-map>Projektkarte wird geladen …</cc-map><script type="application/octet-stream" id="payload">DATA_HERE</script><script type="application/octet-stream" id="wasm">WASM_HERE</script><script type="application/octet-stream" id="adapter" data-label="LABEL_HERE">LORA_HERE</script><script type="application/octet-stream" id="speech">VOICE_HERE</script><script>SCRIPT_HERE</script></body></html>
+</style></head><body><nav id="cc-access" hidden aria-label="Ananta Serverzugang"><a id="cc-online" href="https://webrtc.ananta.de/codecompass/lean-3d.html">Servermodelle öffnen</a><a href="https://webrtc.ananta.de/codecompass/api/auth/login">Keycloak-Login</a></nav>
+<style>
+#cc-access:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:5px;background:#10394a}
+#cc-access a{display:inline-flex;align-items:center;min-height:42px;padding:5px 10px;color:white;font:600 14px system-ui;border-radius:9px;text-decoration:underline;text-underline-offset:3px}
+#cc-access a:first-child{background:#ffdf89;color:#123445;text-decoration:none}
+#cc-access a:focus-visible{outline:2px solid white}
+body:has(#cc-access:not([hidden])) cc-map:not(.expanded){height:calc(100dvh - var(--access-h,52px));min-height:0}
+@media(max-width:850px){body:has(#cc-access:not([hidden])) cc-map:not(.expanded,.guided,.analyzing,.blend,.zetaOnly){height:auto;min-height:calc(100dvh - var(--access-h,52px))}}
+</style>
+<script>
+if(['www.ananta.de','ananta.de','ananta888.github.io'].includes(location.hostname)&&!document.querySelector('meta[name="cc-hosted"]')){
+ const bar=document.getElementById('cc-access'),online=document.getElementById('cc-online');
+ const sync=()=>{online.hash=location.hash};
+ sync();window.addEventListener('hashchange',sync);online.addEventListener('click',sync);
+ bar.hidden=false;
+ new ResizeObserver(()=>document.body.style.setProperty('--access-h',bar.offsetHeight+'px')).observe(bar);
+}
+</script><cc-map>Projektkarte wird geladen …</cc-map><script type="application/octet-stream" id="payload">DATA_HERE</script><script type="application/octet-stream" id="wasm">WASM_HERE</script><script type="application/octet-stream" id="adapter" data-label="LABEL_HERE">LORA_HERE</script><script type="application/octet-stream" id="speech">VOICE_HERE</script><script>SCRIPT_HERE</script></body></html>
+
