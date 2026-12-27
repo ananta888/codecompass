@@ -1,0 +1,339 @@
+{
+  "prior": {
+    "schema": "codecompass.lean_comparison.v1",
+    "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+    "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+    "k": 5,
+    "implementation_sha256": "445757962fcfe69195377c66e73506f113c9380134a87ec42f47c76837737d71",
+    "suite_sha256": "5e0cf6fb580b7dfabe8eee8cc22f52cd995d62d7bf5f0f9774585b23059f7fc5",
+    "passages": 10246,
+    "summary": {
+      "main": {
+        "n": 8,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 72.92,
+        "snips": 65.62,
+        "seed_snip": 100,
+        "lean3": 82.29
+      },
+      "known": {
+        "n": 12,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 81.94,
+        "snips": 66.67,
+        "seed_snip": 100,
+        "lean3": 84.03
+      },
+      "extra": {
+        "n": 4,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 100.0,
+        "snips": 68.75,
+        "seed_snip": 100,
+        "lean3": 87.5
+      },
+      "de": {
+        "n": 12,
+        "lean": 0.0,
+        "first": 0,
+        "hit5": 0,
+        "files": 2.78,
+        "snips": 2.78,
+        "seed_snip": 0,
+        "lean3": 0.0
+      },
+      "natural": {
+        "n": 12,
+        "lean": 0.0,
+        "first": 25.0,
+        "hit5": 66.67,
+        "files": 68.06,
+        "snips": 48.61,
+        "seed_snip": 50.0,
+        "lean3": 0.0
+      },
+      "exact": {
+        "n": 100,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 100.0,
+        "snips": 100.0,
+        "seed_snip": 100,
+        "lean3": 100.0
+      },
+      "split": {
+        "n": 100,
+        "lean": 0.0,
+        "first": 81.0,
+        "hit5": 99.0,
+        "files": 99.0,
+        "snips": 98.0,
+        "seed_snip": 98.0,
+        "lean3": 0.0
+      },
+      "blind_de": {
+        "n": 6,
+        "lean": 0.0,
+        "first": 16.67,
+        "hit5": 33.33,
+        "files": 33.33,
+        "snips": 33.33,
+        "seed_snip": 33.33,
+        "lean3": 0.0
+      },
+      "blind": {
+        "n": 12,
+        "lean": 0.0,
+        "first": 16.67,
+        "hit5": 41.67,
+        "files": 41.67,
+        "snips": 33.33,
+        "seed_snip": 33.33,
+        "lean3": 0.0
+      },
+      "blind_en": {
+        "n": 6,
+        "lean": 0.0,
+        "first": 16.67,
+        "hit5": 50.0,
+        "files": 50.0,
+        "snips": 33.33,
+        "seed_snip": 33.33,
+        "lean3": 0.0
+      }
+    }
+  },
+  "without_model": {
+    "schema": "codecompass.lean_comparison.v1",
+    "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+    "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+    "k": 5,
+    "implementation_sha256": "c2e08a54ca28c0ae4412e9a7815ca54aac87346ab5a253ebbb923b526e6e9639",
+    "suite_sha256": "5e0cf6fb580b7dfabe8eee8cc22f52cd995d62d7bf5f0f9774585b23059f7fc5",
+    "passages": 10246,
+    "summary": {
+      "main": {
+        "n": 8,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 72.92,
+        "snips": 65.62,
+        "seed_snip": 100,
+        "lean3": 82.29
+      },
+      "known": {
+        "n": 12,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 81.94,
+        "snips": 66.67,
+        "seed_snip": 100,
+        "lean3": 84.03
+      },
+      "extra": {
+        "n": 4,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 100.0,
+        "snips": 68.75,
+        "seed_snip": 100,
+        "lean3": 87.5
+      },
+      "de": {
+        "n": 12,
+        "lean": 49.31,
+        "first": 33.33,
+        "hit5": 58.33,
+        "files": 59.72,
+        "snips": 37.5,
+        "seed_snip": 58.33,
+        "lean3": 27.08
+      },
+      "natural": {
+        "n": 12,
+        "lean": 65.97,
+        "first": 58.33,
+        "hit5": 100,
+        "files": 79.17,
+        "snips": 66.67,
+        "seed_snip": 100,
+        "lean3": 35.42
+      },
+      "exact": {
+        "n": 100,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 100.0,
+        "snips": 100.0,
+        "seed_snip": 100,
+        "lean3": 100.0
+      },
+      "split": {
+        "n": 100,
+        "lean": 99.0,
+        "first": 89.0,
+        "hit5": 100,
+        "files": 100.0,
+        "snips": 99.0,
+        "seed_snip": 99.0,
+        "lean3": 99.0
+      },
+      "blind_de": {
+        "n": 6,
+        "lean": 0.0,
+        "first": 0,
+        "hit5": 16.67,
+        "files": 16.67,
+        "snips": 0.0,
+        "seed_snip": 0,
+        "lean3": 0.0
+      },
+      "blind": {
+        "n": 12,
+        "lean": 8.33,
+        "first": 8.33,
+        "hit5": 33.33,
+        "files": 33.33,
+        "snips": 25.0,
+        "seed_snip": 25.0,
+        "lean3": 8.33
+      },
+      "blind_en": {
+        "n": 6,
+        "lean": 16.67,
+        "first": 16.67,
+        "hit5": 50.0,
+        "files": 50.0,
+        "snips": 50.0,
+        "seed_snip": 50.0,
+        "lean3": 16.67
+      }
+    },
+    "models": []
+  },
+  "with_model": {
+    "schema": "codecompass.lean_comparison.v1",
+    "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+    "manifest": "df29f1a6f8f7f5276dcd931720b539b57e6fcfd4e890c58d6021189efcbb0f1c",
+    "k": 5,
+    "implementation_sha256": "c2e08a54ca28c0ae4412e9a7815ca54aac87346ab5a253ebbb923b526e6e9639",
+    "suite_sha256": "5e0cf6fb580b7dfabe8eee8cc22f52cd995d62d7bf5f0f9774585b23059f7fc5",
+    "passages": 10246,
+    "summary": {
+      "main": {
+        "n": 8,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 72.92,
+        "snips": 65.62,
+        "seed_snip": 100,
+        "lean3": 82.29
+      },
+      "known": {
+        "n": 12,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 81.94,
+        "snips": 66.67,
+        "seed_snip": 100,
+        "lean3": 84.03
+      },
+      "extra": {
+        "n": 4,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 100.0,
+        "snips": 68.75,
+        "seed_snip": 100,
+        "lean3": 87.5
+      },
+      "de": {
+        "n": 12,
+        "lean": 49.31,
+        "first": 33.33,
+        "hit5": 58.33,
+        "files": 59.72,
+        "snips": 40.28,
+        "seed_snip": 58.33,
+        "lean3": 27.08
+      },
+      "natural": {
+        "n": 12,
+        "lean": 58.33,
+        "first": 58.33,
+        "hit5": 100,
+        "files": 83.33,
+        "snips": 69.44,
+        "seed_snip": 100,
+        "lean3": 32.64
+      },
+      "exact": {
+        "n": 100,
+        "lean": 100.0,
+        "first": 100,
+        "hit5": 100,
+        "files": 100.0,
+        "snips": 100.0,
+        "seed_snip": 100,
+        "lean3": 100.0
+      },
+      "split": {
+        "n": 100,
+        "lean": 100.0,
+        "first": 96.0,
+        "hit5": 100,
+        "files": 100.0,
+        "snips": 99.0,
+        "seed_snip": 99.0,
+        "lean3": 100.0
+      },
+      "blind_de": {
+        "n": 6,
+        "lean": 16.67,
+        "first": 0,
+        "hit5": 66.67,
+        "files": 66.67,
+        "snips": 33.33,
+        "seed_snip": 33.33,
+        "lean3": 16.67
+      },
+      "blind": {
+        "n": 12,
+        "lean": 16.67,
+        "first": 8.33,
+        "hit5": 58.33,
+        "files": 58.33,
+        "snips": 41.67,
+        "seed_snip": 41.67,
+        "lean3": 16.67
+      },
+      "blind_en": {
+        "n": 6,
+        "lean": 16.67,
+        "first": 16.67,
+        "hit5": 50.0,
+        "files": 50.0,
+        "snips": 50.0,
+        "seed_snip": 50.0,
+        "lean3": 16.67
+      }
+    },
+    "models": [
+      "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    ]
+  }
+}
