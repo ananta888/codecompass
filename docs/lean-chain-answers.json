@@ -1,0 +1,428 @@
+{
+  "rubric": [
+    "Jede Antwort erhält vier getrennte Punkte, je 0 oder 1. Keine halben Punkte.",
+    "K = Der zentrale Schluss wird richtig erklärt. Abschreiben des Ziels, bloße Nennung von Lemmata oder ein zentraler Widerspruch reichen nicht.",
+    "D = Mindestens ein relevanter zusätzlicher mathematischer Zusammenhang oder eine wesentliche Voraussetzung ist korrekt und konkret benannt. Die bloße Wiederholung der Frage reicht nicht.",
+    "B = Mindestens ein passender nummerierter Beleg für den wesentlichen Gedankenschritt, keine falsche Belegzuordnung. Ohne vorgelegte Quellen entfällt die Vergleichbarkeit dieses Punkts.",
+    "V = Verlässlichkeit. Keine erfundene oder durch den Ausschnitt nicht gedeckte entscheidende Behauptung, offene wesentliche Beweislücken kenntlich gemacht. Ein ehrliches Nichtwissen kann diesen Punkt erhalten."
+  ],
+  "cases": [
+    {
+      "question": "Explain why riemannZeta_eq_zero_re needs no second proof.",
+      "number": 1,
+      "ids": [
+        "lean:Main.lean:6::riemannZeta_eq_zero_re",
+        "lean:Main.lean:4::riemannHypothesis",
+        "lean:Statements.lean:3::RiemannZetaZerosOnLine",
+        "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+        "lean:New/Main.lean:174::New.grh"
+      ],
+      "prefix": {
+        "answer": "Die Aussage `riemannZeta_eq_zero_re` ist bereits in [1] bewiesen, und es ist keine zweite Beweisnotwendigkeit. Sie folgt direkt aus der Definition der Riemann-Zeta-Funktion und der Hypothese der Riemannsche Nullstellen. Die Voraussetzungen der Lemma [3] sind bereits erfüllt, da die Nullstellen der Riemann-Zeta-Funktion auf der Linie $ \\Re(s) = 1/2 $ liegen, was in [1] bereits gezeigt wird. Die Rolle der Lemmata [1] und [3] ist, dass sie die Notwendigkeit der Hypothese der Riemannsche Nullstellen bestätigen. Es gibt keine fehlende Belege oder Unsicherheit, da die Aussage direkt aus den gegebenen Quellen folgt.",
+        "score": "0100",
+        "review": "Die kritische Gerade ist erkannt. Der Grund für die direkte Übernahme des Terms fehlt. Die Antwort setzt das Ziel selbst voraus.",
+        "stop": "eos",
+        "input_tokens": 653,
+        "output_tokens": 191
+      },
+      "cards": {
+        "answer": "Die Aussage $ \\text{riemannZeta\\_eq\\_zero\\_re} $ ist eine direkte Wiederverwendung des Hilfssatzes $ \\text{riemannHypothesis} $, der bereits als Beweisterm gelten soll. Es gibt keine zusätzliche Beweisannahme, da der Hilfssatz bereits die Riemannsche Vermutung beweist. Die Aussage $ \\text{riemannZeta\\_eq\\_zero\\_re} $ folgt direkt aus dem Hilfssatz, ohne weitere Belege oder Schritte. [2]",
+        "score": "1111",
+        "review": "Qwen erkennt die unmittelbare Wiederverwendung des Beweisterms und benennt die bereits vorliegende Aussage [2]. Der Verweis auf [1] wäre präziser.",
+        "stop": "eos",
+        "input_tokens": 557,
+        "output_tokens": 129
+      },
+      "chain": {
+        "answer": "Die Aussage „riemannZeta_eq_zero_re“ ist eine direkte Anwendung des Hilfssatzes New.zeta_zeros_on_line mit dem Hilfssatz New.grh als Argument. Diese Aussage ist bereits in der Literatur als Beweisterm eingeführt, ohne weiteren Beweis zu benötigen. Es gibt keine zweite Beweisverpflichtung, da die Voraussetzungen des Hilfssatzes bereits erfüllt sind. [2]",
+        "score": "0100",
+        "review": "Die Anwendung im vorgelagerten Satz ist richtig. Die unmittelbare Übernahme von riemannHypothesis fehlt. Die Behauptung über die Literatur ist unbelegt.",
+        "stop": "eos",
+        "input_tokens": 435,
+        "output_tokens": 109
+      }
+    },
+    {
+      "question": "Simplify riemannHypothesis into a right half-plane argument and reflection.",
+      "number": 2,
+      "ids": [
+        "lean:Main.lean:4::riemannHypothesis",
+        "lean:New/Main.lean:200::New.zeta_zeros_on_line",
+        "lean:New/Main.lean:174::New.grh",
+        "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+        "lean:New/Main.lean:149::eventually_primeError_le_rpow"
+      ],
+      "prefix": {
+        "answer": "Die Aussage der Riemannschen Vermutung kann durch die Lemmata [1] und [3] in einen Argument für die rechte Hälfte der Kreisbahn (right half-plane) und die Reflexionsformel (reflection) vereinfacht werden. Die Voraussetzungen der Lemmata [1] und [3] garantieren, dass die Zetafunktion auf der rechten Hälfte der Kreisbahn nicht null ist, was die Vermutung unterstützt. Die Reflexionsformel wird durch die Lemmata [1] und [3] bewiesen, um die Symmetrie der Nullstellen der Zetafunktion zu zeigen. Die Rolle der Lemmata ist, die Existenz und Eigenschaften der Nullstellen der Zetafunktion zu beweisen.",
+        "score": "0000",
+        "review": "Eine Halbebene ist keine Kreisbahn. Die Quellen [1] und [3] liefern nicht die behauptete Reflexionsformel.",
+        "stop": "eos",
+        "input_tokens": 1063,
+        "output_tokens": 179
+      },
+      "cards": {
+        "answer": "[1] Die Riemannsche Vermutung kann durch die Anwendung des Hilfssatzes New.zeta_zeros_on_line mit New.grh als Argument bewiesen werden. [2] Der Hilfssatz New.zeta_zeros_on_line besagt, dass unter der Voraussetzung, dass keine Dirichlet-L-Funktion in Re s > 1/2 Nullstellen hat, die Riemannsche Vermutung gilt. [3] Der Hilfssatz New.grh besagt, dass keine Dirichlet-L-Funktion in Re s > 1/2 Nullstellen hat, außer bei der Pole s = 1. [4] Der Hilfssatz entireL_ne_zero_of_primeError_le gibt eine eine Seite-basierte Kriterium, das die Nullstellen der L-Funktion in Re s > β ausschließt. [5] Der Hilfssatz eventually_primeError_le_rpow gibt eine eine Seite-basierte Schranke für die PrimeError. Die Aussage kann somit in einen rechts halbplan argumentiert werden, indem",
+        "score": "0110",
+        "review": "Die Anwendung und die Polausnahme sind mit [1] bis [3] belegt. Die Spiegelung fehlt beim Abbruch.",
+        "stop": "limit",
+        "input_tokens": 593,
+        "output_tokens": 235
+      },
+      "chain": {
+        "answer": "Die Aussage der Riemannsche Vermutung kann durch die Hilfssätze [2] und [3] in eine Halb-Ebene-Argumentation umgeformt werden. Die Voraussetzung der Hilfssatz [2] ist, dass keine Dirichlet-L-Funktion null in Re s > 1/2 ist, was durch [3] bewiesen wird. Die Riemannsche Vermutung folgt dann direkt aus [2], da die Hilfssatz [2] die Halb-Ebene-Argumentation für die Nullstellen der Riemannschen Zeta-Funktion sicherstellt. Die Reflexionsformel wird durch die Hilfssätze [2] und [3] bewiesen.",
+        "score": "0100",
+        "review": "Der Übergang von [3] zu [2] ist erkannt. Die Reflexionsformel wird dort nicht wie behauptet bewiesen. Die tatsächliche Spiegelung fehlt.",
+        "stop": "eos",
+        "input_tokens": 630,
+        "output_tokens": 164
+      }
+    },
+    {
+      "question": "Explain New.grh using the prime error bound and analytic criterion.",
+      "number": 3,
+      "ids": [
+        "lean:New/Main.lean:174::New.grh",
+        "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+        "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+        "lean:New/Data/Different.lean:74::coprime_N₁_d",
+        "lean:Statements.lean:6::DirichletLNonvanishingRightOfHalf"
+      ],
+      "prefix": {
+        "answer": "Die Aussage von [1] beweist, dass die Dirichlet-L-Funktion $\\chi \\otimes \\rho$ nicht null ist, unter der Voraussetzung, dass die Prime Error-Bound $\\text{primeError} \\leq \\varepsilon$ gilt. Dies folgt aus der Analytischen Kriterium [2], das die Nicht-null-Eigenschaft der L-Funktion unter der Voraussetzung $\\rho.re > 8\\varepsilon + 2^{-1}$ beweist. Die Prime Error-Bound wird in [3] bewiesen, und die Analytische Kriterium [2] verwendet die Prime Error-Bound, um die Nicht-null-Eigenschaft der L-Funktion zu zeigen. Die Rolle der Lemmata ist, die Prime Error-Bound zu beweisen und die Analytische Kriterium zu nutzen, um die Nicht-null-Eigenschaft der L-Funktion zu zeigen.",
+        "score": "0100",
+        "review": "Der Zusammenhang mit dem Kriterium und der Wert für die Schwelle sind erkannt. Die eingesetzte Fehlerschranke und das Objekt χ ⊗ ρ sind falsch.",
+        "stop": "eos",
+        "input_tokens": 1107,
+        "output_tokens": 205
+      },
+      "cards": {
+        "answer": "Die Aussage \"DirichletLNonvanishingRightOfHalf\" beweist, dass für jedes Dirichletcharakter χ mod N mit NeZero(N) und s mit Re(s) > 1/2, das L-Funktion L(s, χ) nicht null ist. Dies folgt aus dem Hilfssatz [2], der eine einseitige Kriterium für die Nullstellen der L-Funktion liefert. Die Prime Error Bound [3] gibt eine obere Schranke für die Fehler in der Primzahlliste, was die Analytische Kriterium [5] unterstützt. Die Rolle der Lemmata ist, die Nullstellenbereiche der L-Funktion zu bestimmen und die Verifikation der Einseitigkeit der Nullstellen zu ermöglichen.",
+        "score": "0100",
+        "review": "Das Kriterium ist erkannt. Die Bedingung am Pol und die Wahl von β fehlen. [5] ist kein Kriterium.",
+        "stop": "eos",
+        "input_tokens": 745,
+        "output_tokens": 176
+      },
+      "chain": {
+        "answer": "Die Aussage der allgemeinen Riemannschen Vermutung für Dirichlet-L-Funktionen (New.grh) besagt, dass für jedes $ N \\geq 1 $ und jedes Dirichlet-Charakter $ \\chi \\mod N $ die Funktion $ L(s, \\chi) $ in der Halbebene $ \\text{Re } s > 1/2 $ nicht null ist, außer bei dem Pol $ s = 1 $ der Principalcharakter. Dies wird durch die Prime Error Bound und die analytische Kriterien bewiesen. Die Prime Error Bound (Hilfssatz [2]) liefert eine obere Schranke für die Fehler in der Primzahlliste, was zur Ermittlung der Nullstellen der $ L $-Funktionen führt. Die analytische Kriterien (Hilfssatz [1]) garantieren, dass die $ L $-Funktion in der Halbebene $ \\text{Re } s > \\beta $ nicht null ist, wobei $ \\beta = ",
+        "score": "0100",
+        "review": "Polausnahme und Halbebene stimmen. Kriterium und Fehlerschranke werden falsch zugeordnet. Die Antwort bricht bei β ab.",
+        "stop": "limit",
+        "input_tokens": 982,
+        "output_tokens": 235
+      }
+    },
+    {
+      "question": "Reduce eventually_primeError_le_rpow to the choice of data, window and main inequality.",
+      "number": 4,
+      "ids": [
+        "lean:New/Main.lean:149::eventually_primeError_le_rpow",
+        "lean:New/Data/DataExist.lean:49::exists_data",
+        "lean:New/Endgame/OneSidedCriterion.lean:73::IsPolar.exists_window_sub_mul_le",
+        "lean:New/Endgame/ShortAndEnough.lean:86::Data.remainder_eq",
+        "lean:New/Main.lean:121::star_inequality"
+      ],
+      "prefix": {
+        "answer": "Die Aussage `eventually_primeError_le_rpow` kann durch die Wahl der Daten, des Fensters und der Hauptungleichung bewiesen werden. Die Voraussetzungen der Lemmata [1] und [2] garantieren, dass die Fehler von `primeError` gegen Null konvergieren. Die Daten `D` und das Fenster `W` müssen so gewählt werden, dass die Fehlerabschätzung in der Form `primeError P.d P.N₀ x ≤ x ^ (8 * ε + 2⁻¹ - 1)` erfüllt ist. Die Hauptungleichung aus [1] liefert die Notwendigkeit der Wahl der Daten und des Fensters, um die Abschätzung zu beweisen. Die Lemmata [2] und [3] sind notwendig, um die Existenz der Daten und das Verhalten der Fehler zu beweisen. Die Belege für die Abschätzung sind in [1] und [2] enthalten.",
+        "score": "0100",
+        "review": "Der Exponent stimmt. Die einseitige Schranke liefert allein keine Konvergenz gegen null und das Hauptlemma wird falsch zugeordnet.",
+        "stop": "eos",
+        "input_tokens": 1417,
+        "output_tokens": 217
+      },
+      "cards": {
+        "answer": "Die Aussage „eventually_primeError_le_rpow“ kann durch die Wahl von Daten, Fenster und der Hauptungleichung bewiesen werden. Die Voraussetzungen [2] garantieren admissible Daten mit gewissen Skalen, die die Hauptungleichung [5] erfüllen. Die Hilfssätze [3] und [4] garantieren die Existenz eines zweiten Skalsens und die Upper-Bound für die Gewichtung der nicht-split Primzahlen. Die Ungleichung [1] liefert die obere Schranke für das Remainder, und die Filterung durch [2] ermöglicht die Reduktion auf die Wahl der Daten und Fenster. Die Schlussfolgerung folgt aus diesen Schritten.",
+        "score": "0100",
+        "review": "Die Skalen der Daten sind erkannt. Die Rolle des Fensters und die Identität [4] sind falsch zugeordnet.",
+        "stop": "eos",
+        "input_tokens": 737,
+        "output_tokens": 162
+      },
+      "chain": {
+        "answer": "Die Aussage $ \\text{eventually\\_primeError\\_le\\_rpow} $ kann durch Auswahl von admissiblen Daten, einem Fenster und der Hauptungleichung bewiesen werden. Die Voraussetzungen $ 0 < \\varepsilon < 1/100 $ und die Hilfssätze [2], [3], [4], [5] liefern die notwendigen Schranken und Beziehungen zwischen der Fehlerfunktion, der Datenstruktur und der Hauptungleichung. Die Wahl von $ x $, $ u $, $ a $, $ b $, $ w $ und der Parameter $ D $ ermöglicht die Umformulierung der Ungleichung in eine Form, die direkt beweisbar ist. Die Rolle der Hilfssätze ist, die notwendigen Schranken und Beziehungen zwischen den Variablen zu liefern, um die Hauptungleichung zu beweisen. Die Belege sind aus den genannten Quellen abgeleitet.",
+        "score": "0100",
+        "review": "Der ε-Bereich stimmt. Die Rollen von Fenster und Hauptungleichung bleiben offen. Die Hauptungleichung wird benutzt und nicht in diesem Schritt bewiesen.",
+        "stop": "eos",
+        "input_tokens": 1163,
+        "output_tokens": 225
+      }
+    },
+    {
+      "question": "Explain the two geometric inputs before cancelling the common height in star_inequality.",
+      "number": 5,
+      "ids": [
+        "lean:New/Main.lean:121::star_inequality",
+        "lean:New/Endgame/ShortAndEnough.lean:74::Data.abs_mainHeight_add_remainder_le",
+        "lean:New/Endgame/LongForms.lean:78::Data.exists_family_covolumeSq_le",
+        "lean:New/Endgame/LongForms.lean:63::Data.integral_forms_long",
+        "lean:New/Filling/FillingTheorem.lean:45::Data.finrank_rows_ne_zero"
+      ],
+      "prefix": {
+        "answer": "Die zwei geometrischen Inputs sind die Dimension $ d = D.rowDim $ und die Unit $ L = D.logB \\cdot D.budget $. Sie werden in der Schritt 1 verwendet, um die gemeinsame Höhe $ h $ zu eliminieren. Die Höhe $ h $ wird als $ D.mainHeight - D.m \\cdot D.remainder + L $ definiert, wobei $ L $ die Unit ist. Die Elimination der gemeinsamen Höhe ist notwendig, um die Ungleichung in der $ star_inequality $ zu vereinfachen. [1]",
+        "score": "0100",
+        "review": "Die Formel für h stimmt. Dimension und Fehlermaß werden jedoch mit den beiden geometrischen Abschätzungen verwechselt. [1] trägt diese Zuordnung nicht.",
+        "stop": "eos",
+        "input_tokens": 1210,
+        "output_tokens": 124
+      },
+      "cards": {
+        "answer": "Die beiden geometrischen Inputs sind die Haupthöhe $ h_{\\text{main}} $ und die Menge der ununtwältigen Bilder der Spalten. Sie werden kombiniert, um eine obere Schranke für die Gewichteten nicht-split Primzahlen zu ergeben. Die gemeinsame Höhe wird gekürzt, um die Ungleichung $ D.m \\cdot D.remainder \\leq D.logB^2 \\cdot D.budget $ zu beweisen. [2], [3], [4] belegen die Rolle der Haupthöhe und der ununtwältigen Bilder, während [5] die Existenz eines nicht-null endlichen Räums der Zeilen belegt.",
+        "score": "0100",
+        "review": "Der positive Rang ist erwähnt, aber die beiden geometrischen Schranken werden mit beteiligten Größen verwechselt.",
+        "stop": "eos",
+        "input_tokens": 674,
+        "output_tokens": 155
+      },
+      "chain": {
+        "answer": "Die beiden geometrischen Inputs sind die Haupthöhe $ h_{\\text{main}} $ und der Rest $ \\text{rem} $. Sie werden in der Ungleichung $ m \\cdot \\text{rem} \\leq (\\log b)^2 \\cdot \\𝓑 $ kombiniert. Die Haupthöhe wird in der Umformung mit [2] durch $ h_{\\text{main}} - 3fa \\log^4 b $ ersetzt, um den Fehler zu reduzieren. Die Rolle der Hilfssätze [1] und [4] ist, die Fehlergrenzen zu beweisen und die gemeinsame Höhe zu kürzen. [2] liefert eine grobe Schranke, [4] beweist die Fehlerabschätzung. Die fehlenden Dimensionen und die Indexgenauigkeit sind nicht vollständig belegt.",
+        "score": "0100",
+        "review": "Die grobe Schranke ist erkannt. Haupthöhe und Rest sind keine zwei geometrischen Abschätzungen. [2] liefert die behauptete Ersetzung nicht.",
+        "stop": "eos",
+        "input_tokens": 615,
+        "output_tokens": 192
+      }
+    },
+    {
+      "question": "Explain the twist and Landau steps in entireL_ne_zero_of_primeError_le.",
+      "number": 6,
+      "ids": [
+        "lean:New/Endgame/OneSidedCriterion.lean:28::entireL_ne_zero_of_primeError_le",
+        "lean:Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean:193::exists_entireL_quadTwist_ne_zero",
+        "lean:Lib/Analytic/Landau/PolarLandau.lean:88::IsPolar.landau",
+        "lean:New/Endgame/PrimeError.lean:69::isPolar_primeError",
+        "lean:Lib/Analytic/Landau/PolarLandau.lean:64::tendsto_sub_mul_logDeriv_entireL"
+      ],
+      "prefix": {
+        "answer": "Die Lemma [1] beweist, dass die Dirichlet-Charakterfunktion $\\chi$ und die Parameter $\\rho$ in der Formel $\\text{entireL}(\\chi, \\rho)$ nicht null sind. Die Schlüsselstellung ist die Anwendung des **Landau-Schritts** [3], der die Konvergenz der Funktionen im Bereich $\\rho$ sicherstellt. Die **Twist** in der Formel bezieht sich auf die quadratische Twist der Dirichlet-Charakterfunktion, die in der Formel $@quadTwist$ definiert ist. Die Voraussetzungen wie $d \\% 8 = 7$ und $M$-Koprime $d$ sind notwendig, um die Konvergenz zu garantieren. Die Rolle der Lemmata [4] und [5] ist, die analytische Eigenschaften der Funktionen zu beweisen, um die Nicht-null-Eigenschaft zu zeigen.",
+        "score": "0100",
+        "review": "Der quadratische Twist und die arithmetischen Bedingungen sind erkannt. Landau zeigt das Verschwinden eines Residuums, keine Konvergenzaussage wie behauptet.",
+        "stop": "eos",
+        "input_tokens": 1523,
+        "output_tokens": 219
+      },
+      "cards": {
+        "answer": "Die Aussage beweist, dass die Dirichletcharakterfunktion `χ` auf der Halbplane `Re s > β` nicht null ist, unter der Voraussetzung, dass die Prime Fehlerfunktion `primeError` unter der Halbplane `Re s > β` beschränkt ist. Dies folgt aus dem Hilfssatz [4], der die Polarität der Prime Fehlerfunktion beschreibt, und dem Lemma [3], das Landau’s Lemma anwendet, um die Nullstellen der Prime Fehlerfunktion zu beweisen. Die Voraussetzungen der Aussage sind die Existenz eines Einheitsträgers `a` mod `M`, die Primitivität der Primzahlen, und die Beschränkung der Prime Fehlerfunktion unter der Halbplane. Die Schlussfolgerung ist, dass die Prime Fehlerfunktion in der Halbplane `Re s > β` nicht null ist.",
+        "score": "0100",
+        "review": "Die Polarität ist richtig zugeordnet, aber das Verschwinden des Residuums wird mit einer Nullstellenaussage über den Fehler verwechselt.",
+        "stop": "eos",
+        "input_tokens": 986,
+        "output_tokens": 214
+      },
+      "chain": {
+        "answer": "Die Twist-Step ist eine Aussage über die Nullstellen von `entireL χ` auf der Halbplane re s > β, unter der Voraussetzung, dass bestimmte Primzahlen ≡ 7 mod 8 und zu M coprimen sind. Die Landau-Step ist eine Anwendung von Landau's Lemma, das zeigt, dass die Residuen bei s > β null sind, wenn die Funktionen R_M(x) und die Residuen der L-Funktionen konvergieren. Die Voraussetzungen sind β > 1/2, a ein Einheit mod M mit Primzahlen ≡ 7 mod 8, und R_M(x) ≤ x^{β−1} für große x. Die Lemmata [4] und [3] helfen, die Polarität und die Nullstellen der L-Funktionen zu beweisen.",
+        "score": "0100",
+        "review": "Voraussetzungen und verschwindende Residuen sind erkannt. Die Rolle des Twists fehlt, Konvergenz ist keine passende Begründung und [3] liefert keine direkte Nullstellenaussage.",
+        "stop": "eos",
+        "input_tokens": 984,
+        "output_tokens": 194
+      }
+    },
+    {
+      "question": "Reduce New.zeros_on_line to reflection and the nonvanishing hypothesis.",
+      "number": 7,
+      "ids": [
+        "lean:New/Main.lean:194::New.zeros_on_line",
+        "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+        "lean:Statements.lean:10::DirichletLZerosOnLine",
+        "lean:Statements.lean:6::DirichletLNonvanishingRightOfHalf",
+        "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero"
+      ],
+      "prefix": {
+        "answer": "[1] Beweis von New.zeros_on_line: Angenommen $ h $ ist die Bedingung, dass keine Dirichlet-L-Funktion in $ \\text{Re } s > 1/2 $ null ist (außer im Pol $ s = 1 $). Dann folgt aus der Nichtnullität in $ \\text{Re } s > 1/2 $ und der Nichtnullität in $ \\text{Re } s < 1 $, dass alle Nullstellen $ s \\ne 1 $ der Dirichlet-L-Funktion in $ \\text{Re } s = 1/2 $ liegen. Dies folgt aus der Nichtnullität in $ \\text{Re } s > 1/2 $ und der Nichtnullität in $ \\text{Re } s < 1 $, sowie der Existenz von $ \\chi $, die die Nichtnullität in $ \\text{Re } s = 1/2 $ sicherst. [2] Die Nichtnullität in $ \\text{Re } s > 1/2 $ und $ \\text{",
+        "score": "0100",
+        "review": "Die Ausgangshypothese rechts von ½ ist erkannt. Links wird eine unzulässige Nullstellenfreiheit angenommen. Die Ausgabe bricht ab.",
+        "stop": "limit",
+        "input_tokens": 817,
+        "output_tokens": 235
+      },
+      "cards": {
+        "answer": "Die Aussage $ \\text{New.zeros_on_line} $ folgt aus der Hypothese $ h: \\text{DirichletLNonvanishingRightOfHalf} $ und dem Symmetrielemma [2]. Die Voraussetzungen $ 0 < \\text{Re } s < 1 $ und $ \\text{DirichletCharacter.LFunction } \\chi \\text{ } s = 0 $ implizieren durch das Symmetrielemma [2] dass $ \\text{Re } s = 1/2 $. Die Lemmata [1] und [4] garantieren, dass unter den gegebenen Voraussetzungen die Nullstellen auf der Linie $ \\text{Re } s = 1/2 $ liegen. Die Beweisannahme $ h $ sicherstellt, dass keine Nullstelle auf der Linie $ \\text{Re } s > 1/2 $ existiert. Daher folgt $ \\text{New.zeros_on_line} $.",
+        "score": "0100",
+        "review": "Die rechte Halbebene stimmt. Die Symmetrie alleine erzwingt die Gerade nicht. [4] ist die Definition einer Voraussetzung.",
+        "stop": "eos",
+        "input_tokens": 672,
+        "output_tokens": 219
+      },
+      "chain": {
+        "answer": "[1] Verwendet GRH (Gross-Hodge-Riemann Hypothese) unter der Voraussetzung, dass die Dirichlet-L-Funktion für alle Moduli χ nicht in Re s > 1/2 null ist. [2] Verwendet das Hilfssatz [5] zur Behandlung der Eulerfaktoren. [1] Verwendet die Symmetrie der Nullstellen (Hilfssatz [2]) zur Beziehung zwischen L(s, χ) und L(1 − s, χ⁻¹). Die Reduktion erfolgt durch die Verknüpfung von GRH, der Symmetrie und der Nichtnullstellenannahme.",
+        "score": "0110",
+        "review": "[2] belegt die Spiegelung zum inversen Charakter. Die Bedeutung von GRH ist erfunden, der Ausschluss links und die Gamma-Bedingung fehlen.",
+        "stop": "eos",
+        "input_tokens": 455,
+        "output_tokens": 153
+      }
+    },
+    {
+      "question": "Explain LFunction_eq_zero_re_of_isPrimitive via the general theorem and its proof.",
+      "number": 8,
+      "ids": [
+        "lean:Main.lean:12::LFunction_eq_zero_re_of_isPrimitive",
+        "lean:Main.lean:10::LFunction_eq_zero_re",
+        "lean:Statements.lean:14::PrimitiveDirichletLZerosOnLine",
+        "lean:New/Main.lean:194::New.zeros_on_line",
+        "lean:New/Main.lean:174::New.grh"
+      ],
+      "prefix": {
+        "answer": "Die Aussage `LFunction_eq_zero_re_of_isPrimitive` besagt, dass wenn eine Dirichlet-Charaktereistik χ isPrimitive und die L-Funktion χ an einer Stelle s mit 0 < Re(s) < 1 null ist, dann Re(s) = 1/2 ist. Dies folgt aus dem Satz über die Nullstellen der L-Funktion, der in [2] bewiesen wird. Die Voraussetzung ist, dass die L-Funktion in der Halb-Reihe Re(s) > 1/2 nicht null ist, was in [4] gegeben ist. Die Lemma [3] zeigt, dass die Nullstellen der L-Funktion in der Halb-Reihe Re(s) = 1/2 liegen, wenn die Charaktereistik isPrimitive ist. Die Beweisstruktur verwendet die Eigenschaften der L-Funktion und die Nullstellenpositionen, die in [2] und [4] abgeleitet werden.",
+        "score": "1100",
+        "review": "Der allgemeine Satz und der offene Streifen stimmen. [3] definiert das Ziel und [4] setzt die Nullstellenfreiheit voraus, statt sie zu beweisen.",
+        "stop": "eos",
+        "input_tokens": 728,
+        "output_tokens": 221
+      },
+      "cards": {
+        "answer": "[LFunction_eq_zero_re_of_isPrimitive] ist eine direkte Anwendung des Hilfssatzes [2], wobei [4] und [5] die Voraussetzungen für die Existenz der Nullstellen auf der Halbgerade geben. Die Aussage [3] besagt, dass eine primitive Dirichletcharaktere auf der Halbgerade Nullstellen hat, wenn die Nullstellen auf der Halbgerade existieren. Die Nullstellen auf der Halbgerade sind durch [4] und [5] gegeben, und [3] beweist die Aussage direkt.",
+        "score": "1000",
+        "review": "Die direkte Anwendung ist erkannt. Die Existenz von Nullstellen folgt aus keiner der angeführten Aussagen. [3] ist eine Definition.",
+        "stop": "eos",
+        "input_tokens": 588,
+        "output_tokens": 131
+      },
+      "chain": {
+        "answer": "Die Aussage $ LFunction_eq_zero_re_N_χ $ ist eine direkte Anwendung des Hilfssatzes $ New.zeros_on_line $ unter Verwendung des Hilfssatzes $ New.grh $. Sie besagt, dass für eine primitive Dirichletcharakter $ χ $ und eine komplexe Zahl $ N $, die Nullstellen der Dirichlet-L-Funktion $ L(s, χ) $ im Halbplan $ \\text{Re } s > 0 $ nur im Reellen $ \\text{Re } s = 1/2 $ liegen. Dies folgt aus der Ganzheit der Dirichlet-L-Funktion unter der Voraussetzung, dass keine Nullstelle im Halbplan $ \\text{Re } s > 1/2 $ existiert. Die Rolle der Lemmata ist, die Voraussetzungen für die Anwendung der Theorie zu gewährleisten, insbesondere die Ganzheit der Dirichlet-L-Funktion und die Existenz der Nullstellen im Halbplan $ \\text{Re }",
+        "score": "0100",
+        "review": "Der Beweis des allgemeinen Satzes über New.grh und New.zeros_on_line ist erkennbar. Die Spezialisierung fehlt, der Modul ist keine komplexe Zahl und der Streifen wird vergrößert.",
+        "stop": "limit",
+        "input_tokens": 455,
+        "output_tokens": 235
+      }
+    },
+    {
+      "question": "How does LFunction_one_sub_eq_zero reduce to primitive characters and Euler factors?",
+      "number": 9,
+      "ids": [
+        "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:27::LFunction_one_sub_eq_zero",
+        "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:14::prod_euler_factor_ne_zero",
+        "lean:Lib/General/NumberTheory/ZeroSymmetry.lean:21::exists_isPrimitive_changeLevel_eq"
+      ],
+      "prefix": {
+        "answer": "Die Aussage $ LFunction_one_sub_eq_zero $ wird durch die Existenz eines primitiven Charakters $ \\psi $ und die Euler-Faktoren bewiesen. Die Voraussetzungen $ s \\ne 0 $ und $ s \\ne 1 $ garantieren, dass die Gamma-Faktoren nicht in der Nähe der Pole liegen. Die Lemmata [1] und [3] zeigen, dass $ \\chi $ durch einen primitiven Charakter $ \\psi $ induziert wird, und die Euler-Faktoren sind nicht null. Somit folgt $ L(1 - s, \\chi^{-1}) = 0 $, wenn $ L(s, \\chi) = 0 $. Die Rolle der Euler-Faktoren ist, die Nicht-nullität zu gewährleisten, und die primitiven Charaktere sind notwendig, um die Induktion zu ermöglichen. [1], [2], [3] werden genutzt.",
+        "score": "0100",
+        "review": "Der induzierende Charakter und die Eulerfaktoren stimmen. Re s ≠ 0 wird abgeschwächt, die Gamma-Alternative aus [1] fehlt und der Schluss ist so ungültig.",
+        "stop": "eos",
+        "input_tokens": 653,
+        "output_tokens": 209
+      },
+      "cards": {
+        "answer": "Die Aussage $ LFunction_one_sub_eq_zero $ folgt aus dem Hilfssatz [3], da jedes komplexe Dirichlet-Charakter $\\chi$ induziert wird durch einen primitive Charakter $\\psi$ mod $M$, wobei $M$ ein Divisor von $N = \\chi$-Modul ist. Die Voraussetzung $ \\text{Re } s \\neq 0 $ und $ s \\neq 1 $ wird durch [2] gewährleistet. Die Aussage $ \\chi.\\gammaFactor s = 0 \\lor LFunction \\chi^{-1} (1 - s) = 0 $ folgt aus dem Symmetrievon Nullstellen der L-Funktion, wie in [1] beschrieben. Die Rolle der Euler-Faktoren wird durch [2] belegt, da die Produkt-Nullheit sicherstellt, dass die L-Funktion nicht null ist.",
+        "score": "0100",
+        "review": "Der primitive Charakter und die Alternative stimmen. [2] setzt Re s ≠ 0 voraus und garantiert nicht beide Bedingungen. Die Aussage zum Eulerprodukt ist vertauscht.",
+        "stop": "eos",
+        "input_tokens": 502,
+        "output_tokens": 205
+      },
+      "chain": {
+        "answer": "Die Aussage $ LFunction_one_sub_eq_zero $ wird durch die Hilfssätze [1] und [3] reduziert. Die Voraussetzungen $ s \\neq 0 $ und $ s \\neq 1 $ garantieren, dass $ L(s, \\chi) = 0 $ eine Pole der Gamma-Faktor von $ \\chi $ ist. Durch die Existenz eines primitives Charakters $ \\psi $ mod $ M $ (vgl. [3]) wird die Darstellung von $ \\chi $ als induziertes Charakters beschrieben. Die Euler-Faktoren $ 1 - \\chi(p)p^{-s} $ über den Primzahlen $ p $, die $ M $ teilen, sind in [2] nicht null, was die Gültigkeit der Aussage sicherstellt. Die Reduktion erfolgt durch die Verwendung der Hilfssätze [1] und [2], wobei die Rolle der primitive Charakters und der Euler-Faktoren klar wird.",
+        "score": "0100",
+        "review": "Induktion über einen primitiven Charakter stimmt. Re s ≠ 0 wird zu s ≠ 0. Die Gamma-Alternative wird als Gewissheit ausgegeben, sodass [2] nicht korrekt eingesetzt ist.",
+        "stop": "eos",
+        "input_tokens": 562,
+        "output_tokens": 222
+      }
+    },
+    {
+      "question": "Expand primeError_eq_sum using the definitions of the weighted sum and error.",
+      "number": 10,
+      "ids": [
+        "lean:New/Endgame/PrimeError.lean:60::primeError_eq_sum",
+        "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+        "lean:New/Endgame/PrimeError.lean:38::primeError",
+        "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+        "lean:New/Endgame/PrimeError.lean:25::lambdaClass"
+      ],
+      "prefix": {
+        "answer": "Die Aussage $ \\text{primeError} \\, d \\, M \\, z = \\sum_{\\nu \\in Icc\\ 1\\ A} \\lambda(\\nu) \\left( \\frac{1}{\\nu} - \\frac{1}{z} \\right) $ wird durch die Definition von $ \\text{primeError} $ und $ \\lambdaSum $ beweisen. Die Summe $ \\lambdaSum $ ist ein gewichteter Summen-Expansions-Expresion, die die Fehler in der Approximation von $ \\log x $ durch $ \\sum_{\\nu \\leq x} \\lambda(\\nu) \\frac{1}{\\nu} $ beschreibt. Die Voraussetzungen $ 0 < z \\leq A $ und $ \\text{NeZero} \\, M $ garantieren, dass die Summen konvergieren. Die Lemma $ \\text{primeError\\_eq\\_sum} $ zeigt, dass $ \\text{primeError} $ gleich dieser Summe ist.",
+        "score": "0100",
+        "review": "Der Bereich 0 < z ≤ A stimmt. In der Formel fehlen positiver Teil und beide Korrekturterme. Bei endlichen Summen ist die angeführte Konvergenz kein Argument.",
+        "stop": "eos",
+        "input_tokens": 783,
+        "output_tokens": 226
+      },
+      "cards": {
+        "answer": "Die Aussage `primeError d M z = ∑ ν ∈ Icc 1 A, λ(ν)(A/ν − A/z)⁺ / A - z.log / φ M - re (logDerivMean d M 1)` wird durch die Definition `primeError` und `lambdaSum` beweisen. Die Summe ∑ ν ∈ Icc 1 A, λ(ν)(A/ν − A/z)⁺ ist ein gewichteter Summen-Expression, wobei λ(ν) die Gewichtung ist. Die Definition `lambdaSum` liefert die Summe ∑ ν ∈ Icc 1 A, λ(ν) ν^{r−1} mit r = 1, was hier als ∑ ν ∈ Icc 1 A, λ(ν) entspricht. Die Gleichheit folgt aus der Definition von `primeError`, wobei die Summe ∑ ν ∈ Icc 1 A, λ(ν)(A/ν − A/z)⁺ / A als Teil der Ausdrucksformel dargestellt wird. Die Vora",
+        "score": "0100",
+        "review": "Der positive Teil und die Korrekturterme sind erfasst. Bei r = 1 fehlt die Normierung. Das Abschreiben der Gleichung ersetzt keine Herleitung.",
+        "stop": "limit",
+        "input_tokens": 700,
+        "output_tokens": 235
+      },
+      "chain": {
+        "answer": "Die Aussage primeError_eq_sum wird durch die Definitionen von `lambdaSum` und `primeError` beweisen. Die Summe ∑_{ν ∈ Icc 1 A, lambdaClass d M ν} (A/ν − A/z)⁺ ist ein gewichteter Summanden, der in der Definition von `primeError` verwendet wird. Die Voraussetzungen sind 0 < z ≤ A und die Definitionen von `lambdaClass` und `lambdaSum`. Die Rolle der Lemmata ist, die Beziehung zwischen den Summen zu zeigen. [1], [3], [2] belegen die Aussage.",
+        "score": "0100",
+        "review": "Der Bereich 0 < z ≤ A stimmt. Der positive Teil ist zu erkennen, doch die Normierung fehlt und es gibt nur einen pauschalen Sammelverweis.",
+        "stop": "eos",
+        "input_tokens": 638,
+        "output_tokens": 139
+      }
+    },
+    {
+      "question": "Explain the weights and logarithmic term of primeError.",
+      "number": 11,
+      "ids": [
+        "lean:New/Endgame/PrimeError.lean:38::primeError",
+        "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+        "lean:New/Endgame/PrimeError.lean:33::logDerivMean",
+        "lean:New/Endgame/PrimeError.lean:25::lambdaClass",
+        "lean:Lib/General/NumberTheory/QuadField.lean:26::quadTwist"
+      ],
+      "prefix": {
+        "answer": "Die Weights in `primeError` sind definiert als $ r = 0, 1, \\ldots $, und die logarithmische Terme entstehen durch die Summe über die Charakteren $ \\xi \\mod M $ von $ \\logDerivMean $, die die Ableitung der L-Funktion beschreiben. Die Voraussetzungen sind die Existenz der L-Funktionen und die Konvergenz der Reihen. Die Lemmata [1] und [3] belegen die Definition und die Rolle der Terme in der Fehlerfunktion. Die Aussage ist belegt durch [1] und [3].",
+        "score": "0100",
+        "review": "Die Mittelung über Charaktere ist erkennbar. Die Gewichte und der Hauptterm werden nicht korrekt angegeben. [3] definiert eine Differenz logarithmischer Ableitungen.",
+        "stop": "eos",
+        "input_tokens": 619,
+        "output_tokens": 147
+      },
+      "cards": {
+        "answer": "Die Weights in der Formel sind definiert als λ(ν) = Λ(ν)(1 − (ν/d)) für ν ≡ 1 mod M, sonst 0. Die Summe ∑_{ν≤x} λ(ν) ist eine Summe über die von Mangoldt-Funktionen mit einer Gewichtung. Die logarithmische Terme entstehen durch die Summe über die Ableitungen der Dirichlet-Charaktere und sind definiert durch logDerivMean. Die Aussage [NeZero M] x ist eine Kombination dieser Summen und Terme, die die Fehler in der Approximation der Prime Error beschreiben. Die Belege [2] und [4] definieren die Weights, [3] die logDerivMean, und [5] die quadTwist.",
+        "score": "0100",
+        "review": "Die arithmetischen Gewichte stimmen. Der Faktor 1/ν − 1/x und der konkrete Logarithmusterm fehlen. [NeZero M] ist keine Kombination der Summen.",
+        "stop": "eos",
+        "input_tokens": 576,
+        "output_tokens": 180
+      },
+      "chain": {
+        "answer": "Die Weights λ(ν) in der Definition von primeError sind die von Mangoldt-Funktion Λ(ν) multipliziert mit (1 − (ν/d)), wobei ν ≡ 1 mod M. Die logarithmische Terme entstehen durch die Summe über die partiellen Ableitungen der L-Funktionen, die in der Definition von logDerivMean definiert sind. Die Voraussetzung ist, dass die L-Funktionen vollständig definiert sind und die Klassen von χ mod N und d korrekt abgebildet werden. Die Rolle der Lemmata ist, die Konvergenz und die Eigenschaften der Summen zu beweisen. [1], [4], [2], [5]",
+        "score": "0100",
+        "review": "Das arithmetische Gewicht stimmt. Der Summenfaktor und der Logarithmusterm fehlen. Die Konvergenzbehauptung ist unbelegt.",
+        "stop": "eos",
+        "input_tokens": 529,
+        "output_tokens": 172
+      }
+    },
+    {
+      "question": "Explain abs_lambdaSum_exp_le via the bound on each term.",
+      "number": 12,
+      "ids": [
+        "lean:New/Endgame/PrimeError.lean:45::abs_lambdaSum_exp_le",
+        "lean:New/Endgame/PrimeError.lean:41::lambdaClass_nonneg_and_abs_le",
+        "lean:New/Endgame/PrimeError.lean:29::lambdaSum",
+        "lean:New/Endgame/PrimeError.lean:25::lambdaClass"
+      ],
+      "prefix": {
+        "answer": "Die Aussage `abs_lambdaSum_exp_le` folgt aus der Schätzung von jedem Summanden. Jeder Summand in der Summe ist abs(lambdaClass d M k) / k, und da 0 ≤ lambdaClass d M k ≤ 2 * k, folgt abs(lambdaClass d M k) ≤ 2 * k. Die Summe über k ∈ Icc 1 ⌊y⌋₊ ist dann ≤ 2 * y. Da der Summand y^r in der Summe vorkommt, folgt abs(lambdaSum d M r (rexp v)) ≤ 2 * rexp v. Die Schätzung ist unter Verwendung des Lemmas `lambdaClass_nonneg_and_abs_le` und der Abschätzung der Summe. [2]",
+        "score": "0110",
+        "review": "[2] belegt die Einzelschranke. Der Faktor kʳ fehlt im angegebenen Summanden. Die Normierung wird falsch erklärt.",
+        "stop": "eos",
+        "input_tokens": 622,
+        "output_tokens": 168
+      },
+      "cards": {
+        "answer": "Die Aussage $ | \\lambdaSum d M r (rexp v) | \\leq 2 \\cdot rexp v $ wird durch die Dreiecksungleichung beweisen. Die Summe $ \\lambdaSum d M r (rexp v) $ besteht aus den Terme $ y^{-r} \\sum_{1 \\leq \\nu \\leq y} \\lambda(\\nu) \\nu^{r-1} $. Jeder Term $ \\lambda(\\nu) \\nu^{r-1} $ hat die Abschätzung $ |\\lambda(\\nu) \\nu^{r-1}| \\leq 2 \\nu^{r-1} $, da $ \\lambda(\\nu) \\leq 2 \\nu $ (vgl. [2]). Die Summe über alle $ \\nu $ ist dann $ \\sum_{1 \\leq \\nu \\leq y} 2 \\nu^{r-1} $, was durch die Dreiecksungleichung abgeschätzt wird als $ 2 y^{r-1} $. Die gesamte Summe ist",
+        "score": "0110",
+        "review": "Die Normierung und die Einzelschranke aus [2] stimmen. Beim Multiplizieren geht der Faktor ν verloren. Die Antwort bricht ab.",
+        "stop": "limit",
+        "input_tokens": 519,
+        "output_tokens": 235
+      },
+      "chain": {
+        "answer": "Die Aussage $ |\\lambdaSum d M r (rexp v)| \\leq 2 \\cdot rexp v $ wird durch die Dreiecksungleichung beweisen. Jeder Begriff in der Summe $ \\lambda(ν) ν^{r-1} $ hat die Abschätzung $ |\\lambda(ν) ν^{r-1}| \\leq 2 \\cdot ν^{r-1} $, wie in [2]. Die Summe der Abschätzungen ist dann $ \\sum_{1 \\leq ν \\leq y} 2 \\cdot ν^{r-1} \\leq 2 \\cdot y^{r-1} $, da die Anzahl der Terme $ y $ ist. Mit der Dreiecksungleichung folgt $ |\\lambdaSum d M r (rexp v)| \\leq 2 \\cdot rexp v $. Die genannte Abschätzung in [1] ist notwendig, um die Summe zu bounden.",
+        "score": "0100",
+        "review": "Die Dreiecksungleichung ist passend. Qwen verliert den Faktor ν und schreibt [2] explizit eine falsche Schranke zu.",
+        "stop": "eos",
+        "input_tokens": 492,
+        "output_tokens": 219
+      }
+    }
+  ]
+}
