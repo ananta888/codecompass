@@ -32,7 +32,7 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 
 <label>Modell <select aria-label="Modell" [ngModel]="cfg.model" (ngModelChange)="switchModel($event)">
 <option value="qwen">Qwen3 1,7B · Browser</option><option value="mini">Qwen3 0,6B · Browser</option>
-<option value="dory" [disabled]="!dory">Dory 2.0 · lokaler Server</option></select></label>
+@if(!hosted){<option value="dory" [disabled]="!dory">Dory 2.0 · lokaler Server</option>}</select></label>
 @if(cfg.model==='mini'){
 <a target="_blank" rel="noopener" href="https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf">Mini-GGUF (397 MB)</a>
 <label>Basismodell ohne Prüfer-LoRA <input type="file" accept=".gguf" (change)="choose($any($event.target))"></label>
@@ -58,9 +58,9 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 <label>Max. Tokens {{cfg.limit}} <input type="range" min="8" max="256" step="8" [value]="cfg.limit" (input)="cfg.limit=+$any($event.target).value"></label>
 <label>Aufgabe <textarea rows="3" maxlength="160" [value]="cfg.task" (input)="cfg.task=$any($event.target).value"></textarea></label>
 </details>
-<details><summary>Dory verbinden</summary>
+@if(!hosted){<details><summary>Dory verbinden</summary>
 <p>Nur mit serve_dory.py auf diesem Gerät. Fragen und Belege gehen dann an 127.0.0.1:18756.</p>
-<input #token type="password" autocomplete="off" placeholder="Sitzungsschlüssel"><button (click)="connect(token)">Verbinden</button></details>
+<input #token type="password" autocomplete="off" placeholder="Sitzungsschlüssel"><button (click)="connect(token)">Verbinden</button></details>}
 </fieldset></details>}
 @if(!node){<p>Freie Frage · Für einen Beleg einen Knoten antippen.</p>}
 @if(extra.length){<details><summary>Belegvorschau · {{extra.length}} zusätzlich</summary><small>{{source(provider?2000:620)}}</small></details>}
@@ -161,12 +161,14 @@ export class Chat implements OnDestroy{
  }
  @Input() catalog:Record<string,string>={};
  roles=roles.map(r=>({...r,overlay:document.getElementById('adapter')?.dataset['label']?'embedded':''}));role=1;
+ readonly hosted=document.querySelector('meta[name="cc-hosted"]')!==null;
  file?:File;mini?:File;model?:File;dory?:Dory;doryKeys:string[]=[];
  get cfg(){return this.roles[this.role]}
  modelName(){return models[this.cfg.model as keyof typeof models]}
  options(){return (this.cfg.model==='qwen'?Object.keys(this.catalog):this.doryKeys).filter(k=>k.endsWith('-'+this.cfg.id+'.gguf')||k==='lessons.gguf').sort()}
  ready(){return this.cfg.model==='dory'?!!this.dory:this.cfg.model==='mini'?!!this.mini:!!this.file&&(this.cfg.overlay!=='custom'||!!this.cfg.adapter)}
  async connect(el:HTMLInputElement){
+   if(this.hosted){el.value="";return;}
   this.busy.set(true);
   try{
    const server=new Dory(el.value.trim());el.value='';

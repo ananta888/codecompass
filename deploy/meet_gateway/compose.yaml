@@ -1,0 +1,41 @@
+services:
+  codecompass-api:
+    image: ${CODECOMPASS_IMAGE:?pin the tested local image}
+    container_name: codecompass-api
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    pids_limit: 64
+    networks: [existing]
+    volumes:
+      - /opt/ananta/codecompass/data:/data
+      - /opt/ananta/codecompass/secrets:/run/cc-secrets:ro
+    healthcheck:
+      test: ["CMD","python3","-c","import urllib.request,json; d=json.load(urllib.request.urlopen('http://127.0.0.1:8080/codecompass/api/health',timeout=3)); assert d['service']=='codecompass-api' and d['status']=='ready'"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+  codecompass-web:
+    image: ${CODECOMPASS_IMAGE:?pin the tested local image}
+    container_name: codecompass-web
+    command: ["python3","/app/web.py"]
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    pids_limit: 64
+    networks: [existing]
+    healthcheck:
+      test: ["CMD","python3","-c","import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8080/codecompass/',timeout=3); assert b'CodeCompass' in r.read(4096)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+networks:
+  existing:
+    external: true
+    name: ananta-public_default

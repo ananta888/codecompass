@@ -27,8 +27,8 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 @else{<button (click)="voice.disconnect()">Fish deaktivieren und Schlüssel löschen</button>}
 }@else{
 @if(voice.fish.sharedAvailable){
-<button (click)="voice.community()">Gemeinschaftszugang nutzen</button>
-<small>Über den angemeldeten Serverzugang. Je nach Kontingent mit Wartezeit.</small>}
+<a href="/codecompass/api/auth/login">Mit Ananta-Konto anmelden</a><button (click)="voice.community()">Gemeinschaftszugang nutzen</button>
+<small>Gemeinschaft standardmäßig 5× gebremst und limitiert; eigene Schlüssel ohne künstliche Wartezeit. Nur Gratis-Fish.</small>}
 <label>OpenRouter-Schlüssel für Sprache
 <input #key48 type="password" aria-label="OpenRouter-Sprachschlüssel" autocomplete="off" spellcheck="false" style="width:100%;font-size:16px;padding:8px;margin:6px 0" placeholder="sk-or-…" (keydown.enter)="voice.connect(key48)"></label>
 <button (click)="voice.connect(key48)">Fish für diesen Tab aktivieren</button>}
