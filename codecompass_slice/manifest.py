@@ -17,6 +17,7 @@ SLICE_MANIFEST_SCHEMA = "codecompass.slice.manifest.v1"
 SKIP_DIRECTORY_NAMES = frozenset(
     {
         ".git",
+        ".lake",
         ".hg",
         ".svn",
         ".mypy_cache",
@@ -61,6 +62,7 @@ LANGUAGE_BY_SUFFIX = {
     ".js": "javascript",
     ".jsx": "javascript",
     ".json": "json",
+    ".lean": "lean",
     ".md": "markdown",
     ".py": "python",
     ".rst": "restructuredtext",

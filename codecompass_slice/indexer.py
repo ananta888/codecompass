@@ -15,6 +15,7 @@ from typing import Any
 
 from ananta_codecompass.graph_store import CodeCompassGraphStore
 
+from .lean_symbols import lean_records
 from .manifest import RepositorySnapshot, manifest_payload, scan_repository
 from .python_symbols import PYTHON_LANGUAGE, build_python_symbol_index
 from .records import build_slice_records
@@ -70,8 +71,12 @@ class RepositoryIndexer:
     def index(self) -> SliceIndexResult:
         """Run the full pipeline and persist index + manifest artifacts."""
         snapshot = scan_repository(self._repo_root)
-        symbol_index = build_python_symbol_index(self._read_python_sources(snapshot))
+        symbol_index = build_python_symbol_index(self._read_sources(snapshot, PYTHON_LANGUAGE))
         records = build_slice_records(snapshot, symbol_index)
+        lean_sources = self._read_sources(snapshot, "lean")
+        lean = lean_records(lean_sources)
+        records.extend(lean)
+        lean_count = sum(row.get("type") == "contains" for row in lean)
         diagnostics = self._store.rebuild_from_output_records(
             records=records,
             manifest_hash=snapshot.manifest_hash,
@@ -83,7 +88,10 @@ class RepositoryIndexer:
             "file_count": snapshot.file_count,
             "skipped_count": len(snapshot.skipped),
             "python_module_count": len(symbol_index.modules_by_file),
-            "symbol_count": sum(
+            "lean_module_count": len(lean_sources),
+            "lean_symbol_count": lean_count,
+            "lean_reference_count": sum(row.get("type") == "references" for row in lean),
+            "symbol_count": lean_count + sum(
                 len(analysis.symbols) for analysis in symbol_index.modules_by_file.values()
             ),
             "call_edge_count": sum(len(edges) for edges in symbol_index.call_edges_by_file.values()),
@@ -97,10 +105,10 @@ class RepositoryIndexer:
             summary=summary,
         )
 
-    def _read_python_sources(self, snapshot: RepositorySnapshot) -> dict[str, str]:
+    def _read_sources(self, snapshot: RepositorySnapshot, language: str) -> dict[str, str]:
         sources: dict[str, str] = {}
         for snapshot_file in snapshot.files:
-            if snapshot_file.language != PYTHON_LANGUAGE:
+            if snapshot_file.language != language:
                 continue
             target = self._repo_root / snapshot_file.path
             try:

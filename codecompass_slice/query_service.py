@@ -19,6 +19,7 @@ from ananta_codecompass.ranking import RankingCandidate, RankingInput, SourceRan
 from ananta_codecompass.ranking.contracts import RankedCandidate
 
 from .evidence import extract_snippet, read_excerpt
+from .manifest import language_for_path
 
 QUERY_RESULT_SCHEMA = "codecompass.slice.query_result.v1"
 NODE_RESULT_SCHEMA = "codecompass.slice.node_result.v1"
@@ -282,7 +283,7 @@ class SliceQueryService:
                     canonical_id=path,
                     path=path,
                     symbols=symbols,
-                    language="python" if path.endswith(".py") else "unknown",
+                    language=language_for_path(path) if path.endswith((".py", ".lean")) else "unknown",
                     content_excerpt=read_excerpt(self._repo_root, path),
                     centrality=min(1.0, file_degree / CENTRALITY_DEGREE_CAP),
                     relation_evidence=tuple(sorted({str(row.get("id") or "") for row in hit_rows})),
