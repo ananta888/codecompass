@@ -16,11 +16,16 @@ from ananta_codecompass.architecture_query import run_architecture_query
 from ananta_codecompass.graph_store import CodeCompassGraphStore
 from ananta_codecompass.query_parser import parse_codecompass_query
 from ananta_codecompass.ranking import RankingCandidate, RankingInput, SourceRankerPort, UniversalSourceRanker
+from ananta_codecompass.ranking.contracts import RankedCandidate
+from ananta_codecompass.ranking.file_roles import classify_file_role
 
+from .concepts import analyze
 from .evidence import QuerySources
+from .graph_evidence import expand_evidence
 from .lean_evidence import evidence
 from .manifest import language_for_path
 from .retrieval import Retrieval, expand
+from .semantic import SemanticIndex, explicit, fuse
 
 QUERY_RESULT_SCHEMA = "codecompass.slice.query_result.v1"
 NODE_RESULT_SCHEMA = "codecompass.slice.node_result.v1"
@@ -61,6 +66,7 @@ class SliceQueryService:
         self._store = CodeCompassGraphStore(index_path=index_path)
         self._index_id = self._identity()
         self._retrieval = None
+        self._semantic = None
         self._default_ranker = ranker is None
         self._ranker = ranker or UniversalSourceRanker()
 
@@ -76,6 +82,7 @@ class SliceQueryService:
         if self._index_id != identity:
             self._store = CodeCompassGraphStore(index_path=self._index_path)
             self._retrieval = None
+            self._semantic = None
             self._index_id = identity
 
     @property
@@ -99,6 +106,17 @@ class SliceQueryService:
         expanded = expand(normalized[:4096])
         terms = _query_terms(parse_codecompass_query(expanded))
         hits_by_file, signals, ambiguous = lookup.lookup(expanded, MAX_CANDIDATE_FILES)
+        query = normalized[:4096]
+        semantic_hits = []
+        metadata = analyze(query)
+        named = explicit(query, lookup)
+        if self._default_ranker and not named and lookup.rows:
+            if self._semantic is None:
+                self._semantic = SemanticIndex(lookup, self._store.load())
+            semantic_hits, metadata = self._semantic.search(query)
+            if semantic_hits:
+                weight = 0.76 if metadata["concepts"] and len(query.split()) >= 5 else 0.32
+                hits_by_file, signals = fuse(lookup, hits_by_file, signals, semantic_hits, MAX_CANDIDATE_FILES, weight)
         candidates = self._build_candidates(hits_by_file=hits_by_file, sources=sources)
         revision = str(self._store.load().get("state", {}).get("manifest_hash") or "")
         ranking = self._ranker.rank(
@@ -112,17 +130,42 @@ class SliceQueryService:
         )
         results = []
         best = max(signals.values(), default=1)
-        for ranked in ranking.ranked:
+        ranked_rows = list(ranking.ranked)
+        semantic_paths = {lookup.rows[h["id"]]["file"] for h in semantic_hits}
+        if semantic_paths:
+            # The universal ranker intentionally drops all zero-overlap candidates.
+            # Translations and paraphrases may have no literal overlap at all.
+            missing = semantic_paths - {r.candidate.path for r in ranked_rows}
+            for candidate in candidates:
+                if candidate.path in missing and candidate.eligible:
+                    role = classify_file_role(candidate.path, candidate.content_excerpt)
+                    ranked_rows.append(
+                        RankedCandidate(
+                            candidate, 0.0, 0.0, role.role, role.confidence, role.reasons, (), candidate.path
+                        )
+                    )
+        for ranked in ranked_rows:
             entry = self._result_entry(ranked, hits_by_file=hits_by_file, sources=sources)
             entry["ranker_score"] = ranked.score
             if self._default_ranker:
-                entry["score"] = round(0.55 * ranked.score + 0.45 * signals[entry["path"]] / best, 8)
+                alpha = 0.25 if semantic_hits and metadata["concepts"] else 0.55
+                entry["score"] = round(alpha * ranked.score + (1 - alpha) * signals[entry["path"]] / best, 8)
+                if entry["path"] in semantic_paths:
+                    entry["matched_signals"]["semantic"] = [
+                        h["id"] for h in semantic_hits if lookup.rows[h["id"]]["file"] == entry["path"]
+                    ][:3]
             results.append(entry)
         if self._default_ranker:
             results.sort(key=lambda e: (-e["score"], e["path"]))
         results = results[:bounded_limit]
         lean = evidence(self._repo_root, self._store, normalized, bounded_limit, sources=sources)
+        if semantic_hits and (not lean or not named):
+            lean_hits = [h for h in semantic_hits if lookup.rows[h["id"]].get("language") == "lean"]
+            if lean_hits:
+                lean = expand_evidence(self._repo_root, self._store, lean_hits, bounded_limit, sources=sources)
         warnings = []
+        if metadata.get("warning"):
+            warnings.append(metadata["warning"])
         if sources.stale:
             warnings.append("source_changed_reindex")
         if sources.unverified:
@@ -143,7 +186,14 @@ class SliceQueryService:
             "warnings": warnings,
             "ambiguous_symbols": ambiguous,
             "stale_sources": sorted(sources.stale),
-            "retrieval_version": "symbol-path.v2" if self._default_ranker else "custom",
+            "retrieval_version": ("hybrid.v3" if self._default_ranker else "custom"),
+            "semantic": {
+                **metadata,
+                "explicit": named,
+                "hits": [h for h in semantic_hits if lookup.rows[h["id"]]["file"] in {r["path"] for r in results}][
+                    :bounded_limit
+                ],
+            },
             "diagnostics": {
                 "bounded": True,
                 "limit": bounded_limit,
