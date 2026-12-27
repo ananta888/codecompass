@@ -16,3 +16,6 @@ venv/
 *.codecompass-graph.json
 codecompass-graph.json
 /data/
+
+# Local parsed source cache
+*.analysis-cache.json

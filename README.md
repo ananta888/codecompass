@@ -5,6 +5,48 @@ kernel (L1), the first vertical slice (repository scan → graph index →
 ranked evidence), a stdlib MCP server, and a CLI — all standalone-runnable
 and consumable as a git submodule.
 
+## Semantic analysis across languages
+
+```sh
+python -m pip install '.[adapters]'
+codecompass index --repo examples/polyglot --index /tmp/orders.json --strict
+codecompass quality --repo examples/polyglot --index /tmp/orders.json --pretty
+codecompass neighborhood --repo examples/polyglot --index /tmp/orders.json \
+  --node-id 'typescript:client.ts:7::listOrders' --direction outgoing --depth 2 \
+  --edge-type http_calls --edge-type bridge_calls
+```
+
+The [static example](examples/polyglot) connects TypeScript → Python → C. No source
+code is executed. A literal same-origin `fetch` or Axios request and a unique
+matching Python route decorator suggest an `http_calls` edge. Matching uses HTTP
+method and path, ignoring query and fragment. Dynamic URLs, proxies, router
+prefixes and deployment configuration are outside this model. Fetch options
+are supported only for a simple literal method. Review the heuristic and line
+numbers before relying on an inferred link.
+
+For native bindings, RPC or other interfaces, use the example's
+[codecompass.bridges.json](examples/polyglot/codecompass.bridges.json) at the
+indexed root. Each endpoint requires a repository-relative file and exact
+qualified symbol. A `bridge_calls` edge records the declaration, without
+verifying runtime behavior. Ambiguous routes and invalid bindings fail strict
+mode. External calls can remain unresolved. Resolution of a native symbol
+such as `fetch` and resolution of its HTTP destination are counted separately.
+
+Python and Lean work without extra packages. The [adapters](docs/adapters.md)
+cover JS/JSX, TS/TSX, Java, Go, C and C++. Each run hashes all included sources,
+reuses unchanged parses and relinks the graph. Use `--full` for a fresh parse.
+See [incremental indexing](docs/incremental.md) and [quality checks](docs/quality.md)
+for cache behavior, automatic diagnostics and labeled retrieval evaluation.
+MCP exposes the same graph through `codecompass.neighborhood` and
+`codecompass.quality`.
+
+## Repository retrieval update
+
+Rebuild existing indexes once to include per-file SHA-256 digests. The CLI and MCP query service
+now rank symbol and path candidates before applying the file limit and reject stale snippets.
+See the [comparison on CodeCompass and Python](docs/core-benchmark.md) for reproduction,
+measurements and remaining failure modes.
+
 ## Cross-language verification
 
 Check small integer functions in Python, C and JavaScript against a reviewed
@@ -103,7 +145,7 @@ not pass the formal challenge.
 | `ananta_codecompass/` | L1 graph kernel: deterministic graph store, output-record assembler, traversal, architecture queries, source ranking. Byte-parity with the Ananta upstream while Ananta remains upstream (see `docs/submodule-integration.md`). |
 | `ananta_contracts/` | Vendored minimal subset of the shared contracts (graph limits, semantic partitions). |
 | `codecompass_slice/` | The vertical slice: `manifest` (repository snapshot + content hash) → `python_symbols` (AST symbol/call model) → `records` (kernel output records) → `indexer` (graph artifact) → `query_service` (ranked query, node, neighborhood, architecture) → `cli`. |
-| `codecompass_mcp/` | Pure stdio MCP adapter (JSON-RPC 2.0, protocol `2024-11-05`) exposing `codecompass.health/index/query/node/architecture`. |
+| `codecompass_mcp/` | Pure stdio MCP adapter (JSON-RPC 2.0, protocol `2024-11-05`) exposing `codecompass.health/index/query/node/neighborhood/quality/architecture`. |
 | `scripts/` | `run_tests.py` (stdlib unittest runner), `check_slice_boundaries.py` (boundary + kernel-parity gate), `sync_kernel_from_ananta.py` (transition sync tool). |
 | `skills/codecompass/` | Agent skill (SKILL.md) describing when/how to use the slice. |
 | `docs/` | `submodule-integration.md` (submodule + standalone modes, kernel parity) and `client-setup.md` (MCP client configuration, CLI, Ananta host mode). |
