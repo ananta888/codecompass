@@ -165,6 +165,7 @@ export class ForceGraph3dRendererComponent implements OnChanges, AfterViewInit, 
     const points=r.graphData().nodes;
     const compact=host.clientWidth<500;
     if(points.length>16&&!this.selectedNodeId&&!this.labels.size)return;
+    const boxes:number[][]=[];
     const active=new Set<string>();
     for(const n of points){
       const id=String(n.id),model=this.nodeMap.get(id);
@@ -181,12 +182,26 @@ export class ForceGraph3dRendererComponent implements OnChanges, AfterViewInit, 
         label.style.cssText='position:absolute;pointer-events:auto;cursor:pointer;left:0;top:0;z-index:2;background:#091628df;border-radius:6px;color:#dcfafa;padding:4px 8px;font:600 12px/1.35 system-ui;max-width:min(270px,75%);overflow-wrap:anywhere;white-space:pre-line';
         label.onclick=e=>{e.stopPropagation();this.nodeSelected.emit(id)};host.append(label);this.labels.set(id,label);
       }
-      const text=(model.label.length>30&&!selected?model.label.slice(0,27)+'…':model.label)+(selected && model.description?'\n'+model.description.slice(0,compact?72:155)+(model.description.length>(compact?72:155)?'…':''):'');
+      const text=(model.label.length>30&&!selected?model.label.slice(0,27)+'…':model.label)+(selected && !compact && model.description?'\n'+model.description.slice(0,compact?72:155)+(model.description.length>(compact?72:155)?'…':''):'');
       if(label.textContent!==text)label.textContent=text;
       const half=Math.min(135,host.clientWidth*.37);
       if(selected)p.x=Math.max(half,Math.min(p.x,host.clientWidth-half));
-      if(selected&&compact)p.y=Math.min(p.y,host.clientHeight-158);
-      const transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y+(model.kind==='domain'?24:16))+'px) translateX(-50%)';
+      let x=p.x,y=p.y+(model.kind==='domain'?24:16);
+      if(compact){
+        const w=label.offsetWidth/2,h=label.offsetHeight;
+        x=Math.max(w+4,Math.min(x,host.clientWidth-w-4));
+        const clamp=(v:number)=>Math.max(4,Math.min(v,host.clientHeight-h-4));
+        y=clamp(y);
+        for(let i=0;i<16;i++){
+          const v=clamp(y+(i%2?-1:1)*Math.ceil(i/2)*(h+5));
+          if((Math.abs(x-p.x)>w+10||v>p.y+10||v+h<p.y-10)&& !boxes.some(([a,b,c,d])=>x+w+4>a && x-w-4<c && v+h+4>b && v-4<d)){y=v;break}
+        }
+        boxes.push([x-w,y,x+w,y+h]);
+        const dx=p.x-x,dy=p.y-y-h/2;
+        label.style.setProperty('--leader',Math.max(0,Math.hypot(dx,dy)-10)+'px');
+        label.style.setProperty('--angle',Math.atan2(dy,dx)+'rad');
+      }
+      const transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translateX(-50%)';
       if(label.style.transform!==transform)label.style.transform=transform;
     }
     for(const [id,el] of this.labels)if(!active.has(id)){el.remove();this.labels.delete(id)}

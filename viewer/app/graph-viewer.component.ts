@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { ElementRef, effect, Component, Input, OnChanges, OnInit, SimpleChanges, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 
 
 
@@ -159,8 +159,10 @@ import {
           }
         </div>
 
-        @if (state.selectedNode() || state.selectedEdge()) {
-          <div class="gv-detail">
+        <div class="gv-detail" [class.open]="state.selectedNode() || state.selectedEdge() || chatOpen">
+          <ng-content/>
+          @if (state.selectedNode() || state.selectedEdge()) {
+            <details [open]="!!state.selectedEdge()"><summary>Quellen, Metadaten & Fokus</summary>
             <app-graph-detail-panel
               [selectedNode]="state.selectedNode()"
               [selectedEdge]="state.selectedEdge()"
@@ -172,8 +174,9 @@ import {
 
 
             />
-          </div>
-        }
+            </details>
+          }
+        </div>
       </div>
 
     </div>
@@ -187,7 +190,14 @@ import {
     .gv-renderer { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
     .gv-detail { width: 320px; border-left: 1px solid var(--border); overflow-y: auto; background: var(--surface-soft); flex-shrink: 0; }
 
-    @media(max-width:780px){.gv-detail{position:absolute;inset:0 0 0 auto;z-index:5;max-width:90%;background:white}}
+    .gv-detail:not(.open){display:none}
+    .gv-detail{width:clamp(340px,31vw,460px);background:white;overscroll-behavior:contain}
+    .gv-detail summary{padding:14px;cursor:pointer;font-weight:600;background:#eff5fa}
+    @media(max-width:850px){
+      .gv-detail{position:absolute;inset:auto 5px 5px;max-height:56%;width:auto;z-index:5;border:1px solid #cadae3;border-radius:20px;box-shadow:0 6px 26px #0e253844}
+      .gv-body:has(.gv-detail.open){min-height:clamp(510px,78dvh,800px)}
+      .gv-body:has(.gv-detail.open)>:first-child{height:45%;min-height:0}
+    }
   `],
 })
 export class GraphViewerComponent implements OnChanges, OnInit {
@@ -313,6 +323,14 @@ export class GraphViewerComponent implements OnChanges, OnInit {
     }
     return max;
   });
+  private host=inject(ElementRef<HTMLElement>);
+  private resetScroll=effect(()=>{
+    this.state.selectedNode();
+    this.state.selectedEdge();
+    const panel=this.host.nativeElement.querySelector('.gv-detail');
+    if(panel)panel.scrollTop=0;
+  });
+  @Input() chatOpen=false;
   webglAvailable = true;
   layoutMode: GraphLayoutMode = 'tier';
   graph3dLayoutMode: Graph3dLayoutMode = 'radial';

@@ -12,7 +12,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 <button (click)="input.click()">JSON öffnen</button><input hidden type="file" #input (change)="read(input)" accept=".json">
 <button (click)="zeta=!zeta" [attr.aria-pressed]="zeta">ζ Zeta-Fläche</button>
 @if(atlas.nodes.has(start)){<button (click)="go(start)">Zum Hauptsatz</button>}
-<button (click)="chat=!chat" [attr.aria-pressed]="chat">Agenten-Chat</button><button (click)="info.showModal()">Hilfe</button></header>
+<button (click)="toggleChat()" [attr.aria-pressed]="chat">Agenten-Chat</button><button (click)="info.showModal()">Hilfe</button></header>
 <dialog #info><button (click)="info.close()">Schließen</button><h2>Projektkarte</h2>
 <p>Ziehen dreht die Karte. Mit dem Mausrad oder zwei Fingern zoomst du. Wähle eine Domäne und dann einen Knoten. Die Pfeile zeigen die Richtung der Beziehung.</p>
 <p>Die Suche oben durchläuft alle Ebenen. Die Filter darunter wirken auf den aktuellen Ausschnitt. Die Zeta-Fläche lässt sich unabhängig drehen und abtasten. Ihre Achsen haben keine räumliche Entsprechung im Codegraphen.</p>
@@ -41,7 +41,21 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 <label><input type="checkbox" checked (change)="labels=!labels">Texte in 3D</label>
 </div>
 <main [class.hideLabels]="!labels"><article>
-<app-graph-viewer #viewer [rawGraphData]="view"/>
+<app-graph-viewer #viewer [rawGraphData]="view" [chatOpen]="chat">
+<div class="reader" [class.large]="large">
+ <div class="bar">
+ <strong>{{(chat && viewer.state.selectedNode()?.label) || viewer.state.selectedNode()?.domainId || 'CodeCompass'}}</strong>
+ <button (click)="large=!large" [attr.aria-pressed]="large" aria-label="Schrift vergrößern">{{large?'A−':'A+'}}</button>
+ <button class="talk" (click)="toggleChat()" [attr.aria-expanded]="chat">{{chat?'Chat zu':'Chat öffnen'}}</button>
+ <button aria-label="Karte schließen" (click)="chat=false;viewer.state.clearSelection()">✕</button>
+ </div>
+ @if(viewer.state.selectedNode(); as selected){
+ <h3 class="detail-title">{{selected.label}}</h3>
+ @if(selected.content){<p class="explain">{{selected.content}}</p>}
+ }
+ <cc-chat [catalog]="catalog" [hidden]="!chat" [node]="viewer.state.selectedNode()"/>
+</div>
+</app-graph-viewer>
 @if(viewer.state.selectedNode(); as n){
 <footer>
 @if(current[0]==='domains'){<button (click)="show('domain',n.label)">Domäne öffnen →</button>}
@@ -58,7 +72,7 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 </footer>}
 </article>
 @if(zeta){<zeta-layer/>}
-<cc-chat [catalog]="catalog" [hidden]="!chat" [node]="viewer.state.selectedNode()"/></main>
+</main>
 `})
 class MapApp{
  readonly start=start;catalog=(initial as any).qwenCatalog??{};
@@ -81,6 +95,17 @@ class MapApp{
  toggle(k:string){
   if(this.hidden.has(k))this.hidden.delete(k);else this.hidden.add(k);
   this.show(this.current[0],this.current[1],false);
+ }
+ large=false;
+ toggleChat(){
+  this.chat=!this.chat;
+  if(!this.chat){document.querySelector('.gv-detail')?.scrollTo(0,0);return}
+  requestAnimationFrame(()=>{
+    const panel=document.querySelector<HTMLElement>('.gv-detail');
+    panel?.scrollIntoView({block:'nearest'});
+    const el=panel?.querySelector<HTMLElement>('cc-chat');
+    if(panel&&el)panel.scrollTop+=el.getBoundingClientRect().top-panel.getBoundingClientRect().top-105;
+  })
  }
  chat=false;zeta=false;error=signal('');matches:Node[]=[];
  history:string[][]=[];current=['domains',''];

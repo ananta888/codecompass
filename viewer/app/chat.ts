@@ -13,7 +13,7 @@ const roles=[
 ].map(r=>({...r,limit:160,topP:.95,model:'qwen',overlay:'',adapter:undefined as File|undefined}));
 const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 @Component({selector:'cc-chat',standalone:true,imports:[FormsModule],template:`
-<b>Lokaler Chat · {{modelName()}}</b>
+<details #setup [open]="!ready()" class="setup"><summary>{{cfg.name}} · {{modelName()}} · {{ready()?'Einstellungen':'Modell wählen'}}</summary>
 <fieldset [disabled]="busy()">
 <label>Rolle <select aria-label="Rolle" [ngModel]="role" (ngModelChange)="change(+$event)">@for(r of roles; track r.name;let j=$index){<option [value]="j">{{r.name}}</option>}</select></label>
 <label>Modell <select aria-label="Modell" [ngModel]="cfg.model" (ngModelChange)="switchModel($event)">
@@ -47,10 +47,10 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 <details><summary>Dory verbinden</summary>
 <p>Nur mit serve_dory.py auf diesem Gerät. Fragen und Belege gehen dann an 127.0.0.1:18756.</p>
 <input #token type="password" autocomplete="off" placeholder="Sitzungsschlüssel"><button (click)="connect(token)">Verbinden</button></details>
-</fieldset>
-<p>{{node ? "Beleg · "+node.label : "Freie Frage · Wähle für eine Erklärung zum Beweis einen Knoten aus."}}</p>
-<textarea #q rows="3" maxlength="240" aria-label="Frage" [placeholder]="node ? 'Was bedeutet dieser Schritt?' : 'Was ist eine Nullstelle?'"></textarea>
-<label><input type="checkbox" #pass [disabled]="!previous()"> Letzte Antwort als Entwurf mitgeben</label>
+</fieldset></details>
+@if(!node){<p>Freie Frage · Für einen Beleg einen Knoten antippen.</p>}
+<textarea #q rows="2" maxlength="240" aria-label="Frage" [placeholder]="node ? 'Was bedeutet dieser Schritt?' : 'Was ist eine Nullstelle?'"></textarea>
+<label [hidden]="!previous()"><input type="checkbox" #pass [disabled]="!previous()"> Letzte Antwort als Entwurf mitgeben</label>
 <div>
 <button [disabled]="busy()||!ready()" (click)="ask(q.value.trim()||q.placeholder,pass.checked)">Fragen</button>
 @if(busy()){<button (click)="cancel?.abort()" [disabled]="!cancel">Stopp</button>}
@@ -59,10 +59,13 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 @if(!busy() && !ready()){<p>{{cfg.model==='dory' ? 'Bitte Dory verbinden.' : cfg.model==='qwen' && file ? 'Bitte Adapterdatei wählen oder LoRA wechseln.' : 'Bitte die heruntergeladene GGUF-Datei für '+modelName()+' auswählen.'}}</p>}
 <p role="status">{{status()}}</p>
 @for(row of turns(); track $index){<small>{{row}}</small>}
-<output>{{reply()}}</output>
-<p>Modellantworten können Fehler enthalten. Der Prüfer ist ein Sprachmodell. Nur der ausgewählte Beleg und ein ausdrücklich mitgegebener Entwurf gehen in die nächste Frage ein.</p>
+@if(reply()){<output>{{reply()}}</output>}
+<small>KI kann irren. Nur der gewählte Beleg und ein aktivierter Entwurf werden mitgegeben.</small>
 `,styles:[`
-:host{display:block;width:min(340px,100%);padding:16px;background:#fff;overflow:auto;overflow-wrap:anywhere}
+:host{display:block;width:100%;padding:10px 14px;border-top:1px solid #b5ddd5;background:#f4fffc;background:#fff;overflow:auto;overflow-wrap:anywhere}
+[hidden]{display:none!important}.setup>summary{color:#075a51;background:#def6ef;padding:11px;border-radius:12px;font-size:16px;font-weight:650}
+input,select,textarea,button{font:inherit;font-size:16px;border:1px solid #aec5ce;border-radius:10px}select,button,input[type=file]{min-height:42px}
+p,small{font-size:14px;line-height:1.45}p[role=status]{color:#136359;font-weight:600}output{border-radius:12px;font-size:inherit}
 fieldset{border:0;min-width:0;padding:0}summary{cursor:pointer;padding:6px;background:#edf3fa;margin:4px 0}label,textarea,small,output{display:block;margin:10px 0}textarea,input,select{max-width:100%}textarea{width:100%;padding:8px}button{background:#0d695d;color:white;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;margin-right:6px}button:disabled{opacity:.5}output{white-space:pre-wrap;padding:10px;background:#fff5da}small{white-space:pre-line;color:#415469}
 `]})
 export class Chat implements OnDestroy{
