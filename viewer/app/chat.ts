@@ -1,3 +1,4 @@
+import {MeetAgent,RoomLink} from './meet';
 import {WikiPanel} from './wiki-panel';
 import type {Hit} from './math-wiki';
 import type {Turn} from './fish';
@@ -90,6 +91,28 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 @else if(!provider){<button (click)="reset()">Entladen</button>}
 </div>
 @if(!provider && !busy() && !ready()){<p>{{cfg.model==='dory' ? 'Bitte Dory verbinden.' : cfg.model==='qwen' && file ? 'Bitte Adapterdatei wählen oder LoRA wechseln.' : 'Bitte die heruntergeladene GGUF-Datei für '+modelName()+' auswählen.'}}</p>}
+@if(meet.peer()){
+<fieldset class="remote"><legend>Meet · {{meet.peer()}}</legend>
+@if(!meet.enabled()){
+<small>Teile einzelne Aufgaben mit diesem Gerät. Nur eingegebene Texte und bestätigte Antworten verlassen den Browser. Die Berechnung braucht Strom.</small>
+<button (click)="meet.enabled.set(true)">Zusammenarbeit erlauben</button>
+}@else{
+<button (click)="meet.disable()">Freigabe beenden</button>
+@if(meet.offer();as job){
+<small>{{job.id==='local'?'Eigene Prüfung':'Andere Person fragt · ungeprüft'}}</small><output>{{job.text}}</output>
+<button [disabled]="busy()||!!provider||!ready()||cfg.model==='dory'" (click)="meet.compute()">Mit {{cfg.name}} lokal bearbeiten</button>
+@if(!ready()||provider){<small>Browser-Qwen auswählen und eine Modelldatei laden.</small>}
+@if(meet.draft()){<output>{{meet.draft()}}</output><button (click)="meet.reply()">{{job.id==='local'?'Rückmeldung als Folgefrage senden':'Antwort freigeben'}}</button>}
+}
+@if(meet.waiting()||meet.offer()){<button (click)="meet.stop()">Auftrag abbrechen</button>}
+@else{
+@if(meet.response()){<output class="received">{{meet.response()}}</output>
+<button [disabled]="busy()||!!provider||!ready()||cfg.model==='dory'" (click)="meet.review()">Vom eigenen Agenten prüfen lassen</button>}
+<textarea #roomText aria-label="Meet-Aufgabe" maxlength="700" placeholder="Nur öffentliche Inhalte teilen"></textarea>
+<button (click)="meet.ask(roomText.value)">Aufgabe senden</button>
+}
+<small>{{meet.note()}}</small>}
+</fieldset>}
 <p role="status">{{status()}}</p>
 @for(row of turns(); track $index){<small>{{row}}</small>}
 @if(reply()){<output>{{reply()}}</output>
@@ -298,12 +321,8 @@ export class Chat implements OnDestroy{
   if(!gzip)return bytes;
   return new Response(bytes.stream().pipeThrough(new DecompressionStream('gzip'))).blob()
  }
- async ask(question:string,pass:boolean){
-  if(this.busy()||!this.ready()||!question.trim())return;
-  this.capture();const n=this.node,role=this.cfg,instruction=this.learning+this.wikiTask();
-  const source=this.source(620,this.lastWiki);
-  this.busy.set(true);
-  try{
+ private async ensureQwen(){
+  const role=this.cfg;
    if(!this.engine&&role.model!=='dory'){
     this.status.set('Modell wird geprüft …');
     let adapter:Blob|undefined;
@@ -323,6 +342,14 @@ export class Chat implements OnDestroy{
     this.status.set('Lade '+this.modelName()+(adapter?' und LoRA':'')+' …');
     this.engine=await load(base,adapter);
    }
+ }
+ async ask(question:string,pass:boolean){
+  if(this.busy()||!this.ready()||!question.trim())return;
+  this.capture();const n=this.node,role=this.cfg,instruction=this.learning+this.wikiTask();
+  const source=this.source(620,this.lastWiki);
+  this.busy.set(true);
+  try{
+   await this.ensureQwen();
    const draft=pass?this.previous().slice(-300):'';
 
    const clean=(s:string)=>s.replaceAll('<|','‹|');
@@ -340,6 +367,27 @@ export class Chat implements OnDestroy{
   }catch(e){this.status.set(this.cancel?.signal.aborted?'Gestoppt':'Fehler · '+String(e))}
   finally{this.busy.set(false);this.cancel=undefined}
  }
- ngOnDestroy(){this.clearKey();this.cancel?.abort();void this.engine?.exit()}
+ readonly meet=new MeetAgent(async(text,signal)=>{
+  if(!this.ready()||this.provider||this.busy()||this.cfg.model==='dory')throw Error('offline');
+  this.busy.set(true);
+  try{
+   await this.ensureQwen();
+   if(signal.aborted||!this.engine)return '';
+   const engine=this.engine;
+   this.status.set('Meet · Berechnung auf diesem Gerät');
+   const prompt='<|im_start|>system\n'+this.cfg.task+' Nur ein Satz auf Deutsch. Keine Werkzeuge.<|im_end|>\n<|im_start|>user\n'+text.replaceAll('<|','‹|')+'<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n';
+   const stream=await engine.createCompletion({prompt,stream:true,max_tokens:64,temperature:0,abortSignal:signal,stop:['<|im_end|>']});
+   let out='';
+   for await(const part of stream){if(signal.aborted)break;out+=part.choices[0]?.text??''}
+   return out;
+  }finally{this.busy.set(false);this.status.set('Meet · Berechnung beendet')}
+ });
+ @HostListener('window:codecompass-meet',['$event'])
+ connectMeet(event:Event){
+  const link=(event as CustomEvent<RoomLink>).detail;
+  if(link?.ticket&&typeof link.authorized==='function')this.meet.attach(link)
+ }
+ @HostListener('window:pagehide') leaveMeet(){this.meet.close()}
+ ngOnDestroy(){this.meet.close();this.clearKey();this.cancel?.abort();void this.engine?.exit()}
 }
 
