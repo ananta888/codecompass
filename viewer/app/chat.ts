@@ -20,12 +20,27 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 @if(provider){
 <fieldset [disabled]="busy()" class="remote">
 <label>Modell-ID <input aria-label="Modell-ID" [ngModel]="remoteModel" (ngModelChange)="remoteModel=$event" maxlength="120" spellcheck="false"></label>
-@for(active of [provider];track active){@if(!remote){
+@if(hosted){
+<div aria-label="Zugang">
+<button type="button" [attr.aria-pressed]="!!remote?.shared" (click)="connectCommunity()">Gemeinschaftszugang nutzen</button>
+<button type="button" [attr.aria-pressed]="!remote?.shared" (click)="chooseOwn()">Eigener API-Schlüssel</button>
+</div>
+@if(remote?.shared){
+<p role="status" class="access">{{access()}}</p>
+<a href="/codecompass/api/auth/login">Mit Ananta-Konto anmelden</a>
+<small>Gemeinschaft: {{factor()}}× gebremst; Tages- und Monatslimit. Kein eigener Schlüssel nötig. Ein eigener Schlüssel vermeidet die künstliche Bremse.</small>
+}
+}@else{
+<p>Gemeinschaftszugang ist in der <a href="https://webrtc.ananta.de/codecompass/" target="_blank" rel="noopener">Server-Version auf webrtc.ananta.de</a> verfügbar.</p>
+}
+@if(!remote?.shared){
+@if(!remote){
 <label>Eigener API-Schlüssel für {{provider}} <input #api type="password" aria-label="API-Schlüssel" autocomplete="off" spellcheck="false" (keydown.enter)="connectKey(api)"></label>
 <button (click)="connectKey(api)">Für diesen Tab übernehmen</button>
-@if(hosted){<a href="/codecompass/api/auth/login">Anmelden</a><button (click)="connectCommunity()">Gemeinschaftszugang nutzen</button><small>Standardmäßig 5× gebremst; Tages- und Monatslimit. Eigener Schlüssel ohne künstliche Bremse.</small>}
-}@else{<button (click)="clearKey()">{{remote.shared?'Gemeinschaft trennen':'Schlüssel entfernen'}}</button>}}
-<small>Nur im Arbeitsspeicher. Nutze einen eigenen Schlüssel mit Ausgabenlimit. Beim Senden gehen Frage, Lernstufe, markiertes Vorwissen, gewählte Belege und ggf. Entwurf an {{provider}}{{provider==='OpenRouter'?' und dessen Modellanbieter':''}}. Kosten je Anfrage. Die Trio-Runde gibt Antworten an die nächste Rolle weiter.</small>
+}@else{<button (click)="clearKey()">Schlüssel entfernen</button>}
+<small>Eigener Schlüssel nur im Arbeitsspeicher, ohne künstliche Bremse. Nutze ein Ausgabenlimit.</small>
+}
+<small>Beim Senden gehen Frage, Lernstufe, markiertes Vorwissen, gewählte Belege und ggf. Entwurf an {{provider}}{{provider==='OpenRouter'?' und dessen Modellanbieter':''}}. Kosten je Anfrage. Die Trio-Runde gibt Antworten an die nächste Rolle weiter.</small>
 </fieldset>}
 @if(hosted){<details class="remote"><summary>TypeSafe JEV · strukturierte Entscheidung / Bild</summary>
 <p>JEV entscheidet Ja/Nein mit Wahrscheinlichkeit. Anders als ein Chat erzeugt es keine freie Textbegründung. Texte und ausgewählte Bilder werden nur beim Klick an TypeSafe übermittelt.</p>
@@ -86,6 +101,7 @@ const models={qwen:'Qwen3 1,7B',mini:'Qwen3 0,6B',dory:'Dory 2.0 4B'};
 @if(busy()){<button (click)="cancel?.abort()" [disabled]="!cancel">Stopp</button>}
 @else if(!provider){<button (click)="reset()">Entladen</button>}
 </div>
+@if(provider && !remote && !busy()){<p>Für die Anfragen zuerst einen eigenen Schlüssel übernehmen{{hosted?' oder Gemeinschaftszugang wählen':' oder die Server-Version öffnen'}}.</p>}
 @if(!provider && !busy() && !ready()){<p>{{cfg.model==='dory' ? 'Bitte Dory verbinden.' : cfg.model==='qwen' && file ? 'Bitte Adapterdatei wählen oder LoRA wechseln.' : 'Bitte die heruntergeladene GGUF-Datei für '+modelName()+' auswählen.'}}</p>}
 <p role="status">{{status()}}</p>
 @for(row of turns(); track $index){<small>{{row}}</small>}
@@ -118,9 +134,30 @@ export class Chat implements OnDestroy{
  provider:Provider|''='';
  remoteModel='';
  remote?:Remote;
+ access=signal('');
+ factor=signal(5);
  async selectProvider(provider:Provider|''){
   this.clearKey();this.provider=provider;this.remoteModel=provider?defaults[provider]:'';
-  await this.release();this.status.set(provider?'Bitte Schlüssel eingeben.':'Lokaler Chat');
+  await this.release();
+  if(provider&&this.hosted)this.connectCommunity();
+  else this.status.set(provider?'Bitte eigenen Schlüssel eingeben oder Server-Version öffnen.':'Lokaler Chat');
+ }
+ chooseOwn(){
+  this.clearKey();
+  this.status.set('Eigenen API-Schlüssel eingeben und für diesen Tab übernehmen.');
+ }
+ async communityReady(client:Remote):Promise<boolean>{
+  try{
+   const r=await fetch('/codecompass/api/auth/session',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000)});
+   if(!r.ok)throw Error('Sitzung nicht erreichbar');
+   const d=await r.json();if(this.remote!==client)return false;
+   if(typeof d.factor==='number')this.factor.set(d.factor);
+   const message=!d.authenticated?'Bitte mit deinem Ananta-Konto anmelden. Ein eigener API-Schlüssel ist nicht nötig.':
+    !d.roles?.some((x:string)=>['user','teacher','premium','admin'].includes(x))?'Deine Rolle erlaubt noch keinen Gemeinschaftszugang.':
+    !d.chat_enabled?'Gemeinschafts-Chat ist derzeit deaktiviert.':'Gemeinschaft bereit · Serverbudget und Rechte werden bei jeder Anfrage geprüft.';
+   this.access.set(message);
+   return !!d.authenticated&&!!d.chat_enabled&&d.roles?.some((x:string)=>['user','teacher','premium','admin'].includes(x));
+  }catch{if(this.remote===client)this.access.set('Anmeldestatus nicht erreichbar. Erneut anmelden oder eigenen Schlüssel verwenden.');return false}
  }
  connectKey(input:HTMLInputElement){
   const key=input.value.trim();input.value='';
@@ -132,7 +169,8 @@ export class Chat implements OnDestroy{
  connectCommunity(){
    if(!this.hosted||!this.provider)return;
    this.remote=new Remote(this.provider,'',true);
-   this.status.set('Gemeinschaft gewählt. Server-Rechte und Limits werden geprüft.');
+   this.status.set('Gemeinschaft gewählt. Du brauchst keinen eigenen Schlüssel.');
+   this.access.set('Anmeldestatus wird geprüft …');void this.communityReady(this.remote);
   }
  @HostListener('window:pagehide') clearKey(){
   if(this.remote)this.cancel?.abort();
@@ -143,6 +181,7 @@ export class Chat implements OnDestroy{
  async cloud(question:string,pass:boolean,trio:boolean){
   if(this.busy()||!this.remote||!this.provider||!this.remoteModel.trim())return;
   const n=this.node,client=this.remote,model=this.remoteModel.trim();
+  if(client.shared){this.busy.set(true);try{if(!await this.communityReady(client)){this.status.set(this.access());return;}}finally{this.busy.set(false)}}
   this.capture();const source=this.source(2000);
   const instruction=this.learning;const plan=trio?[1,3,0]:[this.role];
   const answers:string[]=[];this.reading=[];

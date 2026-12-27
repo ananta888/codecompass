@@ -28,7 +28,7 @@ export class Remote {
   });
   const result=await fetch(url,{method:'POST',mode:this.shared?'same-origin':'cors',credentials:this.shared?'same-origin':'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal,
    headers:{...(this.shared?{}:{Authorization:'Bearer '+this.#key}),'Content-Type':'application/json'},body});
-  if(!result.ok)throw Error(({401:'Schlüssel prüfen',402:'Guthaben prüfen',403:'Zugriff verweigert',429:'Anfragelimit erreicht'} as Record<number,string>)[result.status]||'Anbieter meldet HTTP '+result.status);
+  if(!result.ok)throw Error(({401:this.shared?'Sitzung abgelaufen. Bitte erneut mit Ananta-Konto anmelden.':'Schlüssel prüfen',402:'Guthaben prüfen',403:'Zugriff verweigert',429:'Anfragelimit erreicht'} as Record<number,string>)[result.status]||'Anbieter meldet HTTP '+result.status);
   const parsed=await result.json();
   const text=parsed?.choices?.[0]?.message?.content;
   if(typeof text!=='string'||!text.trim()||parsed.error)throw Error('Keine Textantwort. Modell und Limit prüfen.');
