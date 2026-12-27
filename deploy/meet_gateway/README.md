@@ -246,3 +246,11 @@ Image codecompass-pair:20261227-r17b (a08f4b122a94), same HTML SHA as R17,
 same API/Keycloak/Meet backend, public new CSP and health verified.
 Public browser-local model rerun in progress; no quality or physical-device
 claim from the failed first public attempt.
+
+Public R17b acceptance complete: real Chromium and Firefox with synthetic
+roleless Keycloak identities in a randomly chosen private Pair, receiver-only
+verified Qwen3 .6B loaded from local file under the corrected CSP, answer
+1 + 1 = 2 (warm 63.520 s), encrypted returned answer after explicit
+approval, both opt-in, remote revoke, host stop and leave, zero capture,
+zero provider POST and zero page errors. Both temporary accounts removed.
+Same host, independent browsers; separate physical devices not yet tested.

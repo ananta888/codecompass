@@ -77,3 +77,10 @@ Rechner ist kein Nachweis zweier physischer Geräte. Das reale Qwen3 0,6B
 antwortete auf 1+1 korrekt mit „1 + 1 = 2“ (56,023 s warm, CPU-WASM).
 Das anspruchsvollere Integral-Grenzentausch-Beispiel war nicht korrekt
 (Aufgabenliste bzw. 2 statt −2); keine Behauptung allgemeiner Mathematikqualität.
+
+Öffentliche R17b-Abnahme: Echte Chromium-/Firefox-Browser in einem privaten
+authentifizierten Pair am öffentlichen Server, Qwen3 0,6B lokal auf dem
+empfangenden Browser, korrekte Antwort 1 + 1 = 2 (warm 63,520 Sekunden),
+explizite Freigabe und verschlüsselte Rückgabe. Widerruf, Trennen und
+Verlassen bestanden; keine Provider-POSTs, kein Capture. Synthetische
+Testkonten entfernt. Gleicher Rechner; unabhängige Geräte noch offen.
