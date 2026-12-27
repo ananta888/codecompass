@@ -58,7 +58,9 @@ def build_parser() -> argparse.ArgumentParser:
     mini.add_argument("--question", required=True)
     mini.add_argument("--limit", type=int, default=5)
     mini.add_argument("--pretty", action="store_true")
-    mini.add_argument("--ncm", choices=["native", "original", "auto"], default="auto")
+    mini.add_argument("--ncm", choices=["native", "original", "auto"], help="legacy harness only (default: auto)")
+    mini.add_argument("--roles", action="store_true", help="use five isolated slots on a dedicated local server")
+    mini.add_argument("--role-config", metavar="FILE", help="JSON overrides per role (implies --roles)")
     mini.add_argument("--server", dest="local_qwen", default="http://127.0.0.1:18755")
     mini.add_argument("--trust-lean-project", metavar="MODULE")
     mini.set_defaults(lean_recursive=True, multistage=True)
@@ -137,6 +139,9 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
         result = RepositoryIndexer(repo_root=args.repo, index_path=args.index).index(incremental=not args.full)
         return result.as_payload()
     if args.command in {"query", "mini"}:
+        roles = args.command == "mini" and (args.roles or args.role_config is not None)
+        if roles and args.ncm is not None:
+            raise ValueError("Configure ncm per role in --role-config instead of using --ncm")
         service = SliceQueryService(repo_root=args.repo, index_path=args.index)
         reply = service.query(args.question, limit=args.limit)
         if args.multistage and not args.local_qwen:
@@ -159,10 +164,16 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
                 audit = check_project(Path(args.repo).resolve().parent, args.trust_lean_project, names, trusted=True)
                 if audit["status"] != "accepted":
                     return dict(project_audit=audit, messages=[], warnings=["project_audit_failed"])
-            if args.local_qwen:
+            if roles:
+                from .lean_role_config import read_role_config
+                from .lean_roles import run_roles
+
+                result = run_roles(reply, args.local_qwen, config=read_role_config(args.role_config))
+            elif args.local_qwen:
                 from .lean_local import run_local
 
-                result = run_local(reply, args.local_qwen, staged=args.multistage, ncm=getattr(args, "ncm", "native"))
+                ncm = (args.ncm or "auto") if args.command == "mini" else "native"
+                result = run_local(reply, args.local_qwen, staged=args.multistage, ncm=ncm)
             else:
                 result = recursive_prompt(reply)
             return dict(result, project_audit=audit)
