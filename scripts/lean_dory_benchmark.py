@@ -17,6 +17,13 @@ from codecompass_slice.lean_slots import ROLES, IsolatedSlots
 from scripts.lean_recursive_benchmark import SliceQueryService, collect
 
 
+def _settings():
+    creator = dict(retries=2, evidence_review=os.getenv("CODECOMPASS_LEAN_REVIEW_V2") == "1")
+    if "CODECOMPASS_THIRD_TEMPERATURE" in os.environ:
+        creator["third_temperature"] = float(os.environ["CODECOMPASS_THIRD_TEMPERATURE"])
+    return role_config({"creator": creator})
+
+
 def routes(qwen, dory, policy):
     if policy not in ("alternate", "fallback") or qwen.rstrip("/") == dory.rstrip("/"):
         raise ValueError("Choose distinct Qwen and Dory servers and a valid policy")
@@ -58,7 +65,7 @@ class PairedCalls:
 def pair(row, plan, clients):
     common = []
     result = {k: row[k] for k in ("i", "key", "q", "ids", "manifest", "revision")}
-    settings = role_config({"creator": {"retries": 2}})
+    settings = _settings()
     with verification_session():
         for policy in ("fallback", "alternate"):
             calls = PairedCalls(clients[policy], policy, common)
@@ -118,7 +125,7 @@ class _FirstRound:
 
 def staged_question(stage, row, client, prior=None, plan=None):
     """Run one stage against one server. Recheck every input across stage boundaries."""
-    settings = role_config({"creator": {"retries": 2}})
+    settings = _settings()
     meta = {k: row[k] for k in ("i", "key", "q", "ids", "manifest", "revision")}
     task = fingerprint(row["reply"])
     if stage == "initial":
