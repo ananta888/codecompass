@@ -87,7 +87,7 @@ theorem sourceOK : (ordered [] graph && demanded [1] graph.reverse) = true := by
     )
 
 
-def certify(chain, *, lean="lean", timeout=20):
+def certify(chain, *, lean="lean", timeout=90):
     """Check only the source slice reachable from card 1. Never accept Lean options via MCP."""
     result = dict(scope="dependency_graph_only", checked=[], error=None)
     try:
@@ -101,7 +101,7 @@ def certify(chain, *, lean="lean", timeout=20):
     try:
         with tempfile.TemporaryDirectory() as tmp:
             run = subprocess.run(
-                [str(Path(binary).absolute()), "--stdin"],
+                [str(Path(binary).absolute()), "-j1", "--stdin"],
                 input=program,
                 cwd=tmp,
                 capture_output=True,
