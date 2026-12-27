@@ -14,4 +14,26 @@ dialog{max-width:min(90vw,640px);border:none;border-radius:12px}pre{white-space:
 @media(max-width:850px){cc-map{min-height:100dvh;height:auto}main{flex-direction:column}article{height:80dvh;flex:none;min-height:540px}zeta-layer{min-height:540px}header,nav,footer{padding:5px;gap:4px}header span{font-size:11px}nav span{display:none}.lookup{width:100%}.lookup input{width:100%}}
 .layers{display:flex;align-items:center;gap:10px;padding:5px 12px;flex-wrap:wrap;background:#fff7e6;color:#633f2c;font-size:13px}.layers label{cursor:pointer}.layers input{accent-color:#c14e18}.layers button,nav select{padding:6px;border:1px solid #b1c6d6;border-radius:7px;cursor:pointer;background:white}.layers .sun{background:linear-gradient(115deg,#ffd26b,#ff9c52);font-weight:bold;padding:7px 14px;border:none}.hideLabels .cc-label{display:none}
 cc-chat[hidden]{display:none!important}@media(max-width:850px){cc-chat{width:100%!important}}
+.reader{font:17px/1.5 system-ui;color:#122c42;overflow-wrap:anywhere;--scale:17px}
+.reader.large{font-size:21px}.reader .bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;padding:8px 12px;background:#f5fbff;border-bottom:1px solid #dae7ef}
+.bar strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#22665d}
+.bar button{cursor:pointer;background:white;color:#1b4659;border:1px solid #c7dbe3;border-radius:12px;font:600 16px system-ui;min-width:42px;min-height:42px;padding:7px}
+.bar .talk{background:#086a5c;color:white;border-color:#096055;padding-inline:12px}
+.reader h3{margin:12px 16px 6px;font-size:1.06em;line-height:1.3}
+.reader .explain{margin:8px 16px 16px;white-space:pre-line}
+.cc-label{font-size:15px!important;border:1px solid #a1e2d6aa;box-shadow:0 3px 10px #0c19322a}
+@media(max-width:850px){
+ body{font-size:16px}article{height:auto;min-height:0}
+ app-graph-viewer{min-height:75dvh!important;flex:none!important}
+ .gv-body{flex:none!important;height:68dvh}
+ .gv-body:has(.gv-detail.open){height:82dvh}
+ .scene-nav-info{display:none}
+ .cc-label::after{content:"";position:absolute;left:50%;top:50%;height:1px;width:var(--leader,0);transform-origin:0 50%;transform:rotate(var(--angle,0rad));background:linear-gradient(to right,transparent 15px,#ffda88a3 18px);pointer-events:none;z-index:-1}
+ .cc-label{font-size:16px!important;padding:6px 9px!important;border-radius:10px!important}
+ header span{flex:auto;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}header strong{flex:auto}
+ nav,header,.layers,footer{padding:6px 9px;gap:6px}
+ header button,nav button,nav select,nav input,.layers button,footer button,footer select{font-size:15px;min-height:40px}
+ .layers{font-size:15px}.layers label{padding:4px 0}
+ .reader .explain{line-height:1.52}
+}
 </style></head><body><cc-map>Projektkarte wird geladen …</cc-map><script type="application/octet-stream" id="payload">DATA_HERE</script><script type="application/octet-stream" id="wasm">WASM_HERE</script><script type="application/octet-stream" id="adapter" data-label="LABEL_HERE">LORA_HERE</script><script>SCRIPT_HERE</script></body></html>
