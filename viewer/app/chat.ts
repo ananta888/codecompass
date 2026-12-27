@@ -266,8 +266,8 @@ export class Chat implements OnDestroy{
    for(const [key,name] of [['deepseek','DeepSeek'],['openrouter','OpenRouter'],['typesafe','TypeSafe JEV']]){
     const x=h.providers?.[key];rows.push({name,status:x?.configured&&x?.enabled?'Server-Schlüssel bereit (geschützt)':'Nicht verfügbar / deaktiviert'});
    }
-   rows.push({name:'Fish Audio',status:h.fish?.configured&&h.fish?.enabled?'Gratis-Modell konfiguriert · abhängig von Rolle':'Browserstimmen als Ersatz'});
-   rows.push({name:'Gast-Chat',status:d.guest_chat_enabled?'Begrenzter Gastversuch aktiv':'Gastversuch aus'});
+   rows.push({name:'Fish Audio',status:h.fish?.configured&&h.fish?.enabled?'Gratis-Modell konfiguriert · '+(d.guest_inference_enabled?'auch für angemeldete Gäste':'abhängig von Rolle'):'Browserstimmen als Ersatz'});
+   rows.push({name:'Gemeinschaft für Gäste',status:d.guest_inference_enabled?'Chat, JEV und Fish · begrenzter Gastversuch aktiv':d.guest_chat_enabled?'Begrenzter Gast-Chat aktiv':'Gastversuch aus'});
    rows.push({name:'Drosselung',status:String(d.factor)+'× bei Gemeinschaft'});
    if(d.limits){rows.push({name:'Dein Tageslimit',status:d.limits.requests+' Anfragen · '+(d.limits.daily_microusd/1000000).toFixed(2)+' USD'});rows.push({name:'Gesamtrahmen',status:(d.limits.global_daily_microusd/1000000).toFixed(2)+' USD/Tag · '+(d.limits.monthly_microusd/1000000).toFixed(2)+' USD/Monat'})}
    rows.push({name:'Gratis-Router',status:'Nullpreis-Modus · Auslastung erst bei Anfrage prüfbar'});

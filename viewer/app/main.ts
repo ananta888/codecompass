@@ -1,4 +1,5 @@
 import {depthKey,depthLesson} from './guided-depth';
+import {entryStudy} from './guided-entry';
 import {Inspector} from './inspect';
 import {Learning} from './learning';
 import {lesson} from './activities';
@@ -170,14 +171,13 @@ const start='lean:Main.lean:6::riemannZeta_eq_zero_re';
 <p>{{ins.context.content}}</p>
 <section class="refs40" style="background:#fff1c8;border:1px solid #e8dfd6;border-radius:12px">
  <b>Verstehen statt nur Quelltext · L{{level()+1}}</b>
- @if(ins.topic.node_id===depthKey){
- <p>{{depthLesson(level()).intro}}</p>
- @for(step of depthLesson(level()).steps;track step.actor){<details><summary>{{step.actor}} · Lernschritt</summary><p>{{step.text}}</p><button (click)="voice.say(step.text,['Ananta','Infinity','Luna'].indexOf(step.actor))">▷ Anhören</button></details>}
- <details><summary>Luna · Verständnisfrage</summary><p>{{depthLesson(level()).question}}</p>
- @for(ans of depthLesson(level()).answers;track ans;let j=$index){<button (click)="depthAnswer(j)">{{ans}}</button>}
- <p aria-live="polite">{{depthFeedback()}}</p></details>
- <small>Quelltextgestützte Lernhilfe; keine zusätzliche formale Lean-Verifikation.</small>
- }@else{<p>Was behauptet der Eintrag? Welche Voraussetzungen sind nötig? Wie führen die Verweise zum Ergebnis? Wähle eine Figur für eine Erklärung passend zu deinem Lernniveau.</p>}
+ @let study=entryStudy(ins.topic,level(),ins.all);
+ <p>{{study.intro}}</p>
+ @for(step of study.steps;track step.actor){<details><summary>{{step.actor}} · Lernschritt</summary><p>{{step.text}}</p><button (click)="voice.say(step.text,['Ananta','Infinity','Luna'].indexOf(step.actor))">▷ Anhören</button></details>}
+ <details><summary>Luna · {{study.curated?'Verständnisfrage':'Fachgebietsübung'}}</summary><p>{{study.question}}</p>
+ @for(ans of study.answers;track ans;let j=$index){<button (click)="answerStudy(j)">{{ans}}</button>}
+ <p aria-live="polite">{{studyFeedback()}}</p></details>
+ <small>{{study.note}}</small>
  <button (click)="explainAgent(0)">Ananta · Beweisschritte</button><button (click)="explainAgent(1)">Infinity · Beispiel</button><button (click)="explainAgent(3)">Luna · Prüfung</button>
  @if(atlas.nodes.has(ins.topic.node_id)){<button (click)="viewIn3d(ins.topic.node_id)">Diesen Eintrag in 3D öffnen ↗</button>}
  </section>
@@ -317,8 +317,11 @@ class MapApp{
  pins:Branch[]=[];offset=0;focus=0;
  guide=new Guide(this.atlas);
  ins=new Inspector(this.atlas,this.guide);
- depthKey=depthKey;depthLesson=depthLesson;depthFeedback=signal('');
- depthAnswer(j:number){this.learn.attempt(this.scope(),j===0);this.depthFeedback.set((j===0?'Richtig! ':'Noch einmal: ')+depthLesson(this.level()).feedback)}
+ depthKey=depthKey;depthLesson=depthLesson;entryStudy=entryStudy;
+ studyResult=signal<{id:string,level:number,text:string}|null>(null);
+ studyFeedback(){const r=this.studyResult();return r&&r.id===this.ins.topic?.node_id&&r.level===this.level()?r.text:''}
+ answerStudy(j:number){const study=entryStudy(this.ins.topic,this.level(),this.ins.all);const ok=j===study.correct;this.learn.attempt(this.scope(),ok);this.studyResult.set({id:this.ins.topic.node_id,level:this.level(),text:(ok?'Richtig! ':'Noch einmal: ')+study.feedback})}
+
  viewIn3d(id:string){if(this.atlas.nodes.has(id)){this.mode='map';this.chat=true;this.discuss=false;this.go(id)}}
  explainAgent(role:number){this.discuss=true;this.chat=true;this.agent.prepareExplanation(role)}
  copied=signal(false);
@@ -328,7 +331,7 @@ class MapApp{
   const domain=this.guide.root.children.find(x=>x.node.attributes['name']===previous?.label);
   const target=id||(this.mode==='guide'?this.guide.selected.node.node_id:this.mode==='analysis'?this.ins.topic?.node_id:
     (this.current[0]==='domains'&&domain?domain.node.node_id:previous?.id))||(this.atlas.nodes.has(start)?start:this.guide.root.node.node_id);
-  this.voice.stop();this.discuss=false;this.mode='analysis';this.ins.open(target);this.depthFeedback.set('');
+  this.voice.stop();this.discuss=false;this.mode='analysis';this.ins.open(target);this.studyResult.set(null);
   if(!this.agent.busy())this.companion(this.pet);
   window.scrollTo(0,0)
  }
@@ -339,7 +342,11 @@ class MapApp{
  @ViewChild(Surface) surface?:Surface;
  feedback='';zero=0;measurement='';
  domain(){return String(this.guide.path[0]?.node.attributes['name']??'Projekt')}
- exercise(){return lesson(this.domain(),this.level())}
+ exercise(){
+  const leaf=this.guide.leaf;
+  if(leaf){const study=entryStudy(leaf.node,this.level());if(study.curated)return [study.steps[1].text,study.question,study.answers[study.correct],study.answers[1-study.correct],study.feedback] as [string,string,string,string,string]}
+  return lesson(this.domain(),this.level())
+ }
  choices(){
   const [,q,a,b]=this.exercise();
   return q.length%2?[a,b]:[b,a]
@@ -365,7 +372,7 @@ class MapApp{
   if(!g.path.length)return 'Zieh an der Fläche. Tippe auf eine Zahl oder wähle eine Domäne aus der Liste. Die gelben Punkte zeigen Nullstellen.';
   if(g.leaf){
    const text=String(a['content']||'').trim();
-   if(g.leaf.node.node_id===depthKey)return depthLesson(this.level()).intro;
+   const study=entryStudy(g.leaf.node,this.level());if(study.curated)return study.intro;
     if(a['Karte'])return text;
    return 'Hier siehst du '+(g.leaf.node.node_type==='def'?'eine Definition':'einen Quelltexteintrag')+' aus '+a['file']+'. Schau dir den Originaltext an. Eine einfache Lernkarte fehlt hier noch.'
   }
