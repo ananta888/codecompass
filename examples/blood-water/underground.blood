@@ -1,0 +1,8 @@
+namespace water
+
+pub fn underground(input: i64, capacity: i64) -> i64
+    requires input >= 0 && input <= 15 && capacity >= 0 && capacity <= 15
+    ensures { r => r >= 0 && r <= input && r <= capacity && (r == input || r == capacity) }
+{
+    if input <= capacity { input } else { capacity }
+}

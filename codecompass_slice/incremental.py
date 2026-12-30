@@ -13,6 +13,8 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
+from .blood_symbols import REVISION as BLOOD_REVISION
+from .blood_symbols import grammar_revision
 from .lean_symbols import LeanModule, _Symbol
 from .manifest import SnapshotFile
 from .polyglot import PARSER_VERSION as ADAPTER_VERSION
@@ -36,7 +38,10 @@ def _json(value: Any) -> bytes:
 
 
 def _digest(path: str, language: str, source_hash: str, data: Any) -> str:
-    return hashlib.sha256(_json([PARSER_VERSION, path, language, source_hash, data])).hexdigest()
+    version = PARSER_VERSION
+    if language == "blood":
+        version += f":blood-2:{BLOOD_REVISION}:{grammar_revision()}"
+    return hashlib.sha256(_json([version, path, language, source_hash, data])).hexdigest()
 
 
 def _encode(language: str, analysis: Any) -> dict:

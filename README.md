@@ -97,6 +97,8 @@ such as `fetch` and resolution of its HTTP destination are counted separately.
 Python and Lean work without extra packages. The [adapters](docs/adapters.md)
 cover JS/JSX, TS/TSX, Java, Go, C and C++. Each run hashes all included sources,
 reuses unchanged parses and relinks the graph. Use `--full` for a fresh parse.
+The [optional Blood adapter](docs/blood.md) indexes declarations and contracts.
+`codecompass blood` lowers a small pure subset to Python and writes a separate evidence graph.
 See [incremental indexing](docs/incremental.md) and [quality checks](docs/quality.md)
 for cache behavior, automatic diagnostics and labeled retrieval evaluation.
 MCP exposes the same graph through `codecompass.neighborhood` and

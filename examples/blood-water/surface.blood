@@ -1,0 +1,8 @@
+namespace water
+
+pub fn surface(input: i64, capacity: i64) -> i64
+    requires input >= 0 && input <= 15 && capacity >= 0 && capacity <= 15
+    ensures { r => r >= 0 && r <= input && (input > capacity || r == 0) }
+{
+    if input <= capacity { 0 } else { input - capacity }
+}

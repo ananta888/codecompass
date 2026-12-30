@@ -22,6 +22,8 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
+blood = ["tree-sitter==0.25.2"]
+blood-tests = ["hypothesis==6.131.9", "crosshair-tool>=0.0.80,<0.1"]
 embeddings = ["numpy>=1.26,<3", "onnxruntime==1.23.2", "tokenizers==0.22.1"]
 adapters = [
     "tree-sitter==0.25.2",

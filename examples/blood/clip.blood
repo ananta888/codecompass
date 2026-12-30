@@ -1,0 +1,8 @@
+namespace sample
+
+pub fn clip(x: i64, ceiling: i64) -> i64
+    requires ceiling >= 0
+    ensures { result => result >= 0 && result <= ceiling }
+{
+    if x < 0 { 0 } else { if x > ceiling { ceiling } else { x } }
+}

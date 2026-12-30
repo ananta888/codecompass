@@ -16,6 +16,7 @@ from typing import Any
 
 from ananta_codecompass.graph_store import CodeCompassGraphStore
 
+from .blood_symbols import link_blood_modules, parse_blood_module
 from .incremental import AnalysisCache
 from .lean_symbols import link_lean_modules, parse_lean_module
 from .manifest import RepositorySnapshot, SnapshotFile, manifest_payload, read_repository_file, scan_repository
@@ -85,7 +86,8 @@ class RepositoryIndexer:
         )
         cache = AnalysisCache(self._cache_path, enabled=incremental)
         python_modules, lean_modules, adapters = {}, {}, {}
-        supported = set(LANGUAGES) | {PYTHON_LANGUAGE, "lean"}
+        blood_modules = {}
+        supported = set(LANGUAGES) | {PYTHON_LANGUAGE, "lean", "blood"}
         for file in snapshot.files:
             if file.language not in supported:
                 continue
@@ -98,12 +100,18 @@ class RepositoryIndexer:
                     adapters[file.path] = adapter
             elif file.language == "lean":
                 lean_modules[file.path] = result
+            elif file.language == "blood":
+                blood_modules[file.path] = result
             else:
                 adapters[file.path] = result
         symbol_index = link_python_modules(python_modules)
         records = build_slice_records(snapshot, graph_imports(symbol_index))
         lean = link_lean_modules(lean_modules)
         records.extend(lean)
+        blood, unresolved = link_blood_modules(blood_modules)
+        records.extend(blood)
+        blood_count = sum(len(m["symbols"]) for m in blood_modules.values())
+        blood_calls = sum(row.get("type") == "calls_probable_target" for row in blood)
         extra, stats = link(adapters, python_index=symbol_index, lean_records=lean)
         records.extend(extra)
         lean_count = sum(row.get("type") == "contains" for row in lean)
@@ -121,13 +129,18 @@ class RepositoryIndexer:
             "lean_module_count": len(lean_modules),
             "lean_symbol_count": lean_count,
             "lean_reference_count": sum(row.get("type") == "references" for row in lean),
-            "symbol_count": lean_count
+            "blood_module_count": len(blood_modules),
+            "blood_symbol_count": blood_count,
+            "symbol_count": lean_count + blood_count
             + stats.get("symbol_count", 0)
             + sum(len(analysis.symbols) for analysis in symbol_index.modules_by_file.values()),
-            "call_edge_count": stats.get("call_edge_count", 0)
+            "call_edge_count": blood_calls + stats.get("call_edge_count", 0)
             + sum(len(edges) for edges in symbol_index.call_edges_by_file.values()),
-            "unresolved_call_sites": symbol_index.unresolved_call_sites + stats.get("unresolved_call_sites", 0),
-            "parse_errors": list(symbol_index.parse_errors),
+            "unresolved_call_sites": unresolved + symbol_index.unresolved_call_sites
+            + stats.get("unresolved_call_sites", 0),
+            "parse_errors": list(symbol_index.parse_errors) + [
+                error for module in blood_modules.values() for error in module["errors"]
+            ],
             "record_count": len(records),
         }
         counts = stats.get("contract_issue_counts", {})
@@ -168,6 +181,8 @@ class RepositoryIndexer:
 
 
 def _parse(path: str, language: str, source: str) -> Any:
+    if language == "blood":
+        return parse_blood_module(path, source)
     if language == "lean":
         return parse_lean_module(path, source)
     adapter = parse_file(path, language, source) if language in LANGUAGES else None

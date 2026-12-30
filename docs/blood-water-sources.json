@@ -1,0 +1,30 @@
+{
+  "schema": "codecompass.water.sources.v1",
+  "base_patch_sha256": "024dc1778873760328af5eb8b76730a67fd58a6297d961fda40a700de6327c77",
+  "compiler": {
+    "release": "https://github.com/anomalyco/blood/releases/tag/v0.0.28",
+    "commit": "c3b7430d145ebedb7248e0b92a86780d14c8c211",
+    "archive": "blood-0.0.28-linux-x86_64.tar.gz",
+    "archive_sha256": "6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b",
+    "independent_pin": "https://github.com/anomalyco/blood/blob/d4d73b35ab1aa25b6e0ddda351e95766b462f0ae/.github/release/seed.json",
+    "release_signer": "https://dotcom.releases.github.com",
+    "timestamp": "2026-12-30T09:29:25Z",
+    "license": "MIT",
+    "license_sha256": "b1fe69afe2f6fe0884efc8936dab69bbdf3a319b3828a965ee1304fbd6a60021",
+    "binary_sha256": "988ce52183d0709b86602a9cc49d8a83282b25a636c196c384806868568cba10",
+    "store_sha256": "013a00a63c185a10e96d2c4bafc10433eabd52631d4e5a95cc9354a2bb3adc6b"
+  },
+  "clang": {
+    "root": "clang/usr/lib/llvm-18",
+    "tree_sha256": "4158ba47598824ebe58f2cc44cdfea81e0c88da149ec1680cc1f6407b2513ea6",
+    "ubuntu_amd64": {
+      "clang-18_18.1.3-1ubuntu1_amd64.deb": "628b16701014ef7ad648380b20ea74b90dd543857f933b3e34d2fc042783de25",
+      "libclang-common-18-dev_18.1.3-1ubuntu1_amd64.deb": "d41631bb752815a8196261d1030c096591c59678c8adfbf2e6a740a691b49e80"
+    }
+  },
+  "fixture": {
+    "package.blood": "d1b0c7bfafbdeac6c3be71c2dd626827435175113d648514d81a497f58cff7fd",
+    "surface.blood": "138941095fc4b94103212e3cba67be4576f66e0a896be92575ef185698ac93c5",
+    "underground.blood": "ac120a87c2763c74882ddebea7abaecbf6b94b55885e1de39692e7211bcb6887"
+  }
+}

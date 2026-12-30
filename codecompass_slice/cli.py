@@ -20,8 +20,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="codecompass-slice", description="CodeCompass vertical slice CLI")
     subcommands = parser.add_subparsers(dest="command", required=True)
 
+    from . import blood
     from .verify import add_arguments
 
+    blood.add_arguments(subcommands.add_parser("blood", help="translate a pure Blood specification to Python"))
     add_arguments(subcommands.add_parser("verify", help="check a restricted integer function against a contract"))
 
     index_parser = subcommands.add_parser("index", help="build the graph index for a repository")
@@ -113,6 +115,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if payload is None:
         return 0
     _emit(payload, pretty=pretty)
+    if args.command == "blood":
+        return int(payload["python"] in {"counterexample", "no_returning_cases"})
     if args.command == "quality":
         return 0 if payload["passed"] else 1
     if (
@@ -127,6 +131,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
+    if args.command == "blood":
+        from .blood import execute
+
+        return execute(args)
     if args.command == "verify":
         from .verify import execute
 

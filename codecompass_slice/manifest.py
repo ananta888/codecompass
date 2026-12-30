@@ -91,6 +91,7 @@ LANGUAGE_BY_SUFFIX = {
     ".jsx": "javascript",
     ".json": "json",
     ".lean": "lean",
+    ".blood": "blood",
     ".md": "markdown",
     ".py": "python",
     ".rst": "restructuredtext",
@@ -181,7 +182,9 @@ def _deny_reason(name: str) -> str | None:
         return "sensitive_name"
     if lower in _SECRET_FILES or lower.endswith(_SECRET_SUFFIXES):
         return "sensitive_name"
-    if lower == ".git" or lower.endswith(("codecompass-graph.json", "codecompass-graph.manifest.json", ".analysis-cache.json")):
+    if lower == ".git" or lower.endswith(
+        ("codecompass-graph.json", "codecompass-graph.manifest.json", ".analysis-cache.json")
+    ):
         return "generated_artifact"
     if Path(lower).suffix in SKIP_FILE_SUFFIXES:
         return "skipped_suffix"
