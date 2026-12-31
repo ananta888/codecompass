@@ -1,14 +1,23 @@
 # Experimental Dory 2.0 in the CodeCompass viewer
 
-31 December 2026 · source investigation on main `435956bc59262d17759bbc47bf69cddb87aeed73`. **Blocked before model acquisition.** The current browser runtime cannot load Dory. No browser, GPU, model, build, performance or deployment result is recorded here.
+Update after main `33f0a69f10f1b3bbcea9f5f5fc5647d1c7124f16` · see the
+[measured CPU operator receipts](../viewer/dory-native/README.md),
+[tiny CPU inference and ownership receipt](dory-browser-cpu-receipt.md) and
+[separate full graph source](../viewer/dory-native/full/README.md).
+The original investigation below describes the stock runtime.
+
+31 December 2026 · source investigation on main `435956bc59262d17759bbc47bf69cddb87aeed73`. **Model acquisition remains gated.** The stock browser runtime cannot load Dory. The isolated CPU operator results below do not qualify full-model inference.
 
 ## Implementation plan and maintained TODO
 
 - [x] Trace the actual chat, build, server, adapters, runtime revision and upstream operator support. Check the weight identity against public LFS metadata only.
 - [x] Add a standalone, synchronous provider preflight and independent source tests. Keep R19, Qwen, local server, hosted routes, packages and generated assets unchanged.
-- [x] Pin the rectangular GDN input and output layouts. Add a deterministic scalar reference, role schedule and placement checks. Only Node tests have run.
-- [ ] ROOT schedules one slot after the Snake World graphics gate. Prepare a separate matched wllama worker, glue and WASM build inside this checkout. Resolve the graph, override and slot requirements below. Recheck upstream before choosing a patch base.
-- [ ] First acceptance requires the weight-free operator comparison below. No model acquisition yet. Require separate clearance before GGUF work. Stop on wrong output, leakage or unverified placement.
+- [x] Pin the rectangular GDN input and output layouts. Add a deterministic scalar reference, role schedule and placement checks.
+- [x] Build the isolated wllama operator worker and compare all 16 cases against the native and scalar references on Chromium and Firefox.
+- [x] Prepare the isolated full-model source, file and cache controls, synthetic GGUF and placement checks.
+- [x] Run native and WASM CPU tiny inference at all four loop counts. ROOT86526 verified isolated networking and two-tab Stop and takeover in both browsers.
+- [x] Check [DMix identity, license and provenance](dory-browser-cpu-receipt.md#rights-and-provenance) from pinned metadata. The newer file with the same name has a different digest.
+- [ ] Schedule synthetic wasm32 seek and heap growth gates. After ROOT approval, verify one physical DMix file and use file-only loading. Schedule mixed GPU work separately.
 - [ ] Add verified local selection, opt-in acquisition, cache, progress, stop, unload and deletion. Connect an experimental chat option only to a validated backend. Run the real viewer matrix and record results here before enabling it. ROOT owns commit, push and deployment.
 
 ## Findings and design constraints
@@ -38,7 +47,7 @@
 ### Acquisition, privacy and stop behavior to implement
 
 - Only [the pinned DMix file](https://huggingface.co/Me-Daniel/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF/blob/f63c59bb64da9bc27dfa323496fd144d0b17c906/Nemotron-Labs-Dory2.0-4B-2.7G-DMix-Q4_K_M.gguf) from revision `f63c59bb64da9bc27dfa323496fd144d0b17c906` is eligible. LFS metadata specifies **2,687,700,128 bytes** and SHA-256 `432afbb6dfd9d6c0acbed345fbf01eff3c75c5afaf5d35c8573a63a840cbdb4d`. Preserve the model license and NOTICE. Accept an explicit local file selection for offline use. The [host policy](../deploy/meet_gateway/web.py) excludes HF and its redirects and currently serves HTML for unknown paths. Use a fixed same-origin static object on existing infrastructure only after ROOT confirms distribution, capacity and no spend. No arbitrary URL, proxy, redirects, referrer, credentials or background fetch. Show source, size, storage implications and consent first.
-- Precheck quota, lock the digest across tabs and stream bounded chunks through the existing noble SHA-256 dependency into temporary OPFS storage. Cap bytes even without Content-Length. Publish only after length and digest match. Recheck bytes before reuse. Clear partial, corrupt and stale entries. Use a single digest key across roles and loops. wllama's [default URL key](https://github.com/ngxson/wllama/blob/4.1.0/src/cache-manager.ts#L124-L131) alone is insufficient. Offer file-only operation where persistent storage fails. Avoid a whole-file ArrayBuffer.
+- For the current single-file experiment use **Use file once** only. The following cache design applies to a later visitor flow with one persistent destination. Precheck quota, lock the digest across tabs and stream bounded chunks through the existing noble SHA-256 dependency into temporary OPFS storage. Cap bytes even without Content-Length. Publish only after length and digest match. Recheck bytes before reuse. Clear partial, corrupt and stale entries. Use a single digest key across roles and loops. wllama's [default URL key](https://github.com/ngxson/wllama/blob/4.1.0/src/cache-manager.ts#L124-L131) alone is insufficient. Offer file-only operation where persistent storage fails. Avoid a whole-file ArrayBuffer.
 - Keep prompts, source, outputs and states in memory. Disable network speech, Meet forwarding, remote tools, logging of content and history transfer for this route. Escape special tokens in all untrusted fields. Test hostile evidence containing ChatML boundaries, URLs and routing instructions. Inspect requests with synthetic markers and verify local inference offline.
 - Provide download bytes, verification, load, backend and generation progress. Create the controller before any work. Bind stop, unload, page hide and deadlines to the active generation ID. Cancel reads/writes and queued work, ignore stale progress/tokens, erase state and await worker exit before reuse. [Completion cancellation](https://github.com/ngxson/wllama/blob/4.1.0/src/wllama.ts#L1859-L1924) polls between chunks. Add bounded worker termination for stuck load/prefill/decode. Release GPU buffers and blob URLs. Unload keeps verified storage, delete removes it.
 
@@ -56,7 +65,7 @@ Every tensor is F32. Shapes use ggml axis order, strides and offsets are bytes. 
 | State in / out | 64 × 32 × 96 × 1 | 4, 256, 8192, 786432 | 0 / 12288U |
 | Selected output | 32 × 96 × T × 1 | 4, 128, 36864, 12288U | 24576 |
 
-The [CPU operator](https://github.com/shan18/llama.cpp/blob/c7a2009584dce855eb7dece379010e89f1ceb521/ggml/src/ggml-cpu/ops.cpp#L11325-L11476) scales by 1/√64. The packed result is 3072 × (U + 64) floats. Check all updates, the strided third-update view and every final state element. The reference uses JavaScript arithmetic and F32 storage. Native and browser results remain pending.
+The [CPU operator](https://github.com/shan18/llama.cpp/blob/c7a2009584dce855eb7dece379010e89f1ceb521/ggml/src/ggml-cpu/ops.cpp#L11325-L11476) scales by 1/√64. The packed result is 3072 × (U + 64) floats. Check all updates, the strided third-update view and every final state element. The reference uses JavaScript arithmetic and F32 storage. See the CPU results below. GPU-requested placement remains pending.
 
 ### Run after ROOT allocates the slot
 
@@ -67,15 +76,16 @@ The [CPU operator](https://github.com/shan18/llama.cpp/blob/c7a2009584dce855eb7d
 
 | Target | Required placement evidence | Actual measurement |
 | --- | --- | --- |
-| Native CPU | CPU rectangular kernel completed | pending |
-| Browser WASM CPU | CPU rectangular kernel completed | pending |
+| Native CPU | CPU rectangular kernel completed | ROOT44634 · 16/16 |
+| Browser WASM CPU | CPU rectangular kernel completed | ROOT46324 · Chromium 151 and Firefox 153 each 16/16 |
 | Browser requesting WebGPU | WebGPU rejection and CPU completion, optional separate GPU work | pending |
 
 ## Serial resources and subsequent acceptance
 
-After ROOT allocates the slot, use isolated source inputs under this checkout. The sparse tree lacks scripts on disk (inspect with `git show HEAD:scripts/lean_role_server.py`). The installed package lacks llama.cpp source. Prepare pinned wllama source plus compatible Dory changes, Docker Compose, [emsdk 4.0.20](https://github.com/ngxson/wllama/blob/4.1.0/scripts/build_wasm.sh), [emdawnwebgpu v20260317.182325](https://github.com/ngxson/wllama/blob/4.1.0/scripts/docker-compose.yml), Node 24, CMake and a native CPU oracle. Limit build jobs explicitly as upstream uses all cores. Keep WASM, wrapper, patches and version check matched. Do not replace the Qwen artifact. Reserve space for toolchains, scratch, one verified GGUF and one browser cache. No model is needed for the first kernel test.
+Reuse the [pinned SDK and isolated build inputs](../viewer/dory-native/full/README.md).
+Keep the WASM, wrapper, patches and version check matched. Do not replace the Qwen artifact.
 
-1. Complete the synthetic acceptance above. The optional wllama `WLLAMA_TEST_BACKEND=1` harness needs multithread support and cross-origin isolation. Test the production single-thread worker separately.
+1. The synthetic CPU graph passed. Follow the [remaining memory and GPU checks](dory-browser-cpu-receipt.md#pending-memory-and-gpu-checks). Preserve the single-origin network isolation.
 2. Only after separate approval for the pinned model, run the exact native CPU reference, then one browser backend at a time. Use identical public synthetic prompt bytes and tokens, no adapters, fixed seed 42, greedy decoding, 32-token cap and last-loop KV. Start at two loops, repeat at 1, 3 and 4. Check effective loop count, EOS, finite logits, top token and first divergence. Compare cold A, B with a distinct marker, C, then A again against clean per-role baselines. Repeat after cancellation, adapter changes, corrupt cache, quota denial and device loss.
 3. For each completed browser CPU/mixed pair, run `node viewer/compare-dory.mjs < pair.json` locally. Provide `cpu` and `gpu` records with `backend` (`wasm-cpu` and `mixed` respectively), `placement` (see above), `modelSha256`, `inputSha256` (hash of the same serialized input tokens, role and settings), `loops`, `attentionKV` (`last_loop`), `temperature` (0), `seed` (42), `finishReason` (`stop` or `length` at the 32-token cap) and generated token IDs in `tokens`. The tool flags incomparable runs and the first differing index including early termination. Validate backend traces independently. Inspect any difference against CPU logits before release. No full-WebGPU run is eligible with this pin.
 4. Use the actual hosted candidate at `/codecompass/` and standalone `viewer/dist/index.html`. Follow **⚙ KI → experimental browser route → Erweiterte Einstellungen → Modell → Fertig → Rolle → Fragen → Stopp → Entladen**. Verify reload, offline cache reuse, explicit deletion and no outgoing data. Regress R19 defaults, both Qwens and the separate server option. Record OS, browser build, adapter, driver, features, limits, verified placement, peak memory, cold/warm timing and cancellation evidence locally. Leave unsupported cells marked with their reason.

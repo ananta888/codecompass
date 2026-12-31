@@ -1,7 +1,7 @@
 # Dory rectangular GDN experiment
 
 The native baseline and the new host-side wllama action both passed all 16 cases
-on Framework. Browser compilation, browser execution and model inference remain
+on Framework. The isolated operator also passed in two browsers. Full-model inference remains
 pending. The CPU port starts at CodeCompass `7a309b46a0f9769d53d209a9156310de4acab00a`.
 The viewer never imports this experiment. Keep R19, Qwen and the
 [Dory capability gate](../../docs/dory-browser.md) unchanged.
@@ -178,7 +178,7 @@ All 16 host records matched the independent native capture byte-for-byte, SHA-25
 Other checks cover invalid frames, ordering, version, cancellation and unload.
 These checks do not exercise WASM or a browser.
 
-## 3. TODO — ROOT serial slot for the CPU WASM build
+## 3. Completed CPU WASM build · reproduce only in a ROOT slot
 
 Use the [4.1.0 SDK version](https://github.com/ngxson/wllama/blob/334dd6b449006215d73f6597d35143a486aac088/scripts/build_wasm.sh)
 and the [linux/amd64 image](https://hub.docker.com/v2/repositories/emscripten/emsdk/tags/4.0.20)
@@ -214,7 +214,7 @@ requires `b0-c7a2009` plus `dgdn-v1` from the worker before dispatch.
 The WASM heap starts at 64 MiB with a 128 MiB ceiling. There is one compute
 thread, no pthread pool and no remote source option.
 
-## 4. TODO — separate browser slot
+## 4. Completed CPU browser operator · separate GPU slot pending
 
 After ROOT schedules browser access, run
 `node viewer/dory-native/wasm/serve.mjs` and open
@@ -254,3 +254,23 @@ The bounded build completed in 29.05 seconds wall time using one build job; maxi
 - Output 13,768,960 bytes SHA-256: `9d50737fbd273cb59134875678042f09dccbf9c1581f3014dc5c484d70032633`
 
 No model was loaded, no GPU/browser was used, and this result establishes only the native rectangular operator baseline. Generated binaries and inputs are deliberately not committed.
+
+## Independent browser operator receipt
+
+ROOT11848 used Emscripten 4.0.20, linux/amd64, with the pinned image above.
+The packed module measured **773,055 bytes**, SHA-256
+`164176c68594d3bac1cac77f9314f091067ee078d0b72d3fd13226d0f20512f1`.
+ROOT46324 reported the following outcomes after aborting mid-run and starting fresh.
+
+| Browser | Secure / isolated / shared memory / JSPI | CPU GATED_DELTA_NET | Capture |
+| --- | --- | --- | --- |
+| Chromium 151.0.7922.34 | yes / yes / yes / yes | 16/16 | 13,768,960 bytes |
+| Firefox 153 | yes / yes / yes / yes | 16/16 | 13,768,960 bytes |
+
+Both browser outputs had SHA-256
+`1a26481f97b2c0aa07241bb183aa55f83d3bafc392c8f6af461793db4676f5a0`.
+Both passed the scalar and native comparisons within tolerance. The native
+capture has a different byte digest. ROOT reported four local assets only,
+no external requests, no page errors and worker unload. The packed module
+and native capture hashes were rechecked locally. These runs cover the
+weight-free CPU operator. [Full model work](full/README.md) has its own gate.

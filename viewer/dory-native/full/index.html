@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dory · isolated graph lab</title>
+<h1>Dory · isolated graph lab</h1>
+<p id="backend"></p>
+<p>Public synthetic questions only. Each load tests a tiny model first. No remote inference or automatic download.</p>
+<fieldset id="setup">
+<legend>Local session</legend>
+<label>Loops <select id="loops"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+<button id="tiny">Test tiny graph</button>
+<p>Optional DMix Q4_K_M · 2,687,700,128 bytes. Import stores a verified copy on this origin. Unload keeps it.</p>
+<input type="file" id="file" accept=".gguf" aria-label="DMix file">
+<button id="local">Use file once</button>
+<button id="save">Import and load</button>
+<button id="cache">Load verified cache / take over</button>
+<button id="delete">Delete cache</button>
+</fieldset>
+<fieldset id="turn" disabled>
+<legend>Fixed public test · greedy, 32 tokens</legend>
+<select id="slot" aria-label="Role"><option>Ananta · 2 + 3</option><option>Infinity · 2 + 4</option><option>Luna · 2 + 5</option></select>
+<button id="ask">Ask</button>
+</fieldset>
+<button id="stop" disabled>Stop and unload</button>
+<p role="status">Idle</p><progress value="0" max="1"></progress><span id="amount"></span>
+<pre id="answer"></pre><pre id="trace"></pre>
+<script type="module" src="./page.js"></script>
+</html>
