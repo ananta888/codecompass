@@ -49,8 +49,12 @@ def _vectors(program: Translation, hypothesis: bool) -> tuple[list[tuple[int | b
 
 
 def run_cases(program: Translation, hypothesis: bool) -> tuple[list[Case], str]:
-    """Only the fixed template and validated identifiers/operators reach the isolated child."""
     vectors, version = _vectors(program, hypothesis)
+    return run_vectors(program, vectors), version
+
+
+def run_vectors(program: Translation, vectors: list[tuple[int | bool, ...]]) -> list[Case]:
+    """Only the fixed template and validated identifiers/operators reach the isolated child."""
     driver = f"""
 import builtins as _b
 import json as _json
@@ -78,7 +82,7 @@ for _args in {vectors!r}:
             raise BloodError("Python tests timed out") from exc
     if run.returncode or len(run.stdout.splitlines()) != len(vectors):
         raise BloodError("Python test harness failed")
-    return [json.loads(row) for row in run.stdout.splitlines()], version
+    return [json.loads(row) for row in run.stdout.splitlines()]
 
 
 def crosshair(program: Translation) -> dict[str, str]:

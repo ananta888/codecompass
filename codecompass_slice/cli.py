@@ -116,7 +116,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     _emit(payload, pretty=pretty)
     if args.command == "blood":
-        return int(payload["python"] in {"counterexample", "no_returning_cases"})
+        return int(payload.get("passed") is False or payload["python"] in {"counterexample", "no_returning_cases"})
     if args.command == "quality":
         return 0 if payload["passed"] else 1
     if (

@@ -39,6 +39,7 @@ TOOL_NAMES = (
     "codecompass.query",
     "codecompass.node",
     "codecompass.architecture",
+    "codecompass.blood",
 )
 
 _TOOL_SCHEMAS: tuple[dict[str, Any], ...] = (
@@ -166,6 +167,22 @@ _TOOL_SCHEMAS: tuple[dict[str, Any], ...] = (
             "additionalProperties": False,
         },
     },
+    {
+        "name": "codecompass.blood",
+        "description": "Check a selected Blood query hit and test generated Python on a finite i64 grid. "
+        "Requires operator opt-in. Optional native parity gives no general proof.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Relative path from a query result."},
+                "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "domain": {"type": "string", "description": "Inclusive, e.g. 0..15. At most 256 tuples."},
+                "native": {"type": "boolean", "default": False},
+            },
+            "required": ["source", "source_sha256", "domain"],
+            "additionalProperties": False,
+        },
+    },
 )
 
 
@@ -215,12 +232,17 @@ class CodeCompassMcpServer:
             payload = _dispatch_tool(tool_name, arguments)
         except (ValueError, OSError, RuntimeError) as exc:
             return _result_response(request_id, _tool_error_result(str(exc)))
-        return _result_response(request_id, _tool_result(payload))
+        result = _tool_result(payload)
+        if tool_name == "codecompass.blood" and not payload["passed"]:
+            result["isError"] = True
+        return _result_response(request_id, result)
 
 
 def _dispatch_tool(tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     if tool_name == "codecompass.health":
         return _tool_health(arguments)
+    if tool_name == "codecompass.blood":
+        return _tool_blood(arguments)
     if tool_name == "codecompass.index":
         return _tool_index(arguments)
     if tool_name == "codecompass.quality":
@@ -253,6 +275,36 @@ def _dispatch_tool(tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     if tool_name == "codecompass.architecture":
         return _tool_architecture(arguments)
     raise ValueError(f"unknown_tool:{tool_name}")
+
+
+def _tool_blood(arguments: dict[str, Any]) -> dict[str, Any]:
+    import os
+    import secrets
+
+    from codecompass_slice.blood import run_domain
+
+    native = arguments.get("native", False)
+    if type(native) is not bool or arguments.keys() - {"source", "source_sha256", "domain", "native"}:
+        raise ValueError("invalid Blood options")
+
+    def configured(name: str) -> Path:
+        path = Path(os.environ.get("CODECOMPASS_BLOOD_" + name, ""))
+        if not path.is_absolute() or path.resolve() != path or not path.is_dir():
+            raise ValueError(f"Host must configure an absolute CODECOMPASS_BLOOD_{name} directory")
+        return path
+
+    repo, output = configured("ROOT"), configured("OUT")
+    tools = configured("TOOLS") if native else None
+    if tools and (tools.is_relative_to(repo) or repo.is_relative_to(tools)):
+        raise ValueError("native tools must be separate from the repository")
+    return run_domain(
+        repo,
+        _required_str(arguments, "source"),
+        output / secrets.token_hex(16),
+        _required_str(arguments, "domain"),
+        source_sha256=_required_str(arguments, "source_sha256"),
+        native_tools=tools,
+    )
 
 
 def _tool_health(arguments: dict[str, Any]) -> dict[str, Any]:

@@ -36,6 +36,7 @@ class Translation:
     namespace: str
     name: str
     parameters: tuple[str, ...]
+    result_type: str
     python: str
     mapping: tuple[MappingEntry, ...]
 
@@ -123,7 +124,7 @@ def _expr(node: Node, scope: dict[str, Expr], contract: bool = False) -> Expr:
             left.expect("i64")
             if op in {"<", "<=", ">", ">="}:
                 return Expr(f"({a} {op} {b})", "bool")
-            _check(node, op in {"+", "-", "*"} and not contract)
+            _check(operator, op in {"+", "-", "*"} and not contract)
             return Expr(f"_i64({a} {op} {b})", "i64")
     raise BloodError(f"unsupported expression {node.type} at line {node.start_point.row + 1}")
 
@@ -139,6 +140,8 @@ def translate(source: str) -> Translation:
     _check(ns, _shape(ns) == ["namespace", "identifier"])
     namespace = _identifier(ns.children[1])
     _check(fn, all(not n.is_extra for n in walk(fn)))
+    for child in fn.named_children:
+        _check(child, child.type not in {"needs_clause", "fails_clause", "tuple_type"})
     kinds = _shape(fn)
     _check(
         fn,
@@ -215,4 +218,4 @@ def translate(source: str) -> Translation:
         ast.parse(python)
     except (SyntaxError, RecursionError) as exc:
         raise BloodError("unsupported Python expression depth") from exc
-    return Translation(namespace, name, tuple(v.kind for v in scope.values()), python, tuple(mapping))
+    return Translation(namespace, name, tuple(v.kind for v in scope.values()), result_type, python, tuple(mapping))

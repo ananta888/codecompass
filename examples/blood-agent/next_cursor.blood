@@ -1,0 +1,8 @@
+namespace coding
+
+pub fn next_cursor(cursor: i64, end: i64) -> i64
+    requires cursor >= 0 && cursor <= 15 && end >= 0 && end <= 15
+    ensures { r => r >= 0 && r <= end && (cursor < end || r == end) }
+{
+    if cursor < end { cursor + 1 } else { end }
+}

@@ -1,5 +1,8 @@
 # Blood specifications in CodeCompass
 
+For source-bound RAG selection, bounded CLI/API tests, MCP opt-in and pinned
+native comparison, see the [agent workflow](blood-agent.md).
+
 ## Install
 
 The optional binding uses the official [anomalyco/tree-sitter-blood mirror](https://github.com/anomalyco/tree-sitter-blood/tree/53868306130cb4039580b2d12bf9d57684f93ab8)

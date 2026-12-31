@@ -1,0 +1,8 @@
+namespace coding
+
+pub fn distance(left: i64, right: i64) -> i64
+    requires left >= 0 && left <= 15 && right >= 0 && right <= 15
+    ensures { r => r >= 0 && r <= 15 && (left != right || r == 0) }
+{
+    if left < right { right - left } else { left - right }
+}
