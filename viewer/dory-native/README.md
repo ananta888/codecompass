@@ -1,8 +1,10 @@
 # Dory rectangular GDN experiment
 
-Source-only status on Framework, starting at CodeCompass `88ab4d6ab11ec47023df205718a7287ce3948996`.
-The headers, input stream, scalar oracle and record reader have been checked. Native linking and the 16-case CPU operator baseline passed independently on Framework (see receipt below). Browser builds, browser placement and model inference remain pending. Nothing here is loaded
-by the viewer. Keep R19, Qwen and the [Dory capability gate](../../docs/dory-browser.md) unchanged.
+The native baseline and the new host-side wllama action both passed all 16 cases
+on Framework. Browser compilation, browser execution and model inference remain
+pending. The CPU port starts at CodeCompass `7a309b46a0f9769d53d209a9156310de4acab00a`.
+The viewer never imports this experiment. Keep R19, Qwen and the
+[Dory capability gate](../../docs/dory-browser.md) unchanged.
 
 ## Inputs and local checks
 
@@ -67,8 +69,10 @@ BSD-3-Clause license revision above. Preserve upstream and vendored notices.
 ```bash
 sha256sum --check <<'HASHES'
 fd5c7f294f7e91a8cdc95625510f859cb4fbeed7395de37ebb444364b04b120b  viewer/dory-native/CMakeLists.txt
-6ae1e7a1ad37ce4a386d1481bc3b9c0a379aedc28773df8af45f538ac07fcb02  viewer/dory-native/gdn.cpp
-45c265a2574333502a64376357cf3fb687f639b22730622dfd5bb16a37cb62ab  viewer/dory-native/run.mjs
+94bb12a1995d334c6c3d7c92f8f2c423f29d69b2def3ccb3b08a65c0a71ef832  viewer/dory-native/gdn.cpp
+ad439d64cfc9b1da5169eb8e10d24c67ac75c59705a2c673045e6511019f0652  viewer/dory-native/gdn.hpp
+76b6a4cd2fa7b00571f73bd295c17d6491aafd4724d1d8477fc83c085a7ab484  viewer/dory-native/run.mjs
+19589b91320f874264c01b6f7d204b93dc45a68619f98556c66039b94c9e401d  viewer/dory-native/wire.mjs
 d9f5793861cbe313c9587abeb0952f777f50faf6e14f77ad6cc8972538b6eca7  viewer/dory-native/check.mjs
 b6bdb0cbe16414b88578afcca6e29b29082db2010161b4fe02f427e65557646f  viewer/dory-gdn-fixture.mjs
 HASHES
@@ -79,11 +83,10 @@ node --max-old-space-size=64 --test --test-concurrency=1 \
 du -sB1 "$stage"
 ```
 
-## Completed 1 — native CPU baseline; reproduction in a ROOT serial slot
+## 1. Native CPU baseline completed on Framework
 
 Reserve 12 minutes, one build job, 1.5 GiB per compiler process and 25–70 MiB
-additional disk including one result. Estimate 1–5 minutes to build, pending
-measurement. Keep total incremental storage below 200 MiB. Check the stage
+additional disk including one result. The original build took 29.05 seconds. Keep total incremental storage below 200 MiB. Check the stage
 before and after each step and stop if headroom is insufficient. Use a fresh
 native binary directory containing only the verified source extraction on first run.
 No full llama library, HTTP server, backend registry scan or model load.
@@ -123,115 +126,116 @@ the scalar oracle. Reject nonfinite values or absolute error above
 to the strided view. The graph also copies the state with `ggml_cpy` and
 verifies it against the packed state before reuse. Only then save
 `gdn-<sha256>.bin`. Keep the runner JSON,
-stderr, compiler version, binary hash, wall time and peak RSS. The output digest
-is deliberately unknown until execution. The child has a 30 s timeout and 16 MiB
+stderr, compiler version, binary hash, wall time and peak RSS. The original
+binary hash below predates the shared-header refactor. Compare the output,
+which can also vary slightly with compiler and architecture. The child has a 30 s timeout and 16 MiB
 output limit. Delete no existing baselines.
 
-## TODO 2 — isolated wllama port, separate expanded ROOT slot
+## 2. Staged CPU action and host checks
 
-The [4.1.0 build recipe](https://github.com/ngxson/wllama/blob/334dd6b449006215d73f6597d35143a486aac088/scripts/docker-compose.yml)
-pins Emscripten 4.0.20 and the Dawn package above. The stock gitlink is
-`08c00f2becc85024ef5cb4d705e402bf9a65b0a0`. Use the Dory fork only inside
-the ignored port directory. Never replace viewer/node_modules. The
-[SDK manifest](https://hub.docker.com/v2/repositories/emscripten/emsdk/tags/4.0.20)
-reports 826,599,446 compressed bytes for linux/amd64, already beyond this
-stage's cap. Budget 6–10 GiB including the image and intermediates, 4 GiB
-container RAM, one CPU, up to 15 minutes for acquisition and 30–90 minutes
-per variant after source adaptation. These are planning estimates. No browser
-or GPU access is needed for compilation.
+[prepare.mjs](wasm/prepare.mjs) verifies both source archives before extracting
+only ggml, licenses and the required wllama 4.1.0 files. The staged
+[CMake target](wasm/CMakeLists.txt) replaces the full llama/server target.
+Both it and the patched worker generator use archive revision `b0-c7a2009`.
+Zero is a build-number sentinel. The stock gitlink
+`08c00f2becc85024ef5cb4d705e402bf9a65b0a0` stays out of this build.
+The staged changes retain the real wllama proxy, GLUE generator and codec,
+worker queue, JSPI calls, WASM packer and version check. They omit the model
+loader, file service, RPC transport, WebGPU patch and CDN generation.
+
+The [action](wasm/action.cpp) accepts only `dory_gdn` in a fresh session.
+GLUE v1 wraps a single raw input (`dgdn_req`, 186,668 or 373,292 bytes
+including the envelope). Check the tag, size, fixed schedule and coordinates
+before the upstream reader copies the payload. Every `dgdn_res` contains an
+observed completion string and one raw native-format record. C++ owns all
+six histories and enforces 16 calls. Both targets use [the same graph](gdn.hpp)
+and [wire checks](wire.mjs). No oracle or native values enter the worker.
+
+Run from the root after the native baseline is available. The port directory
+already exists on Framework. Preparation refuses to overwrite an existing port.
+The tree hash covers the initial source stage before CMake or packing. If changing
+sources, preserve the previous port separately and regenerate from the archives.
+
+```bash
+set -euo pipefail
+stage=$PWD/build/dory-stage
+port=$stage/wasm-cpu/port
+if ! test -d "$port"; then
+  node --max-old-space-size=96 viewer/dory-native/wasm/prepare.mjs
+fi
+tree_hash=$(cd "$port" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+test "${tree_hash%% *}" = b8c24ad5e7565ddae186a033233e2f3091c57b3b45d82341f0499e6cbe74ffc1
+bash viewer/dory-native/wasm/check-host.sh
+du -sB1 "$stage"
+```
+
+The check compiles one small host translation unit against the existing native
+static libraries. It syntax-checks the shared CLI, type-checks the staged worker
+and bundles the page in memory. Node replays the host replies through the real
+proxy and worker JS with simulated transport, heap and Emscripten startup.
+All 16 host records matched the independent native capture byte-for-byte, SHA-256
+`9d50737fbd273cb59134875678042f09dccbf9c1581f3014dc5c484d70032633`.
+Other checks cover invalid frames, ordering, version, cancellation and unload.
+These checks do not exercise WASM or a browser.
+
+## 3. TODO — ROOT serial slot for the CPU WASM build
+
+Use the [4.1.0 SDK version](https://github.com/ngxson/wllama/blob/334dd6b449006215d73f6597d35143a486aac088/scripts/build_wasm.sh)
+and the [linux/amd64 image](https://hub.docker.com/v2/repositories/emscripten/emsdk/tags/4.0.20)
+pinned below. The 826,599,446-byte compressed pull needs an expanded slot.
+Plan 6 GiB free including the image and scratch, 4 GiB container RAM, one CPU,
+up to 15 minutes for acquisition and a 30-minute build ceiling. Estimate 2–10
+minutes for the ggml-only compile. These are unmeasured estimates. No Dawn,
+patched Binaryen, package install, GPU access or weights are needed. Keep the
+port's CMake output and all page artifacts inside the ignored stage.
 
 ```bash
 image=emscripten/emsdk@sha256:33e992367f721747d8008c9141c04fa017139e3557a60e0c80be93a0870fe462
 timeout -k 10s 15m docker pull --platform=linux/amd64 "$image"
 docker image inspect "$image" --format '{{.Os}}/{{.Architecture}} {{.Size}} {{.RepoDigests}}'
-port=$stage/wasm
-mkdir "$port"
-tar -xzf "$stage/wllama.tar.gz" --no-same-owner --strip-components=1 -C "$port"
-mkdir -p "$port/llama.cpp"
-tar -xzf "$stage/llama.cpp.tar.gz" --no-same-owner --strip-components=1 \
-  -C "$port/llama.cpp" "llama.cpp-$pin/"{CMakeLists.txt,LICENSE,cmake,ggml,common,src,include,vendor,tools/mtmd,tools/server}
-unzip -q "$stage/emdawn.zip" -d "$port"
-test -f "$port/emdawnwebgpu_pkg/emdawnwebgpu.port.py"
-```
-
-Port prerequisites, still open before trying the build below.
-
-1. Replace both Git probes in the staged CMakeLists.txt and the submodule check
-   and Git probes in scripts/build_worker.sh with verified archive metadata.
-   Set build number 0 (archive sentinel) and commit c7a2009 in both. Require
-   `b0-c7a2009` in worker and packed WASM. Retain the runtime version checks.
-   Review the common/server/mtmd API, linker wrappers and RPC transport against
-   the new revision. Record and hash the exact patch before building.
-2. Factor the graph and slot logic in gdn.cpp out of stdio. Add a test-only
-   bounded binary action through cpp/glue.hpp, wllama_action and the worker.
-   Accept only the fixed fixture before model initialization, one frame at a
-   time, in order. Transfer raw bytes, return descriptors, packed and selected
-   F32 plus execution events. Keep the six histories in one worker. On timeout,
-   invalid input, abort or unload terminate it and discard every history.
-   Keep zero RPC workers and one compute thread. Never send expected values.
-3. For the WebGPU variant, allocate the graph through the backend scheduler,
-   require rejection of the rectangular op by WebGPU, then capture the
-   scheduled backend for each node and completion after synchronization.
-   Preserve CPU fallback. A support query alone cannot establish execution.
-   Keep the model path gated separately until slot routing (`task.id_slot`),
-   the empty override sentinel, loop controls and real KV isolation are tested.
-4. Force a same-origin local packed WASM path. Disable the generated CDN
-   defaults, remote model loading and network fallback in this test bundle.
-   Skip compat, patched Binaryen, Compose's package installation and automatic
-   parallelism. Use the existing esbuild CLI. No tsup installation is needed for
-   this proposed standalone test bundle.
-
-Proposed commands after those changes, first with `variant=cpu`. Only after
-CPU acceptance repeat with `variant=webgpu` in its own output directory.
-Use a free container name and stop that container on timeout. No GPU passthrough.
-
-```bash
-variant=cpu
-(
-  cd "$port"
-  node cpp/generate_glue_prototype.js
-  bash scripts/build_worker.sh
-  grep -F "LIBLLAMA_VERSION = 'b0-c7a2009'" src/workers-code/generated.ts
-)
-name="dory-build-$variant-$$"
-timeout -k 15s 90m docker run --rm --name "$name" --pull=never --network=none \
+name="dory-cpu-$$"
+timeout -k 15s 30m docker run --rm --name "$name" --pull=never --network=none \
   --cpus=1 --memory=4g --memory-swap=4g --pids-limit=192 \
   --user "$(id -u):$(id -g)" -e HOME=/tmp -e EMCC_CORES=1 -e CMAKE_BUILD_PARALLEL_LEVEL=1 \
-  -e variant="$variant" -v "$port:/src" -w /src --entrypoint /bin/bash "$image" -ec '
+  -v "$port:/src" -w /src --entrypoint /bin/bash "$image" -ec '
     emcc --version
     cmake --version
-    gpu=OFF
-    if test "$variant" = webgpu; then gpu=ON; fi
-    emcmake cmake -S . -B "out-$variant" -DEMSCRIPTEN_SYSTEM_PROCESSOR=wasm \
-      -DLLAMA_BUILD_NUMBER=0 -DLLAMA_BUILD_COMMIT=c7a2009 -DLLAMA_WASM_MEM64=OFF \
-      -DGGML_RPC=ON -DGGML_WEBGPU="$gpu" -DGGML_WEBGPU_JSPI=ON \
-      -DEMDAWNWEBGPU_DIR=/src/emdawnwebgpu_pkg -DGGML_OPENMP=OFF -DGGML_CCACHE=OFF \
-      -DLLAMA_OPENSSL=OFF -DWLLAMA_TEST_BACKEND=OFF -DWLLAMA_COMPAT=OFF
-    cmake --build "out-$variant" --target wllama --parallel 1
+    emcmake cmake -S . -B out -DEMSCRIPTEN_SYSTEM_PROCESSOR=wasm -DCMAKE_BUILD_TYPE=Release
+    cmake --build out --target wllama --parallel 1
   ' || { docker stop -t 5 "$name" || true; exit 1; }
-(
-  cd "$port"
-  node scripts/pack_wasm.js "out-$variant/wllama.wasm" src/wasm/wllama.wasm
-  node scripts/check_wasm_version.js
-  mkdir "capture-$variant"
-  cp src/wasm/wllama.wasm "capture-$variant/"
-  "$root/viewer/node_modules/.bin/esbuild" src/index.ts --bundle --platform=browser \
-    --format=esm --outfile="capture-$variant/wllama.js"
-  sha256sum "capture-$variant/"*
-  du -sB1 .
-)
+node --max-old-space-size=128 viewer/dory-native/wasm/bundle.mjs
+sha256sum "$stage/wasm-cpu/site/"*
+du -sB1 "$stage"
 ```
 
-## TODO 3 — browser acceptance, separately scheduled
+The packer must match the generated worker version. The page embeds the size
+and SHA-256 of that local packed module, checks both before compilation, and
+requires `b0-c7a2009` plus `dgdn-v1` from the worker before dispatch.
+The WASM heap starts at 64 MiB with a 128 MiB ceiling. There is one compute
+thread, no pthread pool and no remote source option.
 
-Run through an isolated viewer test entry using the real worker and packed module.
-Check secure context, cross-origin isolation, shared memory, WASM relaxed SIMD,
+## 4. TODO — separate browser slot
+
+After ROOT schedules browser access, run
+`node viewer/dory-native/wasm/serve.mjs` and open
+[the isolated test page](http://127.0.0.1:17431/). This optional static server
+allows only four local assets and supplies COOP, COEP and CSP. No inference
+server is involved. Click **Run CPU test**, abort mid-run, then start a fresh
+run and save the complete JSON receipt. Check the network log for local assets
+only. The page accepts no paths, prompts or user files. Abort, page exit,
+failure, completion and the 60-second timeout unload the worker. Compilation
+already in progress can settle after abort, but cannot start a worker.
+The page compares every record with the scalar reference and digest-checked
+native capture. A different browser result hash is acceptable only within the
+per-element tolerances. The SHA identifies the capture, not operator placement.
+
+Check secure context, cross-origin isolation, shared memory, WASM SIMD,
 threads and exceptions. Require JSPI for WebGPU. Test Firefox's CPU-only path
-separately where JSPI is absent. Record unsupported configurations. Compare
-each CPU and GPU-requested capture against both the saved native data and the
-scalar oracle with identical inputs and tolerances. Require the exact reset,
-continuation, layout and completion checks above. Exercise cancellation and a
-fresh restart. Confirm no outbound data or cloud route.
+separately where JSPI is absent. Record unsupported configurations. The GPU-requested
+variant is separate future work. It needs the ggml scheduler, operator-level
+backend rejection and synchronized completion traces, then the same comparison
+and abort tests. Before any model trial, also resolve real server slot selection,
+the override sentinel, loop controls and real KV isolation per the capability gate.
 
 [Rectangular GDN support](https://github.com/ggml-org/llama.cpp/pull/32765) is
 limited to CPU, CUDA and Metal in the pinned design. Record CPU if all math runs
