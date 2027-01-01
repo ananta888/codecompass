@@ -16,7 +16,8 @@ function validCapture(run) {
 export function browserPlacement(events, loops) {
   if (!Array.isArray(events) || ![1, 2, 3, 4].includes(loops)) return 'unverified';
   const recurrence = new Set();
-  let gpu = false;
+  const gpuPhases = new Set();
+  const rejectedPhases = new Set();
   for (const event of events) {
     if (!event || !Number.isSafeInteger(event.executions) || event.executions < 1 ||
         !['wasm-cpu', 'webgpu'].includes(event.backend) ||
@@ -26,14 +27,18 @@ export function browserPlacement(events, loops) {
       if (!Number.isInteger(event.loop) || event.loop < 1 || event.loop > loops ||
           !['prefill', 'decode'].includes(event.phase)) return 'unverified';
       recurrence.add(event.phase + event.loop);
+      if (event.webgpuRejected === true) rejectedPhases.add(event.phase);
     }
     if (event.backend === 'webgpu') {
-      if (!['MUL_MAT', 'SSM_CONV', 'FLASH_ATTN_EXT'].includes(event.op)) return 'unverified';
-      gpu = true;
+      if (!['MUL_MAT', 'SSM_CONV', 'FLASH_ATTN_EXT'].includes(event.op) ||
+          !['prefill', 'decode'].includes(event.phase)) return 'unverified';
+      gpuPhases.add(event.phase);
     }
   }
   if (recurrence.size !== loops * 2) return 'unverified';
-  return gpu ? 'mixed' : 'wasm-cpu';
+  if (!gpuPhases.size) return 'wasm-cpu';
+  // Match the worker's requireMixed gate after validating each recorded execution.
+  return gpuPhases.size === 2 && rejectedPhases.size === 2 ? 'mixed' : 'unverified';
 }
 
 export function compareDory(cpu, gpu) {

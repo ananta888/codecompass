@@ -67,14 +67,22 @@ test('reserve generation space within a single slot and reject unbounded generat
 
 const recurrence = [1, 2].flatMap(loop => ['prefill', 'decode'].map(phase =>
   ({op: 'GATED_DELTA_NET', backend: 'wasm-cpu', executions: 1, loop, phase})));
-const matmul = {op: 'MUL_MAT', backend: 'webgpu', executions: 1};
+const rejected = recurrence.map(event => ({...event, webgpuRejected: true}));
+const prefill = {op: 'MUL_MAT', backend: 'webgpu', phase: 'prefill', executions: 1};
+const decode = {...prefill, phase: 'decode', op: 'SSM_CONV'};
+const mixed = [...rejected, prefill, decode];
 
 test('only completed GPU math beside CPU recurrence qualifies as mixed', () => {
   assert.equal(browserPlacement(recurrence, 2), 'wasm-cpu');
-  assert.equal(browserPlacement([...recurrence, matmul], 2), 'mixed');
+  assert.equal(browserPlacement(mixed, 2), 'mixed');
+  assert.equal(browserPlacement([...rejected, prefill, {...decode, op: 'FLASH_ATTN_EXT'}], 2), 'mixed');
   assert.equal(browserPlacement([...recurrence, {...recurrence[0], backend: 'webgpu'}], 2), 'unsupported');
-  for (const events of [[matmul], [...recurrence.slice(1), recurrence[1], matmul],
-    [...recurrence, {...matmul, executions: 0}], [...recurrence, {...matmul, op: 'COPY'}]]) {
+  for (const events of [[prefill, decode], [...rejected.slice(1), rejected[1], prefill, decode],
+    [...mixed, {...decode, executions: 0}], [...mixed, {...decode, op: 'COPY'}],
+    [...mixed, {...decode, phase: undefined}], [...mixed, {...decode, phase: 'other'}],
+    [...rejected, prefill, prefill], [...rejected, decode, decode],
+    ...['prefill', 'decode'].map(phase => mixed.map(event =>
+      event.phase === phase ? {...event, webgpuRejected: false} : event))]) {
     assert.equal(browserPlacement(events, 2), 'unverified');
   }
 });
@@ -82,7 +90,12 @@ test('only completed GPU math beside CPU recurrence qualifies as mixed', () => {
 test('comparison rejects mismatched runs and detects token changes and early stops', () => {
   const cpu = {backend: 'wasm-cpu', placement: recurrence, modelSha256: doryBrowser.model.sha256, inputSha256: 'a'.repeat(64),
     loops: 2, attentionKV: 'last_loop', temperature: 0, seed: 42, finishReason: 'stop', tokens: [10, 20, 30]};
-  const gpu = {...cpu, backend: 'mixed', placement: [...recurrence, matmul], tokens: [10, 20, 30]};
+  const gpu = {...cpu, backend: 'mixed', placement: mixed, tokens: [10, 20, 30]};
+  for (const only of [prefill, decode]) {
+    const placement = [...rejected, only];
+    assert.equal(browserPlacement(placement, 2), 'unverified');
+    assert.deepEqual(compareDory(cpu, {...gpu, placement}), {status: 'incomparable'});
+  }
   assert.deepEqual(compareDory(cpu, gpu), {status: 'equal', backend: 'mixed', tokens: 3});
   for (const change of [{backend: 'webgpu'}, {placement: recurrence}, {loops: 1}, {inputSha256: 'b'.repeat(64)},
     {tokens: []}, {tokens: [-1]}, {modelSha256: 'b'.repeat(64)}, {temperature: 0.1},

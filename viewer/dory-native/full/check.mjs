@@ -90,9 +90,15 @@ test('real trace format requires recurrence in every pass and distinguishes a GP
   assert.equal(browserPlacement(events,2),'wasm-cpu');
   assert.throws(() => requireMixed(events), /prefill/);
   const witness = phase => evidence(Uint32Array.of(0,0,1,0,2,2,1,0,0),phase,2,true);
-  assert.throws(() => requireMixed([...events,...witness('prefill')]), /decode/);
-  requireMixed([...witness('prefill'),...witness('decode')]);
-  assert.equal(browserPlacement([...events, {op:'MUL_MAT',backend:'webgpu',executions:1}],2),'mixed');
+  for (const [only,missing] of [['prefill','decode'],['decode','prefill']]) {
+    const partial = [...witness(only),...phase(missing)];
+    assert.throws(() => requireMixed(partial), new RegExp(missing));
+    assert.equal(browserPlacement(partial,2),'unverified');
+  }
+  const both = [...witness('prefill'),...witness('decode')];
+  requireMixed(both);
+  assert.equal(browserPlacement(both,2),'mixed');
+  assert.equal(browserPlacement([...events, {op:'MUL_MAT',backend:'webgpu',executions:1}],2),'unverified');
   assert.throws(() => evidence(Uint32Array.of(0,0,1),'prefill',2,true),/Missing/);
   assert.throws(() => evidence(Uint32Array.of(1,0,0),'decode',1,false),/Unexpected/);
 });
