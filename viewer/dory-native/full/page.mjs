@@ -6,9 +6,8 @@ const bar = document.querySelector('progress');
 $('backend').textContent = DORY_GPU ? 'WebGPU requested · CPU recurrence required' : 'WASM CPU';
 let active;
 
-function stop(message) {
-  const session = active;
-  if (!session || session.ending) return;
+function stop(message, session = active) {
+  if (!session || session !== active || session.ending) return;
   session.ending = true;
   clearTimeout(session.timer);
   session.worker?.terminate();
@@ -16,8 +15,14 @@ function stop(message) {
   $('turn').disabled = $('stop').disabled = true;
   status.textContent = message;
 }
-$('stop').onclick = () => stop('Stopped. Reload to start a fresh session.');
+$('stop').onclick = () => stop('Stopped. Start a fresh session when ready.');
 addEventListener('pagehide', () => stop('Unloaded'));
+addEventListener('pageshow', ({persisted}) => {
+  if (persisted && !active) {
+    $('turn').disabled = $('stop').disabled = true;
+    $('setup').disabled = false;
+  }
+});
 
 async function start(mode) {
   if (active) return;
@@ -28,9 +33,11 @@ async function start(mode) {
   }
   if (mode === 'delete' && !confirm('Remove the verified DMix cache from this origin?')) return;
   const s = active = {mode, logs:[], ending:false};
+  const timeout = () => stop('Timed out. Session discarded.', s);
   const arm = ms => {
+    if (s.ready) s.deadline = performance.now() + ms;
     clearTimeout(s.timer);
-    s.timer = setTimeout(() => { if (active === s) stop('Timed out. Session discarded.'); }, ms);
+    const timer = s.timer = setTimeout(() => { if (s.timer === timer) timeout(); }, ms);
   };
   $('setup').disabled = true;
   $('stop').disabled = false;
@@ -47,9 +54,18 @@ async function start(mode) {
       if (s.ending) return;
       const done = new Promise(resolve => s.finish = resolve);
       const worker = s.worker = new Worker(new URL('./worker.js', import.meta.url), {type:'module'});
-      worker.onerror = worker.onmessageerror = () => stop('Worker failed. No fallback.');
-      worker.onmessage = ({data:{kind,data}}) => {
+      const failed = () => stop('Worker failed. No fallback.', s);
+      const send = request => {
+        try { worker.postMessage(request); } catch { failed(); }
+      };
+      worker.onerror = worker.onmessageerror = failed;
+      worker.onmessage = event => {
         if (s.ending || s !== active) return;
+        const {kind,data} = event.data ?? {};
+        const asking = s.deadline !== undefined;
+        if (asking && performance.now() >= s.deadline) return timeout();
+        if ((kind === 'ready' && s.ready) || ((kind === 'text' || kind === 'result') && !asking))
+          return failed();
         if (kind === 'phase') { status.textContent = data; bar.value = 0; }
         else if (kind === 'progress') {
           bar.value = data.done / data.total;
@@ -61,6 +77,8 @@ async function start(mode) {
         else if (kind === 'text') $('answer').textContent += data;
         else if (kind === 'ready' || kind === 'result') {
           clearTimeout(s.timer);
+          s.timer = s.deadline = undefined;
+          s.ready = true;
           if (kind === 'result') $('trace').textContent = JSON.stringify(data);
           $('turn').disabled = false;
           status.textContent = kind === 'ready' ? 'Ready in this tab' : 'Finished · slot cleared · ' + data.backend;
@@ -71,14 +89,14 @@ async function start(mode) {
         } else stop('Unrecognized worker response');
       };
       $('ask').onclick = () => {
-        if (active !== s || s.ending || $('turn').disabled) return;
+        if (active !== s || s.ending || !s.ready || s.deadline !== undefined || $('turn').disabled) return;
+        arm(120000);
         $('turn').disabled = true;
         $('answer').textContent = '';
         status.textContent = 'Generating locally…';
-        arm(120000);
-        worker.postMessage({kind:'ask', id:$('slot').selectedIndex});
+        send({kind:'ask', id:$('slot').selectedIndex});
       };
-      worker.postMessage({kind:'start', mode, loops:Number($('loops').value), file});
+      send({kind:'start', mode, loops:Number($('loops').value), file});
       $('file').value = '';
       await done;
       await navigator.locks.request(resident, {signal:AbortSignal.timeout(2000)}, () => {});
@@ -88,7 +106,6 @@ async function start(mode) {
     else status.textContent = 'Worker cleanup unconfirmed. Retry after unload.';
   } finally {
     clearTimeout(s.timer);
-    s.worker?.terminate();
     $('ask').onclick = null;
     $('stop').disabled = $('turn').disabled = true;
     $('setup').disabled = false;

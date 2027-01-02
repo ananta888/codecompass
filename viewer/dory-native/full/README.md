@@ -1,10 +1,13 @@
 # Dory full graph laboratory
 
-**Source review only.** ROOT's [two browser passes](../README.md#independent-browser-operator-receipt)
-cover the weight-free CPU operator. This separate target has passed host syntax,
-GGUF structure and source tests. No full target has been linked or run. The
-production provider remains closed. Review against CodeCompass main
-`33f0a69f10f1b3bbcea9f5f5fc5647d1c7124f16`.
+**Isolated experiment.** The production provider remains closed. The
+[weight-free operator](../README.md#independent-browser-operator-receipt)
+and the full graph have separate gates. Earlier native and Chromium WASM CPU
+runs matched the fixed DMix A/B/C/A greedy tokens. Firefox loaded the model
+but exceeded the first turn deadline. A diagnostic recorded 13 of 34
+synchronized CPU GDN completions before timeout. Those intervals include
+preceding graph work. The lifecycle check below does not establish Firefox
+inference parity, language quality or GPU execution.
 
 ## Source and reproducibility
 
@@ -122,6 +125,33 @@ terminates the worker, discards late events and waits up to two seconds to
 reacquire the resident lock. Load and turn deadlines are 600 and 120 seconds.
 No automatic takeover, replay, Qwen, hosted or server fallback. Exclusion is
 per origin and storage partition. The two public hosts remain separate.
+
+## Firefox lifecycle receipt
+
+The [page](page.mjs) binds callbacks to the originating session, terminates
+the worker once and rejects messages at or beyond 120,000 ms from Ask even
+if timer delivery is late. Progress cannot extend the turn. Restart requires
+an explicit action after cleanup.
+
+Firefox 153 ran the lab HTML and CPU page with an inert worker in two tabs.
+The cache button started the fixture without reading a cache or model.
+The second tab was refused while the owner held both Web Locks. Stop,
+pagehide, ordinary history reload, explicit restart, timeout at 120,000.84 ms
+and explicit takeover passed. Four workers opened and closed, with one active
+at most. The history return did not exercise a persisted back/forward cache
+restore. The run recorded zero errors, zero IPv4/IPv6 firewall drops, no OOM
+and a 759,050,240-byte group peak under the 5 GiB limit.
+
+The loopback server returned three HTML, three page, seven policy, four
+worker and one navigation responses. This five-path inert fixture is separate
+from the six-asset graph gate above. Keep both gates.
+
+| SHA-256 | Value |
+| --- | --- |
+| Page source | `478cd2a1a4673989f061c86045dd4f14525c716d087c70231407ca7b144dafdf` |
+| Lifecycle tests, 20/20 | `615906de3fd7ac622d4c351cc894b0cdc86183817c15f6de593e0bf162b2a5a1` |
+| Acceptance kit, 8/8 offline | `d44087ba7dd0460588c78122a7d0078db897c36c43d3a2f7d98a93cf1d7e3ed5` |
+| Firefox receipt | `d458e8703bbfd4ee3c9b091015f04774bdecdf3217e1dcb2c87d8160d4920575` |
 
 ## Real file gate and memory
 
