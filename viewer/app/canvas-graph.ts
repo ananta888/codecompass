@@ -72,7 +72,7 @@ export class CanvasGraph {
    if(!a||!b||a.z>1||b.z>1)continue;
    const active=this.edge===e.id||this.selected===e.sourceId||this.selected===e.targetId;
    c.strokeStyle=active?'#ffcd70':this.links[e.id]?.color??'#9fb9d7';
-   c.globalAlpha=active?1:dense?.06:.48;
+   c.globalAlpha=active?1:dense ? 0.06 : 0.48;
    if(!dense)c.setLineDash(e.kind==='references'?[5,4]:[]);
    c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
    if(!dense)segments.push({x:a.x,y:a.y,u:b.x-a.x,v:b.y-a.y,id:e.id});

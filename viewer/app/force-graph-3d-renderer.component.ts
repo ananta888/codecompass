@@ -420,14 +420,14 @@ export class ForceGraph3dRendererComponent implements OnChanges, AfterViewInit, 
       .linkDirectionalArrowLength((link:any)=>this.edgeMap.size>2000 || link.label==='Verbindungen'?0:4)
       .linkDirectionalArrowRelPos(.7)
       .linkDirectionalArrowColor(()=> '#ffcf73')
-      .linkCurvature((link:any)=>link.label==='Verbindungen'?.09:0)
+      .linkCurvature((link:any)=>link.label==='Verbindungen' ? 0.09 : 0)
       .linkThreeObject((link:any)=>{
         if(link.label!=='references'||this.edgeMap.size>2000)return null as any;
         const geo=new BufferGeometry().setFromPoints([new Vector3(),new Vector3()]);
         const mat=new LineDashedMaterial({color:this.edgeColor(link),dashSize:4,gapSize:2,transparent:true,opacity:.9});
         return new Line(geo,mat);
       })
-      .linkOpacity(this.edgeMap.size>2000?.018:.85)
+      .linkOpacity(this.edgeMap.size>2000 ? 0.018 : 0.85)
       .optimizeNodeRendering(this.nodeMap.size>1000)
       .optimizeLinkRendering(this.edgeMap.size>2000)
       .linkPositionUpdate(this.edgeMap.size>2000?null as any:(obj:any,coords:any)=>{

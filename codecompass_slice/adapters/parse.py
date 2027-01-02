@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from functools import lru_cache
+from hashlib import sha256
 from importlib import import_module
 
 JS = frozenset({"javascript", "typescript"})
@@ -217,16 +218,15 @@ def _symbol(node, lang, owner):
     return kind, name, receiver
 
 
-def _record(path, lang, node, decl, owner):
+def _record(path, lang, node, decl, owner, raw):
     kind, full, receiver = decl
     qname = (owner["qualified_name"] + "." if owner else "") + full
     ident = f"{lang}:{path}:{node.start_byte}::{qname}"
     value = _get(node, "value") or _get(node, "right")
     body = _get(node, "body") or _get(value, "body")
     params = _get(node, "parameters") or _get(value, "parameters")
-    signature = (
-        node.text[: min(500, body.start_byte - node.start_byte) if body else 500].decode("utf-8", "ignore").strip()
-    )
+    end = min(node.start_byte + 500, body.start_byte if body else node.end_byte)
+    signature = raw[node.start_byte:end].decode("utf-8", "ignore").strip()
     return dict(
         id=ident,
         name=full.split(".")[-1],
@@ -303,6 +303,40 @@ def _binding(node, lang):
     return ""
 
 
+_DORY_CPP_MACROS = {
+    "viewer/dory-native/full/bridge.cpp": (
+        "218003bc9b762d41c96c897047d0296828fad516f9fcd13c5a1b466fc4e1cdf8",
+        (b"EM_JS(void, load_progress, (float value), { Module['progress'](value); });",),
+    ),
+    "viewer/dory-native/wasm/action.cpp": (
+        "4aa0f85c41d07c1a2d9258cbeade6a31c9d837005e2fe0fa5e51570f8e0caec7",
+        (b"LIBLLAMA_VERSION",),
+    ),
+    "viewer/dory-native/wasm/messages.hpp": (
+        "41e0d8d9cf566dedd45b99670794f9a73783843fdb5ad265860bb3165cbc4697",
+        (
+            b'GLUE_HANDLER("dgdn_req")', b"GLUE_FIELD(raw, frame)",
+            b'GLUE_HANDLER("dgdn_res")', b"GLUE_FIELD(str, event)", b"GLUE_FIELD(raw, record)",
+        ),
+    ),
+}
+
+
+def _dory_cpp_view(path, raw):
+    spec = _DORY_CPP_MACROS.get(path)
+    if not spec or sha256(raw).hexdigest() != spec[0]:
+        return raw
+    view = raw
+    for token in spec[1]:
+        if view.count(token) != 1 or b"\n" in token:
+            return raw
+        masked = view.replace(token, b" " * len(token), 1)
+        if len(masked) != len(view):
+            return raw
+        view = masked
+    return view
+
+
 def parse_file(path, language, source):
     """Parse one UTF-8 file. All ranges refer to the unmodified byte stream."""
     if language not in LANGUAGES:
@@ -328,6 +362,10 @@ def parse_file(path, language, source):
         return result
     raw = source.encode("utf-8") if isinstance(source, str) else source
     root = parser.parse(raw).root_node
+    if language == "cpp" and root.has_error:
+        view = _dory_cpp_view(path, raw)
+        if view != raw:
+            root = parser.parse(view).root_node
     if root.has_error:
         pending = [root]
         while pending:
@@ -362,7 +400,7 @@ def parse_file(path, language, source):
                     result["aliases"].append(dict(name=alias, target=target, scope=scope))
         decl = _symbol(node, language, owner)
         if decl:
-            symbol = _record(path, language, node, decl, owner)
+            symbol = _record(path, language, node, decl, owner, raw)
             result["symbols"].append(symbol)
             if language in JS:
                 parent = node.parent

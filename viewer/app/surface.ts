@@ -189,7 +189,7 @@ export class Surface implements AfterViewInit,OnDestroy{
     const cv=document.createElement('canvas');cv.width=256;cv.height=64;
     const c=cv.getContext('2d')!;c.fillStyle='#fff';c.shadowColor='#0f172a';c.shadowBlur=6;c.font='bold 34px sans-serif';c.textAlign='center';c.fillText(['0, 10','σ = 1','t = 28','|ζ| = 4'][i],128,40);
     const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false}));
-    tag.scale.set(i===2?4:3,i===2?1:.75,1);tag.position.set(p[0]+(i===3?.95:0),p[1]+(i===3?.25:-.3),p[2]);this.scene.add(tag);
+    tag.scale.set(i===2?4:3,i===2?1:.75,1);tag.position.set(p[0]+(i===3 ? 0.95 : 0),p[1]+(i===3 ? 0.25 : -0.3),p[2]);this.scene.add(tag);
   }
   let start=[0,0];
   el.onpointerdown=e=>{start=[e.clientX,e.clientY]};

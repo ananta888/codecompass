@@ -390,7 +390,7 @@ export class Chat implements OnDestroy{
  }
 
  source(limit:number,hits:Hit[]=this.wiki?.selected()??[]){
-  const build=(n:number)=>{const wiki=hits.length&&this.wiki?this.wiki.index().prompt(hits,1,Math.floor(n*(hits.length>5?.72:.45))):'';
+  const build=(n:number)=>{const wiki=hits.length&&this.wiki?this.wiki.index().prompt(hits,1,Math.floor(n*(hits.length>5 ? 0.72 : 0.45))):'';
    const base=this.leanSource(n-wiki.length);return wiki?base+'\n'+wiki:base};
   let result=build(limit);
   if(limit>620){const enc=new TextEncoder();while(enc.encode(result).length>6000&&limit>2200){limit=Math.max(2200,Math.floor(limit*.85));result=build(limit)}}

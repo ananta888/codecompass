@@ -21,7 +21,7 @@ def _version(name):
         return "absent"
 
 
-PARSER_VERSION = "contracts-2:" + ",".join(
+PARSER_VERSION = "contracts-4:" + ",".join(
     _version("tree-sitter" + suffix) for suffix in ("", "-javascript", "-typescript", "-java", "-c", "-cpp", "-go")
 )
 

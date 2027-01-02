@@ -112,7 +112,7 @@ export class WikiIndex{
     if(!article||linked.has(title))continue;
     linked.add(title);
     const old=scores.get(title);
-    const bonus=seed.score*(seed.article.links.includes(title)?.23:.14);
+    const bonus=seed.score*(seed.article.links.includes(title) ? 0.23 : 0.14);
     scores.set(title,{article,section:old?.section??article.sections[0],score:(old?.score||0)+bonus,via:seed.article.title})
    }
   }

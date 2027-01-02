@@ -3,11 +3,19 @@
 import json
 import unittest
 from importlib.util import find_spec
+from pathlib import Path
 from unittest.mock import patch
 
 from codecompass_slice.adapters import LANGUAGES, link, parse_file
 
 INSTALLED = all(find_spec("tree_sitter_" + lang) for lang in LANGUAGES) and find_spec("tree_sitter")
+
+
+_DORY_CASES = (
+    ("viewer/dory-native/full/bridge.cpp", b"Module['progress']", b"Module['progress'"),
+    ("viewer/dory-native/wasm/action.cpp", b"LIBLLAMA_VERSION", b"LIBLLAMA_VERSION("),
+    ("viewer/dory-native/wasm/messages.hpp", b"raw, frame", b"raw, )"),
+)
 
 
 class OptionalAdapters(unittest.TestCase):
@@ -17,6 +25,22 @@ class OptionalAdapters(unittest.TestCase):
         records, stats = link({"X.java": data})
         self.assertEqual(records, [])
         self.assertEqual(stats["parse_errors"], ["X.java:parser_unavailable:java"])
+
+    def test_dory_macro_view_requires_reviewed_path_and_bytes(self):
+        from codecompass_slice.adapters.parse import _dory_cpp_view
+
+        for path, token, broken in _DORY_CASES:
+            with self.subTest(path=path):
+                raw = (Path(__file__).resolve().parents[1] / path).read_bytes()
+                view = _dory_cpp_view(path, raw)
+                self.assertNotEqual(view, raw)
+                self.assertEqual(len(view), len(raw))
+                self.assertTrue(all(a == b or b == 32 and a != 10 for a, b in zip(raw, view)))
+                for other in ("third_party/" + path, "./" + path, path.upper(), Path(path).name):
+                    self.assertEqual(_dory_cpp_view(other, raw), raw)
+                for changed in (raw.replace(token, broken), raw + b"\nint broken( {\n", raw + b"\n"):
+                    self.assertNotEqual(changed, raw)
+                    self.assertEqual(_dory_cpp_view(path, changed), changed)
 
     def test_unknown_language(self):
         with self.assertRaises(ValueError):
@@ -230,6 +254,30 @@ class Box { public: int g(){return this->f();} int f(){return 1;} };""",
         self.assertEqual(c, {("a", "api.free"), ("b", "api.free"), ("Box.g", "Box.f")})
         self.assertEqual(s["import_problems"][0]["reason"], "ambiguous")
         self.assertEqual(s["unresolved_call_sites"], 1)
+
+    def test_cpp_wasm_macros_preserve_ranges_and_fail_closed(self):
+        for path, token, broken in _DORY_CASES:
+            with self.subTest(path=path):
+                raw = (Path(__file__).resolve().parents[1] / path).read_bytes()
+                result = parse_file(path, "cpp", raw)
+                self.assertEqual(result["parse_errors"], [])
+                for symbol in result["symbols"]:
+                    span = raw[symbol["byte_start"]:symbol["byte_end"]]
+                    self.assertTrue(span.startswith(symbol["signature"].encode()))
+                if path.endswith("messages.hpp"):
+                    self.assertEqual([s["name"] for s in result["symbols"]], ["glue_msg_gdn_req", "glue_msg_gdn_res"])
+                    self.assertEqual(result["calls"], [])
+                else:
+                    name, ref = (("load_progress", b"load_progress(progress)") if path.endswith("bridge.cpp")
+                                 else ("wllama_start", b"dory::run_case(cpu.get(), slots, read, emit)"))
+                    self.assertEqual([s["kind"] for s in result["symbols"] if s["name"] == name], ["function"])
+                    self.assertIn(ref, [raw[c["byte_start"]:c["byte_end"]] for c in result["calls"]])
+                for name, data in (("elsewhere/" + path, raw), (path, raw.replace(token, broken)),
+                                   (path, raw + b"\nint broken( {\n")):
+                    bad = parse_file(name, "cpp", data)
+                    self.assertIn("syntax_error", bad["parse_errors"][0])
+                    self.assertEqual(bad["symbols"], [])
+                    self.assertEqual(bad["calls"], [])
 
     def test_all_grammars_fail_closed_on_syntax_error(self):
         for language in LANGUAGES:
