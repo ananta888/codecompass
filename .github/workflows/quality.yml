@@ -19,8 +19,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/checkout@v4
+        with:
+          repository: anomalyco/tree-sitter-blood
+          ref: 53868306130cb4039580b2d12bf9d57684f93ab8
+          path: build/ci-blood-grammar
+          persist-credentials: false
       - name: Install parser adapters
-        run: python -m pip install '.[adapters]'
+        env:
+          BLOOD_GRAMMAR: ${{ github.workspace }}/build/ci-blood-grammar
+        run: python -m pip install '.[adapters]' ./native/blood
       - name: Quality contracts and frozen replay
         run: python -m unittest tests.test_quality tests.test_core_benchmark tests.test_adapters tests.test_polyglot tests.test_incremental
       - name: Check multilingual retrieval without model downloads
